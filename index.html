@@ -3114,7 +3114,7 @@ apply();
 <script>
 window.__AUTH_REQUIRED=true;window.__authOK=false;
 (function(){
-  const EMBED=[{"u":"Admin","salt":"c4cdd96f2f932df12805e8b7a1bede74","hash":"e469e4af702726f7f2209e5deedc117d95fee27bea3b89b1e8776bd64ee05134","admin":true}];
+  const EMBED=[{"u":"Admin","salt":"c4cdd96f2f932df12805e8b7a1bede74","hash":"e469e4af702726f7f2209e5deedc117d95fee27bea3b89b1e8776bd64ee05134","admin":true},{"u":"Brandt","salt":"945529ebe3548a78b0ef0ee5969aa092","hash":"2f84547714e464c1f7cf790f4b83e3242cf3f74df0f4497a31c2d66f1d56fb73","admin":false},{"u":"Felix.V","salt":"0b93a3e1e3c8b63c6345e859f5f32f08","hash":"4b963cf8e25d6a0bca2fb64c72fb2829ff8e70854bb67a4aae896360adeeb6f3","admin":false}];
   const ITER=150000,enc=new TextEncoder();
   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
   const unhex=s=>new Uint8Array(s.match(/../g).map(h=>parseInt(h,16)));
