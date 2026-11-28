@@ -417,6 +417,29 @@ html,body{margin:0;height:100%}
 /* kompakt sidhuvud på en rad */
 @media (min-width:821px){header{gap:10px!important;flex-wrap:nowrap!important;padding-inline:12px!important}.brand{font-size:19px!important;gap:8px}.stat b{font-size:14px}header .seg button{padding:5px 7px}header .segl{padding:0 6px}.intrabtn,.guidebtn{padding:5px 10px}header .spacer{min-width:0}}
 @media (min-width:821px) and (max-width:1500px){.brand{font-size:16px!important}header .segl{display:none}header .stat small{display:none}}
+/* ny layout: radio vänster, larmkö höger, larminfo som fönster */
+@media (min-width:821px){
+  aside#larmwin:not(.big){display:none!important}
+  #queue:not(.floating){left:auto!important;right:10px}
+  #split0{left:auto!important;right:calc(var(--qw,300px) + 6px)}
+  #split{right:auto!important;left:calc(var(--rdw,320px) + 6px)}
+  #radiowin.dockl{position:absolute;left:10px;top:10px;bottom:10px;width:var(--rdw,320px);height:auto!important;z-index:5;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(13,21,24,.92)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  #radiowin.dockl .vres{display:none}#radiowin.dockl.min{bottom:auto}#radiowin.dockl #log{font-size:12px}
+}
+/* väntar på dig */
+.qalert{flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);background:rgba(242,165,22,.07)}.qalert[hidden]{display:none}
+.qah{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:#f2a516}
+.qa{display:block;text-align:left;width:100%;background:#2a2110;border:1px solid #f2a516;color:#ffe3a6;border-radius:8px;padding:7px 10px;font-size:12.5px;cursor:pointer;animation:qpulse 1.6s ease-in-out infinite}
+.qa:hover{background:#3a2d14}.qa b{color:#fff}.qa small{display:block;color:#d9b977;font-size:11px;margin-top:2px}
+.qa.req{border-color:#4c8dff;background:#14223a;color:#cfe0ff;animation:none}.qa.req small{color:#9db8e8}
+.qa.pre{border-color:#e5484d;background:#2a1314;color:#ffd2d4}.qa.pre small{color:#e8a0a3}
+.qa.more{border:0;background:none;color:var(--muted);padding:0 4px;animation:none}
+@keyframes qpulse{50%{box-shadow:0 0 0 3px rgba(242,165,22,.25)}}
+.qask{color:#f2a516;font-weight:600;font-size:12px}
+#qlist .inc.asking{border-color:#f2a516;box-shadow:inset 3px 0 0 #f2a516}
+/* larmtakt */
+.ratesel{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}.ratesel select{background:transparent;color:var(--fg);border:0;font:12px var(--mono);padding:5px 6px;cursor:pointer;max-width:220px}.ratesel option{background:#10191c;color:#dbe6e8}
+@media (prefers-reduced-motion:reduce){.qa{animation:none}}
 /* startguide */
 #guide{position:fixed;inset:0;z-index:300}#guide[hidden]{display:none}
 #guide .gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(3,8,10,.74);outline:2px solid var(--accent);outline-offset:2px;transition:all .28s ease;pointer-events:none}
@@ -441,19 +464,20 @@ html,body{margin:0;height:100%}
     <div class="stat"><small>Klockan</small><b id="clock">08:00</b></div>
     <div class="stat"><small>Arbetsläge</small><b id="modeB" title="Byt läge under Inställningar i intranätet">SOS Alarm</b></div>
     <div class="spacer"></div>
-    <div class="seg" id="rateSeg" aria-label="Larmtakt" title="Hur ofta nya larm kommer in, oberoende av spelhastigheten"><span class="segl">Larm</span><button data-r="0.25">¼×</button><button data-r="0.5">½×</button><button data-r="1" class="on">1×</button><button data-r="2">2×</button><button data-r="4">4×</button></div>
+    <label class="ratesel" title="Hur ofta nya larm kommer in. Påverkar inte spelhastigheten."><span class="segl">Larmtakt</span><select id="rateSel" aria-label="Larmtakt"><option value="0.25">Mycket lugnt</option><option value="0.5">Lugnt</option><option value="1" selected>Normalt</option><option value="2">Hektiskt</option><option value="4">Storlarm</option></select></label>
     <div class="seg" id="speed" aria-label="Spelhastighet"><span class="segl">Tid</span>
       <button data-sp="0">II</button><button data-sp="1" class="on">1×</button><button data-sp="3">3×</button><button data-sp="10">10×</button>
     </div>
     <div class="seg hmap" id="mapSeg" aria-label="Karta"><span class="segl">Karta</span><button id="signBtn" class="on" title="Visa eller dölj anropssignalerna på kartan">Anropssignaler</button><button id="boxBtn" title="Visa fordonen som rutor med anropssignal: grön = ledig, röd = upptagen">Rutor</button><button id="covBtn" title="Visa beräknad tid till närmaste lediga enhet. Klicka för att växla mellan ambulans, släckbil och polis.">Täckning</button><button id="zin" title="Zooma in" aria-label="Zooma in">+</button><button id="zout" title="Zooma ut" aria-label="Zooma ut">−</button><button id="attrBtn" title="Visa källor för kartan och flygfotot" aria-label="Källor">©</button></div>
-    <div class="seg" id="panSeg" aria-label="Paneler"><span class="segl">Visa</span><button data-pan="q" class="on" title="Visa eller dölj larmkön">Larmkö</button><button data-pan="a" class="on" title="Visa eller dölj larminformationen">Larminfo</button><button data-pan="r" class="on" title="Visa eller dölj radion">Radio</button></div>
+    <div class="seg" id="panSeg" aria-label="Paneler"><span class="segl">Visa</span><button data-pan="q" class="on" title="Visa eller dölj larmkön">Larmkö</button><button data-pan="r" class="on" title="Visa eller dölj radion">Radio</button></div>
     <button class="guidebtn" id="guideBtn" title="Visa startguiden igen">Guide</button>
     <button class="intrabtn" id="intraBtn" title="Öppna intranätet: fordons-, person- och patientregister">Intranät <span class="n" id="ireq" hidden></span></button>
-    <div class="seg"><button id="snd">Ljud av</button></div>
+    <button id="snd" hidden>Ljud av</button>
   </header>
   <main id="main">
     <section id="queue" class="queue win" aria-label="Larmkö">
       <div class="qhead"><span>Larmkö</span><span class="n" id="qcount">0</span><span class="spacer"></span><button class="btn sm qall" id="qall" data-all title="Skicka närmaste lediga enheter till alla larm som saknar resurser">Larma alla</button><button class="pclose" data-float="queue" title="Lösgör larmkön och flytta den fritt, eller docka den igen">Lösgör</button><button class="pclose" data-pclose="q" title="Stäng larmkön" aria-label="Stäng larmkön">✕</button></div>
+      <div id="qalert" class="qalert" hidden></div>
       <div id="qlist"></div>
       <div id="radiodock"></div>
     </section>
@@ -769,6 +793,36 @@ INC.push(
   {k:'parkassault',name:'Överfall i parken',where:'park',prio:1,req:{POL:2,AMB:1},dur:40*MIN,pat:1,w:.6,calls:['Min kompis blev rånad och slagen i parken, de sprang mot spårvagnen.']},
   {k:'dogbite',name:'Hundbett',where:'park',prio:2,req:{AMB:1,POL:1},dur:30*MIN,pat:1,w:.4,calls:['En lös hund har bitit ett barn i armen, ägaren har gått därifrån.']},
   {k:'museumalarm',name:'Automatiskt brandlarm, publik lokal',where:'museum',prio:1,req:{FIRE:2,LADDER:1},dur:25*MIN,w:.4,calls:['Automatlarm från publik lokal, sektion 4, utrymning pågår.'],esc:[{p:.8,falsk:true,text:'Larmet orsakades av en rökmaskin i utställningen.'}]});
+INC.push(
+  {k:'pdvschoolfalse',name:'PDV – skola',where:'school',prio:1,req:{POL:5,YB:1,INS:2,PRIL:1,AMB:2,'DOC|DIM|HKP':1},see:['INS','PRIL'],dur:60*MIN,w:.12,calls:['En lärare ringer: någon har sett en person med vapen i korridoren!','Elever har skickat sms om skottlossning på skolan.'],esc:[{p:.85,falsk:true,text:'Skolan genomsökt – ingen gärningsperson. Larmet bedöms som falskt.'}]},
+  {k:'schoolbomb',name:'Bombhot mot skola',where:'school',prio:1,req:{POL:3,YB:1,NBS:1},see:['NBS'],dur:75*MIN,w:.3,calls:['Rektorn ringer: vi har fått ett mejl om att en bomb ska smälla på skolan idag.','Ett hotfullt meddelande om en sprängladdning har klottrats på skolans toalett.'],esc:[{p:.8,falsk:true,text:'NBS har sökt igenom skolan, inget misstänkt föremål hittat.'}]},
+  {k:'schoolfirealarm',name:'Automatlarm brand – skola',where:'school',prio:1,req:{FIRE:2,LADDER:1},dur:20*MIN,w:1.4,calls:['Automatlarm, skola, sektion 3.','Automatlarm från skolan, utrymning pågår.'],esc:[{p:.8,falsk:true,text:'Larmet utlöst av en elev som tryckt på en larmknapp.'},{p:.12,text:'Brand i papperskorg på toaletten, släckt med handbrandsläckare.'}]},
+  {k:'schoolknife',name:'Elev med kniv på skolan',where:'school',prio:1,req:{POL:3,YB:1},dur:45*MIN,w:.5,calls:['En elev visar upp en kniv och hotar en kompis i matsalen.'],esc:[{p:.3,text:'En elev har lindriga skärskador.',add:{AMB:1},pat:1}]},
+  {k:'schoolallergy',name:'Allergisk reaktion på skola',where:'school',prio:1,req:{AMB:1},dur:20*MIN,pat:1,w:1,calls:['En elev har ätit något med nötter och får svårt att andas, vi har gett adrenalinpenna.']},
+  {k:'schoolchem',name:'Kemikalieutsläpp i kemisal',where:'school',prio:2,req:{FIRE:2,'C:KEM':1},dur:50*MIN,w:.2,calls:['Det luktar starkt av gas från kemisalen, flera elever har ont i huvudet.'],esc:[{p:.6,falsk:true,text:'En flaska ättiksyra hade gått sönder, salen är vädrad.'}]},
+  {k:'schooltheft',name:'Inbrott på skola',where:'school',prio:3,req:{POL:1},dur:30*MIN,w:.8,calls:['Vaktmästaren ringer: det har varit inbrott i skolans datorsal under natten.']},
+  {k:'schoolthreatsoc',name:'Hot mot skola i sociala medier',where:'school',prio:2,req:{POL:2},dur:40*MIN,w:.5,calls:['Föräldrar ringer om ett inlägg på sociala medier där någon hotar att skjuta på skolan imorgon.'],esc:[{p:.7,falsk:true,text:'Avsändaren identifierad, en elev som skämtat. Ingen fara.'}]},
+  {k:'carbomb',name:'Misstänkt sprängladdning under bil',where:'res',prio:1,req:{POL:3,YB:1,NBS:2,FIRE:1},see:['NBS'],dur:100*MIN,w:.08,calls:['Det sitter ett paket med tejp och sladdar under min bil på parkeringen!'],esc:[{p:.55,falsk:true,text:'NBS: föremålet var en bortglömd verktygslåda.'}]},
+  {k:'ammo',name:'Hittad ammunition eller gammal granat',where:'forest',prio:3,req:{POL:1,NBS:1},see:['NBS'],dur:60*MIN,w:.25,calls:['Jag har hittat något som ser ut som en gammal granat när jag grävde i trädgården.','Det ligger en låda med patroner i skogen vid motionsspåret.']},
+  {k:'railpackage',name:'Misstänkt paket på station',where:'rail',prio:1,req:{POL:3,YB:1,NBS:2},see:['NBS'],dur:80*MIN,w:.15,calls:['Det står en övergiven resväska vid perrongen, ingen har hämtat den på en halvtimme.'],esc:[{p:.8,falsk:true,text:'Väskan tillhörde en resenär som glömt den.'}]},
+  {k:'mallbomb',name:'Bombhot mot köpcentrum',where:'crowd',prio:1,req:{POL:4,YB:1,NBS:1,PRIL:1},see:['NBS','PRIL'],dur:90*MIN,w:.1,calls:['Säkerhetschefen: vi har fått ett samtal om att en bomb ska smälla i köpcentret.'],esc:[{p:.85,falsk:true,text:'Köpcentret genomsökt, inget misstänkt hittat. Hotet bedöms som falskt.'}]},
+  {k:'blastdoor',name:'Explosion mot entrédörr',where:'res',prio:1,req:{POL:3,YB:1,NBS:1,FIRE:1},see:['NBS'],dur:90*MIN,w:.1,calls:['Det small jättehögt, ytterdörren till grannens lägenhet är sönderblåst!']},
+  {k:'bikecrash',name:'Cykelolycka',where:'road',prio:2,req:{AMB:1},dur:25*MIN,pat:1,w:2,calls:['En cyklist har vurpat och slagit i huvudet, hon har ingen hjälm.','En elsparkcyklist har kört in i en kantsten och har ont i armen.']},
+  {k:'graffiti',name:'Klotter pågår',where:'res',prio:3,req:{POL:1},dur:20*MIN,w:1.5,calls:['Två personer sprayar klotter på väggen vid busshållplatsen just nu.']},
+  {k:'burglaralarm',name:'Inbrottslarm villa',where:'house',prio:2,req:{POL:1},dur:20*MIN,w:2,calls:['Larmbolaget: inbrottslarm i villa, rörelsedetektor i vardagsrummet.'],esc:[{p:.8,falsk:true,text:'Inga spår av inbrott, troligen husdjur som löst ut larmet.'}]},
+  {k:'harass',name:'Ofredande',where:'square',prio:2,req:{POL:1},dur:25*MIN,w:1.5,calls:['En man förföljer och tafsar på kvinnor vid hållplatsen.']},
+  {k:'shopthreat',name:'Hot i butik',where:'square',prio:1,req:{POL:2},dur:30*MIN,w:1.2,calls:['En kund hotar personalen i kassan och vägrar gå.']},
+  {k:'looseanimal',name:'Lösa djur på vägen',where:'road',prio:2,req:{POL:1},dur:25*MIN,w:.8,calls:['Det springer kor på vägen, de har tagit sig ut ur hagen.']},
+  {k:'binroom',name:'Rökutveckling i soprum',where:'apt',prio:2,req:{FIRE:1},dur:25*MIN,w:2,calls:['Det ryker ur soprummet i källaren.']},
+  {k:'oilspill',name:'Oljespill på vägbanan',where:'road',prio:3,req:{FIRE:1},dur:30*MIN,w:1.2,calls:['En lastbil har tappat olja, det är en lång oljefläck i korsningen.']},
+  {k:'cattree',name:'Katt fast i träd',where:'res',prio:3,req:{FIRE:1},dur:20*MIN,w:.6,calls:['Vår katt har suttit högt upp i en tall sedan igår och kommer inte ner.']},
+  {k:'restalarm',name:'Automatlarm restaurang',where:'night',prio:1,req:{FIRE:1},dur:15*MIN,w:1.5,calls:['Automatlarm, restaurang, kök.'],esc:[{p:.85,falsk:true,text:'Matos från köket, ingen brand.'}]},
+  {k:'balcony',name:'Brand på balkong',where:'apt',prio:1,req:{FIRE:2,LADDER:1},dur:35*MIN,w:.8,calls:['Det brinner på grannens balkong, det är en grill som tagit eld.']},
+  {k:'diabetic',name:'Diabetiker med känningar',where:'res',prio:2,req:{AMB:1},dur:20*MIN,pat:.6,w:1.8,calls:['Min man är diabetiker och är förvirrad och svettig, han svarar inte riktigt.']},
+  {k:'headinj',name:'Huvudskada efter fall',where:'bld',prio:2,req:{AMB:1},dur:20*MIN,pat:.8,w:1.8,calls:['En äldre kvinna har ramlat i trappan och blöder från huvudet.']},
+  {k:'abdominal',name:'Buksmärtor',where:'res',prio:2,req:{AMB:1},dur:20*MIN,pat:.9,w:1.6,calls:['Jag har jätteont i magen sedan i natt och kräks.']},
+  {k:'childfever',name:'Barn med hög feber och kramp',where:'res',prio:1,req:{AMB:1},dur:20*MIN,pat:1,w:1,calls:['Min tvååring har hög feber och fick ett krampanfall.']});
+
 const INCK=Object.fromEntries(INC.map(x=>[x.k,x]));
 // containrar: krav som börjar med C: uppfylls av en lastväxlare (TANK) som har rätt container
 const CNAME={ATV:'Skogsbrands-ATV',FORV:'Förorenat vatten',BAT:'Räddningsbåt (på lastväxlare)',VATTEN:'Vattencontainer',VATTEN_IND:'Vattencontainer industri',KEM:'Kemcontainer',RAS:'Ras- och tung räddning',SKUM_IND:'Skumcontainer industri',PUMP_IND:'Industripumpcontainer',PUMP_IND2:'Industripumpcontainer (förstärkt)',LEDN:'Ledningsstödscontainer'};
@@ -1517,8 +1571,8 @@ function remain(v){let d=0,px=v.x,py=v.y;for(const p of v.path){d+=Math.hypot(p[
 // gripna: [sannolikhet, sort, max antal]. grip = gripen misstänkt, lob = omhändertagen enligt LOB, omh = omhändertagen enligt polislagen
 const ARR={stop:[0,'grip',1],traffic:[0,'grip',1],fender:[0,'grip',1],shop:[.85,'grip',1],burg:[.35,'grip',2],indburg:[.4,'grip',2],drunk:[.6,'lob',1],fight:[.6,'grip',2],riot:[.8,'grip',4],shoot:[.4,'grip',2],armed:[.75,'grip',1],hostage:[.9,'grip',1],pursuit:[.7,'grip',1],flee:[.6,'grip',1],domestic:[.55,'grip',1],noise:[.05,'grip',1],manhunt:[.6,'grip',1],cashrob:[.5,'grip',2],schoolfight:[.3,'grip',1],schoolthreat:[.3,'grip',1],sqfight:[.6,'grip',2],drugdeal:[.7,'grip',2],suspect:[.4,'grip',1],pickpocket:[.5,'grip',1],crowdfight:[.6,'grip',2],lstheft:[.9,'grip',1],lsfight:[.5,'grip',2],lslob:[1,'lob',1],lspdv:[.9,'grip',1],pdvschool:[.9,'grip',1],pdvcrowd:[.9,'grip',1],violent:[.8,'omh',1],lsshot:[.5,'grip',1],lob:[1,'lob',1],nightfight:[.6,'grip',2],dogtrack:[.5,'grip',1],dogdrugs:[.7,'grip',1],barricade:[.9,'grip',1],raid:[.9,'grip',3],demo:[.3,'grip',2]};
 const CRIME={shop:['snatteri','ringa stöld'],burg:['inbrott','stöld'],indburg:['inbrott','grov stöld'],fight:['misshandel'],riot:['våldsamt upplopp','våld mot tjänsteman'],shoot:['försök till mord','grovt vapenbrott'],armed:['olaga hot','vapenbrott'],hostage:['olaga frihetsberövande'],pursuit:['rattfylleri','olovlig körning'],flee:['grov olovlig körning','rattfylleri'],domestic:['misshandel','olaga hot'],noise:['ofredande'],manhunt:['grovt rån'],cashrob:['grovt rån'],schoolfight:['misshandel'],schoolthreat:['olaga hot'],sqfight:['misshandel','grov misshandel'],drugdeal:['narkotikabrott','överlåtelse av narkotika'],suspect:['stöld','förberedelse till stöld'],pickpocket:['stöld (ficktjuv)'],crowdfight:['misshandel'],lstheft:['stöld'],lsfight:['misshandel'],lspdv:['mord','försök till mord'],pdvschool:['mord','försök till mord'],pdvcrowd:['mord','försök till mord'],lsshot:['grovt vapenbrott'],nightfight:['misshandel'],dogtrack:['inbrott'],dogdrugs:['narkotikabrott','ringa narkotikabrott'],barricade:['olaga hot'],raid:['grovt narkotikabrott'],demo:['våldsamt motstånd']};
-Object.assign(ARR,{drunkdrive:[.75,'grip',1],carburg:[.25,'grip',1],stationthreat:[.85,'grip',1],tramfight:[.6,'grip',2],airportthreat:[.8,'lob',1],ferryfight:[.7,'grip',2],parkassault:[.35,'grip',2],trackperson:[.5,'lob',1]});
-Object.assign(CRIME,{drunkdrive:['rattfylleri'],carburg:['stöld','skadegörelse'],grenade:['brott mot lagen om brandfarliga och explosiva varor'],detonation:['allmänfarlig ödeläggelse'],stationthreat:['olaga hot','misshandel'],tramfight:['misshandel','våldsamt motstånd'],airportthreat:['olaga hot','förargelseväckande beteende'],ferryfight:['misshandel'],parkassault:['rån','misshandel'],trackperson:['olovlig vistelse i spårområde']});
+Object.assign(ARR,{schoolknife:[.8,'grip',1],graffiti:[.5,'grip',2],harass:[.6,'grip',1],shopthreat:[.8,'grip',1],schooltheft:[.1,'grip',1],blastdoor:[.15,'grip',1],drunkdrive:[.75,'grip',1],carburg:[.25,'grip',1],stationthreat:[.85,'grip',1],tramfight:[.6,'grip',2],airportthreat:[.8,'lob',1],ferryfight:[.7,'grip',2],parkassault:[.35,'grip',2],trackperson:[.5,'lob',1]});
+Object.assign(CRIME,{schoolknife:['olaga hot','brott mot knivlagen'],graffiti:['skadegörelse'],harass:['sexuellt ofredande'],shopthreat:['olaga hot'],schooltheft:['inbrott','stöld'],schoolbomb:['olaga hot'],schoolthreatsoc:['olaga hot'],pdvschoolfalse:['falsklarm'],mallbomb:['olaga hot'],blastdoor:['allmänfarlig ödeläggelse'],carbomb:['förberedelse till allmänfarlig ödeläggelse'],drunkdrive:['rattfylleri'],carburg:['stöld','skadegörelse'],grenade:['brott mot lagen om brandfarliga och explosiva varor'],detonation:['allmänfarlig ödeläggelse'],stationthreat:['olaga hot','misshandel'],tramfight:['misshandel','våldsamt motstånd'],airportthreat:['olaga hot','förargelseväckande beteende'],ferryfight:['misshandel'],parkassault:['rån','misshandel'],trackperson:['olovlig vistelse i spårområde']});
 const ROLE={NBS:'Bombtekniker, NBS',TRAF:'Trafikpolis',TRAFB:'Trafikpolis',CBRN:'Indikeringsledare',CMD:'Insatsledare',RIL:'Räddningsinsatsledare',FIRE:'Styrkeledare',LADDER:'Styrkeledare',TANK:'Styrkeledare',DIVE:'Dykarledare',BOAT:'Båtchef',UAS:'Drönaroperatör',PLE:'Sjukvårdsledare (PLE)',DOC:'Akutläkare',DIM:'Narkosläkare',HKP:'Flygläkare',AMB:'Ambulanssjuksköterska',LVA:'Ambulanssjuksköterska',PIV:'Intensivvårdssjuksköterska',NEO:'Neonatalsjuksköterska',YB:'Yttre befäl',PRIL:'Polisinsatschef',POL:'Patrullansvarig',BUSS:'Gruppchef',DOG:'Hundförare',INS:'Gruppchef Insatsstyrkan',PHKP:'Polisflygare'};
 const LEAD={fire:['RIL','CMD','FIRE','LADDER','TANK','DIVE','BOAT','UAS'],med:['PLE','DOC','DIM','AMB','PIV','NEO','LVA','HKP'],pol:['PRIL','YB','INS','NBS','POL','BUSS','DOG','TRAF','PHKP']};
 const orgOf=t=>{const c=CAT.find(c=>c[2].includes(t));return !c||c[0]==='rtj'?'fire':c[0]};
@@ -1770,7 +1824,7 @@ function timeW(d){const h=hourF(),night=h>=22||h<5,c=G.wx.c||'mulet',m=gameDate(
   if(d.k==='heatstroke')w*=c==='varme'?1:0;if(d.k==='hypo')w*=(c==='halka'||c==='sno'||m>=10||m<=2)&&night?1:.1;
   return w}
 // ---- sjukhus efter diagnos och belastning på akuten ----
-const TRAUMA=new Set(['trainhit','tramhit','tunnelcrash','portinjury','parkassault','factory','severe','multi','mc','heightfall','shoot','lsshot','lspdv','pdvschool','pdvcrowd','armed','collapse','parkride','carwater','explo','bigfire','fight','sqfight','lsfight','nightfight','crowdfight']);
+const TRAUMA=new Set(['bikecrash','headinj','trainhit','tramhit','tunnelcrash','portinjury','parkassault','factory','severe','multi','mc','heightfall','shoot','lsshot','lspdv','pdvschool','pdvcrowd','armed','collapse','parkride','carwater','explo','bigfire','fight','sqfight','lsfight','nightfight','crowdfight']);
 const NEURO=new Set(['stroke']);const CHILD=new Set(['child','neonate','homebirth','schoolinj']);
 function hospList(){const L=HNODE.map(h=>h);if(MOLN)L.push(MOLN);const an=ONODE.find(h=>/Angered/.test(h.name));if(an)L.push(an);return L}
 function hLoad(name){const q=(G.hq||(G.hq={}))[name]||[];return q.filter(t=>G.t-t<3600).length}
@@ -2376,9 +2430,9 @@ function drawVBox(c,v,x,y,sel,flash){const busy=!free(v),t=v.name;c.save();c.fon
 // ===================== Startguide =====================
 const GUIDE=[
   {t:null,h:'Välkommen till Göteborgs Larmcentral',b:`<p>Du är operatör på larmcentralen och ansvarar för Göteborgs stad. Samtalen kommer in hela tiden. Din uppgift är att skicka rätt enheter så snabbt som möjligt och samtidigt hålla koll på läget i hela staden.</p><p>Guiden tar ungefär en minut. Spelet är pausat så länge guiden visas.</p>`},
-  {t:'#queue',h:'Larmkön',b:`<p>Nya larm hamnar här, sorterade efter prioritet och tid. Klicka på ett larm för att öppna det.</p><ul><li><b>Röd kant</b>: ingen enhet larmad</li><li><b>Gul kant</b>: enheter på väg</li><li><b>Grön kant</b>: arbete pågår på platsen</li></ul><p><b>Larma alla</b> skickar närmaste lediga enheter till alla larm som saknar resurser.</p>`},
-  {t:'#larmwin',h:'Larminformation',b:`<p>Här visas samtalet, vilka resurser som behövs och alla enheter du kan skicka. Listan är sorterad med den som är snabbast framme först.</p><ul><li>Rött behov saknas, gult är på väg och grönt är på plats.</li><li>Bocka i enheterna och tryck på <b>Larma</b>.</li><li>Om larmet saknar prioritet bedömer du den själv.</li></ul><p>Innan ett larm avslutas skriver befälet en händelserapport.</p>`},
-  {t:'#mapwrap',h:'Kartan',b:`<p>Kartan fyller hela fönstret och panelerna ligger ovanpå. Stäng en panel med ✕ och visa den igen med knapparna <b>Larmkö</b>, <b>Larminfo</b> och <b>Radio</b> uppe i sidhuvudet. Bredden ändrar du genom att dra i panelens kant.</p><p>Dra för att flytta kartan och scrolla för att zooma. Larmnålarna visar ärendena och linjerna visar vart fordonen kör.</p><p>Utryckningsfordon i prio 1 och 2 kör fortare och kör om. Gröna linjer är ambulanser på väg till sjukhus och blå linjer är polisen på väg till arresten.</p>`},
+  {t:'#queue',h:'Larmkön',b:`<p>Larmkön ligger till höger och radion till vänster. Nya larm hamnar här, sorterade efter prioritet och tid. Överst visas allt som <b>väntar på dig</b>: enheter som frågat något på radion, förfrågningar och sjukhus som ska förvarnas. Klicka på ett larm för att öppna det.</p><ul><li><b>Röd kant</b>: ingen enhet larmad</li><li><b>Gul kant</b>: enheter på väg</li><li><b>Grön kant</b>: arbete pågår på platsen</li></ul><p><b>Larma alla</b> skickar närmaste lediga enheter till alla larm som saknar resurser.</p>`},
+  {t:'#larmwin',h:'Larminformation',b:`<p>När du klickar på ett larm öppnas larminformationen i ett stort fönster. Där visas samtalet, vilka resurser som behövs och alla enheter du kan skicka. Fönstret stängs när du har larmat, eller med Esc. Listan är sorterad med den som är snabbast framme först.</p><ul><li>Rött behov saknas, gult är på väg och grönt är på plats.</li><li>Bocka i enheterna och tryck på <b>Larma</b>.</li><li>Om larmet saknar prioritet bedömer du den själv.</li></ul><p>Innan ett larm avslutas skriver befälet en händelserapport.</p>`},
+  {t:'#mapwrap',h:'Kartan',b:`<p>Kartan fyller hela fönstret och panelerna ligger ovanpå. Stäng en panel med ✕ och visa den igen med knapparna <b>Larmkö</b> och <b>Radio</b> uppe i sidhuvudet. Bredden ändrar du genom att dra i panelens kant.</p><p>Dra för att flytta kartan och scrolla för att zooma. Larmnålarna visar ärendena och linjerna visar vart fordonen kör.</p><p>Utryckningsfordon i prio 1 och 2 kör fortare och kör om. Gröna linjer är ambulanser på väg till sjukhus och blå linjer är polisen på väg till arresten.</p>`},
   {t:'#mapSeg',h:'Kartlägen',b:`<ul><li><b>Anropssignaler</b> visar fordonens RAKEL-namn.</li><li><b>Rutor</b> visar alla fordon som rutor med anropssignalen: <span class="gk" style="background:#1f9a56;color:#fff">grön</span> är ledig och <span class="gk" style="background:#cf3a31;color:#fff">röd</span> är upptagen.</li><li><b>Täckning</b> visar tiden till närmaste lediga enhet.</li></ul>`},
   {t:'#radiowin',h:'Radion',b:`<p>All radiotrafik visas här: statusbyten, lägesrapporter och frågor från enheterna. Frågor som väntar på svar syns också i larmet, och där svarar du på dem.</p><p>Statuskoder: <span class="gk" style="background:var(--s1)">1</span>ledig <span class="gk" style="background:var(--s2)">2</span>utlarmad <span class="gk" style="background:var(--s3)">3</span>framme <span class="gk" style="background:var(--s4)">4</span>på väg hem. Därefter följer 5–6 för sjukhustransport och 7–8 för transport till arresten.</p>`},
   {t:'#intraBtn',h:'Intranätet',close:1,b:`<p>Intranätet innehåller:</p><ul><li>person-, fordons- och patientregister</li><li>förfrågningar från enheterna</li><li>stationer och sjukhus</li><li>rapporter och schema</li><li>inställningar</li></ul><p>Under inställningarna byter du arbetsläge: LC, RLC, SVLC eller SOS Alarm.</p><p>Den röda siffran visar hur många förfrågningar som väntar på svar. I nästa steg öppnar vi intranätet och går igenom delarna.</p>`},
@@ -2456,13 +2510,16 @@ function reqDone(inc,list){if(!inc.ambDone&&!inc.fireDone&&!inc.ambGone)return l
 
 // ===================== Trafikavdelningen: trafikkontroller =====================
 const TKLOC=[['Tingstadsmotet (E6)',57.7230,11.9850],['Olskroksmotet (E6/E20)',57.7140,11.9990],['Kallebäcksmotet (E6)',57.6800,12.0050],['Bäckebolsmotet (E6)',57.7660,11.9950],['Hjällbomotet (E45)',57.7740,12.0110],
-  ['Marieholmsmotet (E45)',57.7270,11.9970],['Järnbrottsmotet (Söderleden)',57.6620,11.9330],['Lundbyleden vid Eriksberg',57.7040,11.9150],['Sisjömotet (väg 158)',57.6400,11.9620],['Torslandavägen vid Amhult',57.7300,11.7850],
+  ['Marieholmsmotet (E45)',57.7270,11.9970],['Järnbrottsmotet (Söderleden)',57.6620,11.9330],['Lundbyleden vid Eriksberg',57.7040,11.9150],['Sisjömotet (väg 158)',57.6400,11.9620],['Hisingsleden vid Biskopsgården',57.7290,11.8920],
   ['Munkebäcksmotet (E20)',57.7090,12.0250],['Ringömotet (Lundbyleden)',57.7210,11.9560],['Angeredsleden vid Gunnared',57.7850,12.0300]];
 const TRAFT=new Set(['TRAF','TRAFB']);
 let MAJN=null;
 function majNodes(){if(MAJN)return MAJN;const s=new Set();for(let e=0;e<EC;e++){const c=ECL[e];if(c<20&&c%10<=1){s.add(EA[e]);s.add(EB[e])}}
   // inte innerstaden: trafikpolisen håller sig till motorvägar och större leder
   const [cx,cy]=proj(57.7068,11.9680);MAJN=[...s].filter(n=>Math.hypot(NX[n]-cx,NY[n]-cy)>2200&&inGbg(NX[n],NY[n]));return MAJN}
+let MOTN=null;function motNodes(){if(MOTN)return MOTN;const s=new Set();for(let e=0;e<EC;e++){const c=ECL[e];if(c<20&&c%10===0){s.add(EA[e]);s.add(EB[e])}}MOTN=[...s].filter(n=>inGbg(NX[n],NY[n]));return MOTN}
+function motNear(x,y,r){return motNodes().map(n=>[n,Math.hypot(NX[n]-x,NY[n]-y)]).filter(a=>a[1]<r).sort((a,b)=>a[1]-b[1]).map(a=>a[0])}
+function motName(n){for(let k=deg[n];k<deg[n+1];k++){const e=ADJ[k];if(ECL[e]<20&&ECL[e]%10===0&&EN[e]>=0&&GR.names[EN[e]])return GR.names[EN[e]]}return 'motorvägen'}
 function majPick(){const M=majNodes();return M.length?M[Math.floor(Math.random()*M.length)]:-1}
 function majNear(x,y,r){return majNodes().map(n=>[n,Math.hypot(NX[n]-x,NY[n]-y)]).filter(a=>a[1]<r).sort((a,b)=>a[1]-b[1]).map(a=>a[0])}
 function trafTick(){const h=hourF();
@@ -2472,9 +2529,9 @@ function trafTick(){const h=hourF();
   const ok=v=>free(v)&&!v.inc&&!v.exer&&!homeOf(v).off&&!(v.inneT&&G.t<v.inneT);
   const bus=G.vehicles.filter(v=>v.type==='TRAFB'&&ok(v)).sort(()=>Math.random()-.5)[0];if(!bus)return;
   const cars=G.vehicles.filter(v=>v.type==='TRAF'&&ok(v)).sort(()=>Math.random()-.5).slice(0,3+Math.floor(Math.random()*3));if(cars.length<3)return;
-  const used=new Set((G.ex||[]).filter(e=>e.tk).map(e=>e.name)),cand=TKLOC.filter(l=>!used.has(l[0]));if(!cand.length)return;
-  const [nm,la,lo]=RND(cand),[x,y]=proj(la,lo),near=majNear(x,y,260),node=near[0]??nearestNode(x,y),id=G.id++,dur=(1.5+Math.random()*1.5)*3600;
-  const ex={id,start:G.t,name:nm,x:NX[node],y:NY[node],node,until:G.t+dur,org:'pol',tk:1,kind:RND(['Trafikkontroll','Nykterhets- och hastighetskontroll','Tung trafik – flygande kontroll','Trafikkontroll med alkoholutandning'])};(G.ex=G.ex||[]).push(ex);
+  const used=new Set((G.ex||[]).filter(e=>e.tk).map(e=>e.loc)),cand=TKLOC.filter(l=>!used.has(l[0]));if(!cand.length)return;
+  const L0=RND(cand),[x,y]=proj(L0[1],L0[2]),near=motNear(x,y,1500);if(!near.length)return;const node=near[0],nm=L0[0],id=G.id++,dur=(1.5+Math.random()*1.5)*3600;
+  const ex={id,loc:L0[0],start:G.t,name:nm,x:NX[node],y:NY[node],node,until:G.t+dur,org:'pol',tk:1,kind:RND(['Trafikkontroll','Nykterhets- och hastighetskontroll','Tung trafik – flygande kontroll','Trafikkontroll med alkoholutandning'])};(G.ex=G.ex||[]).push(ex);
   const U=[bus].concat(cars);U.forEach((v,i)=>{v.exer=id;v.inneT=0;v.status=4;const n=near.length?near[Math.min(i,near.length-1)]:node;reroute(v,n);if(!v.path.length)v.status=1});
   log(`Trafikpolisen: ${ex.kind} vid ${nm} ${tod(G.t)}–${tod(ex.until)} med ${U.map(v=>v.name).join(', ')}.`);sideDirty=true}
 function tkResult(ex){const n=U=>Math.floor(Math.random()*U);const k=30+n(120),r=n(3),hs=4+n(25),o=n(5);
@@ -2642,6 +2699,19 @@ setInterval(()=>{if(CLOUD.ready&&Date.now()-CLOUD.last>120000)cloudSave()},20000
 addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.ready&&Date.now()-CLOUD.last>15000)cloudSave()});
 const CLOUDHTML=()=>!window.claude?'':`<div class="icloud"><b>Molnsparning</b> <span>${CLOUD.status||''}</span>${CLOUD.db?'<button class="ibtn sm" data-isave="cloud">Spara i molnet nu</button>':''}<div class="ihint">Passet sparas automatiskt varannan minut, privat på ditt claude.ai-konto, och läses in när du öppnar spelet igen – även efter uppdateringar och på andra enheter.</div></div>`;
 
+// ===================== Väntar på dig: enheter som kräver något =====================
+function alertTick(){const el=document.getElementById('qalert');if(!el)return;
+  const asks=pendingAsks(),reqs=(G.reqs||[]).length,pre=prePending().length,items=[];
+  for(const i of asks.slice(0,4))items.push(`<button class="qa ask" data-qa="inc" data-id="${i.id}"><b>${esc(i.ask.who)}</b> väntar på svar<small>${esc(INCK[i.k].name)} · ${esc(i.addr)}</small></button>`);
+  if(asks.length>4)items.push(`<div class="qa more">+${asks.length-4} till väntar på svar</div>`);
+  if(reqs)items.push(`<button class="qa req" data-qa="req"><b>${reqs} förfrågning${reqs>1?'ar':''}</b> väntar i intranätet<small>Kontroller av personer, fordon och patienter</small></button>`);
+  if(pre)items.push(`<button class="qa pre" data-qa="pre"><b>Förvarna sjukhuset</b> – ${pre} prio 1-transport${pre>1?'er':''}<small>Ring akuten under Sjukhus och vård</small></button>`);
+  const html=items.length?`<div class="qah">Väntar på dig (${asks.length+reqs+pre})</div>${items.join('')}`:'';
+  if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!items.length}}
+setInterval(()=>{try{alertTick()}catch(_){}},700);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const a=b.dataset.qa;
+  if(a==='inc'){const inc=incById(+b.dataset.id);if(inc)openInc(inc)}else if(a==='req')openIntra('req');else if(a==='pre')openIntra('sjukhus')});
+
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
@@ -2782,7 +2852,7 @@ function drawStationIcon(c,x,y,type,sel,sc){
   c.restore()}
 // ärendeikoner: en kartnål med symbol för typen av ärende; kanten visar läget (vit = ingen larmad, gul = enheter på väg, grön = arbete pågår)
 const INCCAT={stop:'pol',standby:'alarm',eventcover:'pol',ammonia:'hazard',powder:'hazard',treeroad:'tree',fireworks:'med',heatstroke:'med',hypo:'med',bin:'fire',alarm:'alarm',car:'fire',villa:'fire',apt:'fire',bigfire:'fire',forest:'tree',grass:'tree',explo:'fire',ware:'fire',gas:'hazard',chem:'hazard',chest:'med',breath:'med',stroke:'med',fall:'med',sick:'med',heart:'med',child:'med',shop:'pol',burg:'pol',drunk:'pol',indburg:'pol',fight:'pol',riot:'pol',shoot:'pol',armed:'pol',hostage:'pol',pursuit:'pol',flee:'pol',traffic:'car',severe:'car',multi:'car',water:'water',boat:'water',oil:'water',lift:'alarm',leak:'water',smoke:'fire',domestic:'pol',noise:'pol',fender:'car',deer:'car',seizure:'med',uncon:'med',psych:'med',elderly:'med',collapse:'hazard',tanker:'hazard',indfire:'fire',alarmres:'alarm',alarmind:'alarm',terrain:'med',heightfall:'med',lakedrown:'water',mc:'car',manhunt:'pol',lostchild:'pol',cashrob:'pol',shoresearch:'water',schoolfight:'pol',schoolthreat:'pol',schoolalarm:'alarm',schoolinj:'med',sqfight:'pol',drugdeal:'pol',suspect:'pol',pickpocket:'pol',crowdill:'med',crowdfight:'pol',lostkid:'pol',parkride:'med',dizzy:'med',fever:'med',backpain:'med',cut:'med',uti:'med',anxiety:'med',neonate:'med',homebirth:'med',lstheft:'pol',lsfight:'pol',lslob:'pol',lspdv:'pol',pdvschool:'pol',pdvcrowd:'pol',violent:'pol',lsshot:'pol',lob:'pol',nightfight:'pol',nightdrunk:'med',dogtrack:'pol',dogdrugs:'pol',barricade:'pol',raid:'pol',demo:'pol',carwater:'water',smokesearch:'tree',bomb:'hazard'};
-Object.assign(INCCAT,{grenade:'hazard',detonation:'hazard',carburg:'pol',drunkdrive:'pol',trafhaz:'pol',trainhit:'med',trackperson:'pol',trainfire:'fire',stationthreat:'pol',stationill:'med',tramhit:'med',tramfight:'pol',busfire:'fire',aircraft:'hazard',airportthreat:'pol',ferryfight:'pol',quayfall:'water',ferrycar:'fire',portleak:'hazard',portinjury:'med',factory:'med',refinery:'hazard',tunnelcrash:'car',tunnelfire:'fire',bridgejump:'pol',parkassault:'pol',dogbite:'med',museumalarm:'alarm'});
+Object.assign(INCCAT,{pdvschoolfalse:'pol',schoolbomb:'hazard',schoolfirealarm:'alarm',schoolknife:'pol',schoolallergy:'med',schoolchem:'hazard',schooltheft:'pol',schoolthreatsoc:'pol',carbomb:'hazard',ammo:'hazard',railpackage:'hazard',mallbomb:'hazard',blastdoor:'hazard',bikecrash:'med',graffiti:'pol',burglaralarm:'pol',harass:'pol',shopthreat:'pol',looseanimal:'pol',binroom:'fire',oilspill:'hazard',cattree:'tree',restalarm:'alarm',balcony:'fire',diabetic:'med',headinj:'med',abdominal:'med',childfever:'med',grenade:'hazard',detonation:'hazard',carburg:'pol',drunkdrive:'pol',trafhaz:'pol',trainhit:'med',trackperson:'pol',trainfire:'fire',stationthreat:'pol',stationill:'med',tramhit:'med',tramfight:'pol',busfire:'fire',aircraft:'hazard',airportthreat:'pol',ferryfight:'pol',quayfall:'water',ferrycar:'fire',portleak:'hazard',portinjury:'med',factory:'med',refinery:'hazard',tunnelcrash:'car',tunnelfire:'fire',bridgejump:'pol',parkassault:'pol',dogbite:'med',museumalarm:'alarm'});
 const ICOL={fire:'#d8392b',alarm:'#c8352a',tree:'#c9531f',hazard:'#d18f0f',med:'#178a49',pol:'#1f55b3',car:'#dd7413',water:'#1d78b3'};
 function drawIncIcon(c,x,y,cat,ring,pulse,prog,sel){
   const r=12,cy=y-r-7,col=ICOL[cat];
@@ -2902,7 +2972,7 @@ function queueInc(){
     const open=G.incidents.filter(i=>incMine(i)&&Object.keys(missingMine(i)).length).length;
     const list=[...G.incidents].filter(incMine).sort((a,b)=>(a.prio-b.prio)||(a.created-b.created)).map(inc=>{const c=counts(inc),def=INCK[inc.k],m=missingMine(inc),mk=Object.keys(m);
       const col=inc.rep?'var(--muted)':inc.working?'var(--s1)':c.any?'var(--s2)':'var(--s3)';
-      return `<div class="inc${UI.inc===inc.id?' on':''}" data-inc="${inc.id}" role="button" tabindex="0"><span class="sev" style="background:${col}"></span><span><div class="nm"><span class="prio p${inc.prio}">P${inc.prio||'?'}</span>${def.name}</div><div class="ad">${inc.addr}, ${inc.dist}</div>${inc.ask?'<div class="miss">Radioanrop väntar på svar</div>':''}${(G.reqs||[]).some(q=>q.inc===inc.id)?'<div class="miss">Förfrågan väntar – intranätet</div>':''}${inc.unc?'<div class="ad">Osäker position ±'+inc.unc.r+' m</div>':''}${dupCands(inc).length?'<div class="ad">Möjlig dubblett</div>':''}${inc.note&&inc.note.indexOf('Bekräftat')<0?`<div class="ad">${inc.note}</div>`:''}${mk.length?`<div class="miss">Behövs: ${reqOf(inc).filter(r=>m[r.k]).map(r=>(m[r.k]>1?m[r.k]+' × ':'')+reqName(r).toLowerCase()).join(', ')}</div>`:''}</span><span class="tm">${inc.rep?'rapport':inc.working?Math.round(inc.progress*100)+' %':mmss(G.t-inc.created)}</span>${mk.length?`<button class="q" data-quick="${inc.id}" title="Larma närmaste lediga enheter">Larma</button>`:(inc.rep?'<button class="q done" tabindex="-1">Händelserapport skrivs</button>':'<button class="q done" tabindex="-1">Klar</button>')}</div>`}).join('');
+      return `<div class="inc${UI.inc===inc.id?' on':''}${inc.ask?' asking':''}" data-inc="${inc.id}" role="button" tabindex="0"><span class="sev" style="background:${col}"></span><span><div class="nm"><span class="prio p${inc.prio}">P${inc.prio||'?'}</span>${def.name}</div><div class="ad">${inc.addr}, ${inc.dist}</div>${inc.ask?`<div class="qask">${esc(inc.ask.who)} väntar på svar</div>`:''}${(G.reqs||[]).some(q=>q.inc===inc.id)?'<div class="miss">Förfrågan väntar – intranätet</div>':''}${inc.unc?'<div class="ad">Osäker position ±'+inc.unc.r+' m</div>':''}${dupCands(inc).length?'<div class="ad">Möjlig dubblett</div>':''}${inc.note&&inc.note.indexOf('Bekräftat')<0?`<div class="ad">${inc.note}</div>`:''}${mk.length?`<div class="miss">Behövs: ${reqOf(inc).filter(r=>m[r.k]).map(r=>(m[r.k]>1?m[r.k]+' × ':'')+reqName(r).toLowerCase()).join(', ')}</div>`:''}</span><span class="tm">${inc.rep?'rapport':inc.working?Math.round(inc.progress*100)+' %':mmss(G.t-inc.created)}</span>${mk.length?`<button class="q" data-quick="${inc.id}" title="Larma närmaste lediga enheter">Larma</button>`:(inc.rep?'<button class="q done" tabindex="-1">Händelserapport skrivs</button>':'<button class="q done" tabindex="-1">Klar</button>')}</div>`}).join('');
     return list;
 }
 function covCard(){const cs=['amb','fire'].filter(k=>mode().org.includes(k)).map(k=>{const s=covSuggest(k);return s?`<div class="card"><div class="hd"><b>${COVN[k]}</b><span class="spacer"></span><span class="price">ca ${s.min} min</span></div><div class="muted">Sämst täckt: ${s.area}. Förslag: flytta ${s.v.name} till ${s.to.name}.</div><div class="row"><button class="btn sm" data-sugg="${k}">Genomför beredskapsflytt</button></div></div>`:''}).join('');
@@ -3070,8 +3140,10 @@ panel.addEventListener('pointerdown',()=>{pressing=true});document.getElementByI
 addEventListener('pointerup',()=>{setTimeout(()=>{pressing=false},0)});
 addEventListener('pointercancel',()=>{pressing=false});
 let speed=1;
-function syncRate(){document.querySelectorAll('#rateSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.r===G.rate))}
-document.getElementById('rateSeg').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;G.rate=+bt.dataset.r;G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate();sideDirty=true};
+const RATEN={0.25:'Mycket lugnt',0.5:'Lugnt',1:'Normalt',2:'Hektiskt',4:'Storlarm'};
+function syncRate(){const s=document.getElementById('rateSel');if(!s)return;const D=DIURNAL[hourNow()];for(const o of Array.from(s.options||[])){const r=+o.value;o.textContent=RATEN[r]+' · ca '+Math.max(1,Math.round(15*r*D))+' larm/h'}s.value=String(G.rate)}
+setInterval(()=>{try{syncRate()}catch(_){}},60000);
+document.getElementById('rateSel').onchange=e=>{G.rate=+e.target.value;G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate();sideDirty=true};
 document.getElementById('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))};
 
 // ---------- Sjuktransporter (automatiska: mellan sjukhus, hem och till sjukhus) ----------
@@ -3191,28 +3263,29 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 })();
 
 (function(){
-const KEY='gbg-lc-layout',QW='300px';const L={qh:false,ah:false,rhid:false,qw:280,ix:null,iy:null,iw:780,ih:580,aw:480,rh:170,rf:false,rmin:false,af:false,rx:null,ry:null,rw:440,rhh:260,ax:null,ay:null,aaw:520,aah:660};
+const KEY='gbg-lc-layout',QW='300px';const L={rdw:320,qh:false,ah:false,rhid:false,qw:280,ix:null,iy:null,iw:780,ih:580,aw:480,rh:170,rf:false,rmin:false,af:false,rx:null,ry:null,rw:440,rhh:260,ax:null,ay:null,aaw:520,aah:660};
 try{Object.assign(L,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!L.v2){L.qw=Math.min(L.qw,290);L.aw=Math.min(L.aw,420);L.v2=1}
+if(!L.v3){L.rf=false;L.qf=false;L.af=false;L.rmin=false;L.rhid=false;L.qh=false;L.qw=Math.min(Math.max(L.qw,280),320);L.rdw=320;L.v3=1}
 const queue=document.getElementById('queue'),split0=document.getElementById('split0');
-function vars(){const qv=!L.qh&&!L.qf,av=!L.ah&&!L.af;main.style.setProperty('--qw',L.qw+'px');main.style.setProperty('--aw',L.aw+'px');main.style.setProperty('--ml',(qv&&!mq.matches?L.qw+22:12)+'px');main.style.setProperty('--mr',(av&&!mq.matches?L.aw+22:12)+'px');
-  window.__vo=mq.matches?{l:0,r:0}:{l:qv?L.qw+10:0,r:av?L.aw+10:0};queue.classList.toggle('phid',!!L.qh);aside.classList.toggle('phid',!!L.ah);radio.classList.toggle('phid',!!L.rhid);split0.hidden=!!L.qh;
-  for(const b2 of document.querySelectorAll('[data-pan]'))b2.classList.toggle('on',!L[{q:'qh',a:'ah',r:'rhid'}[b2.dataset.pan]])}
+function vars(){const dk=!mq.matches,qv=!L.qh&&!L.qf,rv=!L.rhid&&!L.rf;main.style.setProperty('--qw',L.qw+'px');main.style.setProperty('--rdw',L.rdw+'px');
+  main.style.setProperty('--ml',(rv&&dk?L.rdw+22:12)+'px');main.style.setProperty('--mr',(qv&&dk?L.qw+22:12)+'px');
+  window.__vo=dk?{l:rv?L.rdw+10:0,r:qv?L.qw+10:0}:{l:0,r:0};queue.classList.toggle('phid',!!L.qh);radio.classList.toggle('phid',!!L.rhid);split0.hidden=!!L.qh||!!L.qf;split.hidden=!rv||!dk;
+  for(const b2 of document.querySelectorAll('[data-pan]'))b2.classList.toggle('on',!L[{q:'qh',r:'rhid'}[b2.dataset.pan]])}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
 const main=document.getElementById('main'),aside=document.getElementById('larmwin'),radio=document.getElementById('radiowin'),dock=document.getElementById('radiodock'),split=document.getElementById('split');
 const mq=matchMedia('(max-width:820px)');
 const edgeDir=(w,e)=>{const r=w.getBoundingClientRect(),E=7;let d='';if(e.clientY-r.top<E)d+='n';else if(r.bottom-e.clientY<E)d+='s';if(e.clientX-r.left<E)d+='w';else if(r.right-e.clientX<E)d+='e';return d};
 const clampX=(x,w)=>Math.max(0,Math.min(innerWidth-Math.min(w,120),x)),clampY=y=>Math.max(0,Math.min(innerHeight-40,y));
 function apply(){vars();
-  if(mq.matches){main.style.gridTemplateColumns='';aside.classList.remove('floating');aside.style.cssText='';radio.classList.remove('floating');radio.style.cssText='';if(radio.parentNode!==dock)dock.appendChild(radio);radio.style.height=L.rmin?'auto':L.rh+'px';radio.classList.toggle('min',L.rmin);return}
+  if(mq.matches){main.style.gridTemplateColumns='';aside.classList.remove('floating');aside.style.cssText='';radio.classList.remove('floating','dockl');radio.style.cssText='';if(radio.parentNode!==dock)dock.appendChild(radio);radio.style.height=L.rmin?'auto':L.rh+'px';radio.classList.toggle('min',L.rmin);return}
   if(L.qf&&!L.qh){queue.classList.add('floating');Object.assign(queue.style,{left:clampX(L.qx??16,L.qfw||300)+'px',top:clampY(L.qy??64)+'px',width:(L.qfw||300)+'px',height:(L.qfh||560)+'px'})}else{queue.classList.remove('floating');queue.style.cssText=''}
-  if(L.af){aside.classList.add('floating');Object.assign(aside.style,{left:clampX(L.ax??innerWidth-L.aaw-24,L.aaw)+'px',top:clampY(L.ay??64)+'px',width:L.aaw+'px',height:L.aah+'px'});main.style.gridTemplateColumns=L.qw+'px 6px 1fr';split.hidden=true}
-  else{aside.classList.remove('floating');aside.style.cssText='';main.style.gridTemplateColumns=L.qw+'px 6px 1fr 6px '+L.aw+'px';split.hidden=!!L.ah}
-  const rfl=L.rf||L.qh;
-  if(rfl){radio.classList.add('floating');if(radio.parentNode!==document.body)document.body.appendChild(radio);Object.assign(radio.style,{left:clampX(L.rx??24,L.rw)+'px',top:clampY(L.ry??innerHeight-L.rhh-24)+'px',width:L.rw+'px',height:L.rmin?'auto':L.rhh+'px'})}
-  else{radio.classList.remove('floating');radio.style.cssText='';if(radio.parentNode!==dock)dock.appendChild(radio);radio.style.height=L.rmin?'auto':L.rh+'px'}
+  aside.classList.remove('floating');aside.style.cssText='';
+  const rfl=L.rf;
+  if(rfl){radio.classList.remove('dockl');radio.classList.add('floating');if(radio.parentNode!==document.body)document.body.appendChild(radio);Object.assign(radio.style,{left:clampX(L.rx??24,L.rw)+'px',top:clampY(L.ry??innerHeight-L.rhh-24)+'px',width:L.rw+'px',height:L.rmin?'auto':L.rhh+'px'})}
+  else{radio.classList.remove('floating');radio.style.cssText='';if(radio.parentNode!==main)main.appendChild(radio);radio.classList.add('dockl')}
   radio.classList.toggle('min',L.rmin);
-  aside.querySelector('[data-float]').textContent=L.af?'Docka':'Lösgör';radio.querySelector('[data-float]').textContent=rfl?'Docka':'Lösgör';{const qb=queue.querySelector('[data-float]');if(qb)qb.textContent=L.qf?'Docka':'Lösgör'}radio.querySelector('[data-min]').textContent=L.rmin?'Visa':'Dölj';
+  radio.querySelector('[data-float]').textContent=rfl?'Docka':'Lösgör';{const qb=queue.querySelector('[data-float]');if(qb)qb.textContent=L.qf?'Docka':'Lösgör'}radio.querySelector('[data-min]').textContent=L.rmin?'Visa':'Dölj';
   dispatchEvent(new Event('resize'));
 }
 let drag=null;
@@ -3224,9 +3297,9 @@ addEventListener('pointerdown',e=>{
   const bar=e.target.closest('.winbar,.qhead');if(bar&&!e.target.closest('button')){const w=bar.parentElement;if(!w.classList.contains('floating'))return;const r=w.getBoundingClientRect();drag={k:'move',w,dx:e.clientX-r.left,dy:e.clientY-r.top};e.preventDefault()}
 });
 addEventListener('pointermove',e=>{if(!drag){const fw=e.target.closest&&e.target.closest('.win.floating');if(fw){const d=edgeDir(fw,e);fw.style.cursor=d?d+'-resize':''}return}
-  if(drag.k==='split0'){const mr=main.getBoundingClientRect();L.qw=Math.round(Math.max(220,Math.min(680,e.clientX-mr.left-10)));vars();return}
+  if(drag.k==='split0'){const mr=main.getBoundingClientRect();L.qw=Math.round(Math.max(220,Math.min(680,mr.right-e.clientX-10)));vars();return}
   if(drag.k==='rs'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y,r=drag.r;let l=r.left,t=r.top,w=r.width,hh=r.height;if(drag.dir.includes('e'))w=Math.max(260,r.width+dx);if(drag.dir.includes('s'))hh=Math.max(90,r.height+dy);if(drag.dir.includes('w')){w=Math.max(260,r.width-dx);l=r.right-w}if(drag.dir.includes('n')){hh=Math.max(90,r.height-dy);t=r.bottom-hh}Object.assign(drag.w.style,{left:l+'px',top:t+'px',width:w+'px',height:hh+'px'});return}
-  if(drag.k==='split'){L.aw=Math.round(Math.max(320,Math.min(innerWidth-L.qw-340,innerWidth-e.clientX-10)));vars()}
+  if(drag.k==='split'){L.rdw=Math.round(Math.max(220,Math.min(700,e.clientX-main.getBoundingClientRect().left-10)));vars()}
   else if(drag.k==='vres'){L.rh=Math.round(Math.max(60,Math.min(innerHeight*.75,drag.h-(e.clientY-drag.y))));radio.style.height=L.rh+'px'}
   else{const r=drag.w.getBoundingClientRect();drag.w.style.left=clampX(e.clientX-drag.dx,r.width)+'px';drag.w.style.top=clampY(e.clientY-drag.dy)+'px'}});
 addEventListener('pointerup',()=>{if(!drag)return;if(drag.k==='move'||drag.k==='rs'){const r=drag.w.getBoundingClientRect();if(drag.w===radio){L.rx=r.left;L.ry=r.top}else if(drag.w===queue){L.qx=r.left;L.qy=r.top;L.qfw=Math.round(r.width);L.qfh=Math.round(r.height)}else if(drag.w.id==='intra'){L.ix=r.left;L.iy=r.top;L.iw=Math.round(r.width);L.ih=Math.round(r.height)}else{L.ax=r.left;L.ay=r.top}}drag=null;save();dispatchEvent(new Event('resize'))});
@@ -3235,17 +3308,18 @@ const ro=new ResizeObserver(()=>{let ch=false;if(radio.classList.contains('float
 ro.observe(radio);ro.observe(aside);
 const intra=document.getElementById('intra');addEventListener('intra-open',()=>{Object.assign(intra.style,{left:clampX(L.ix??Math.max(10,(innerWidth-L.iw)/2),L.iw)+'px',top:clampY(L.iy??70)+'px',width:Math.min(L.iw,innerWidth-20)+'px',height:Math.min(L.ih,innerHeight-40)+'px'})});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-float]'),m=e.target.closest('[data-min]');
-  const pc=e.target.closest('[data-pclose],[data-pan]');if(pc&&pc.dataset.pclose==='a'&&aside.classList.contains('big')){setBig(false);return}if(pc){const k={q:'qh',a:'ah',r:'rhid'}[pc.dataset.pclose||pc.dataset.pan];if(pc.dataset.pclose)L[k]=true;else L[k]=!L[k];save();apply();return}
+  const pc=e.target.closest('[data-pclose],[data-pan]');if(pc&&pc.dataset.pclose==='a'){closeBig();return}if(pc){const k={q:'qh',a:'ah',r:'rhid'}[pc.dataset.pclose||pc.dataset.pan];if(pc.dataset.pclose)L[k]=true;else L[k]=!L[k];save();apply();return}
   if(f){if(f.dataset.float==='queue'){L.qf=!L.qf;save();apply();return}if(f.dataset.float==='radiowin'){if(L.qh&&!L.rf)L.qh=false;else L.rf=!L.rf}else L.af=!L.af;save();apply()}
   else if(m){L.rmin=!L.rmin;save();apply()}});
 mq.addEventListener('change',apply);
-// stort, tillfälligt larmfönster när man klickar på ett larm i larmkön
+// larminformationen visas bara som ett stort, tillfälligt fönster när ett larm är öppet
 const bigbg=document.createElement('div');bigbg.id='bigbg';bigbg.hidden=true;document.body.appendChild(bigbg);
-let bigT=0;function setBig(on){if(on)bigT=Date.now();aside.classList.toggle('big',!!on);bigbg.hidden=!on;if(on&&L.ah){L.ah=false;save();apply()}}
-bigbg.addEventListener('click',()=>setBig(false));
-document.addEventListener('click',e=>{if(e.target.closest('#qlist [data-inc]')&&!e.target.closest('.q'))setBig(true);else if(aside.classList.contains('big')&&e.target.closest('#panel [data-back],#panel [data-go]'))setBig(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.classList.contains('big'))setBig(false)});
-setInterval(()=>{if(aside.classList.contains('big')&&Date.now()-bigT>900&&!document.querySelector('#panel [data-back]'))setBig(false)},400);
+function setBig(on){aside.classList.toggle('big',!!on);bigbg.hidden=!on}
+function closeBig(){setBig(false);const bk=document.querySelector('#panel [data-back]');if(bk)bk.click()}
+bigbg.addEventListener('click',closeBig);
+document.addEventListener('click',e=>{if(aside.classList.contains('big')&&e.target.closest('#panel [data-go]'))setTimeout(closeBig,80)});
+const syncBig=()=>{const has=!!document.querySelector('#panel [data-back]');if(has!==aside.classList.contains('big'))setBig(has)};
+{const pn=document.getElementById('panel');if(pn&&window.MutationObserver)new MutationObserver(syncBig).observe(pn,{childList:true})}setInterval(syncBig,500);
 // visa larminformationen igen när ett larm öppnas
 {let had=false;setInterval(()=>{const has=!!document.querySelector('#panel [data-back]');if(has&&!had&&L.ah){L.ah=false;save();apply()}had=has},400)}
 apply();
