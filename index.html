@@ -444,6 +444,13 @@ html,body{margin:0;height:100%}
 #qlist .inc.unseen{animation:incnew 1s steps(1) infinite;border-color:#ff3b3b}
 @keyframes incnew{0%{background:#5a1214;box-shadow:inset 4px 0 0 #ff3b3b,0 0 14px rgba(255,59,59,.45)}50%{background:var(--panel2);box-shadow:inset 4px 0 0 #ff3b3b}}
 @media (prefers-reduced-motion:reduce){#qlist .inc.unseen{animation:none;background:#4a1416}}
+/* delad vy i intranätet */
+.isplit{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:100%;min-height:0;background:#c9ced2}
+.ipane{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;outline:2px solid transparent;outline-offset:-2px}.ipane.act{outline-color:#1d4468}
+.ipane>*{flex:1;min-height:0}.ipane>.itop{flex:none}.ipane .itop{padding:6px 10px}.ipane .itop .ititle small,.ipane .iuser{display:none}.ipane .iside{width:150px;font-size:12px}
+.bbar .isplitb{border-radius:6px!important;width:auto!important;padding:0 10px;font:600 12px var(--body)!important;background:#eef1f3}.bbar .isplitb.on{background:#1d4468;color:#fff}
+/* gästläge */
+body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp="10"],body.guest .ratesel,body.guest [data-float],body.guest #guideBtn~.intrabtn{display:none!important}
 /* startguide */
 #guide{position:fixed;inset:0;z-index:300}#guide[hidden]{display:none}
 #guide .gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(3,8,10,.74);outline:2px solid var(--accent);outline-offset:2px;transition:all .28s ease;pointer-events:none}
@@ -510,7 +517,7 @@ html,body{margin:0;height:100%}
   <section id="intra" class="win floating intra" hidden aria-label="Intranät">
     <div class="winbar"><span>Intranät</span><span class="wbtns"><button data-imax title="Maximera eller återställ intranätet (eller dubbelklicka på listen)">Maximera</button><button data-intraclose title="Stäng intranätet">Stäng</button></span></div>
     <div class="brw"><div class="btabs" id="itabs"></div>
-      <div class="bbar"><button data-iback title="Tillbaka" aria-label="Tillbaka">‹</button><span class="lock" aria-hidden="true">●</span><input id="iurl" readonly aria-label="Adress"></div></div>
+      <div class="bbar"><button data-iback title="Tillbaka" aria-label="Tillbaka">‹</button><button data-isplit class="isplitb" title="Visa två flikar sida vid sida">Dela vy</button><span class="lock" aria-hidden="true">●</span><input id="iurl" readonly aria-label="Adress"></div></div>
     <div id="ipage" class="ipage"></div>
     <div class="itoast" id="itoast" hidden></div>
   </section>
@@ -1519,7 +1526,7 @@ const isBig=d=>Object.values(d.req).reduce((a,n)=>a+n,0)>=6;
 function spawn(){if(evSpawn())return;
   const nBig=G.incidents.filter(i=>isBig(INCK[i.k])).length,maxBig=G.rate>=4?3:G.rate>=2?2:1;
   const pool=INC.filter(d=>unlocked(d)&&(!isBig(d)||nBig<maxBig)&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
-  const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.2:sz(d)>=4?.55:sz(d)<=2?1.5:1)*timeW(d);
+  const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.2:sz(d)>=4?.55:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   const inc=Object.assign(buildInc(def),{id:G.id++,k:def.k,created:G.t,prio:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
@@ -2020,7 +2027,7 @@ const ASKS={fire:[['Begär att elbolaget kommer och bryter strömmen till fastig
   pol:[['Kan ni slå personen i registren? Personnumret skickas på RAKEL.','ok'],['Det finns ett barn på platsen, kan ni kontakta socialjouren?','ok'],['Vi behöver en hundförare för sök i området.','add',{DOG:1}]],
   car:[['Begär bärgare till platsen.','ok'],['Kan ni meddela Trafikverket? Vägräcket är skadat.','ok']],hazard:[['Kan ni kontakta kemjouren på Giftinformationscentralen?','ok']],tree:[['Kan ni kontakta markägaren?','ok']],water:[['Kan ni larma Sjöräddningssällskapet?','ok']],alarm:[['Kan ni ringa larmbolaget och be dem skicka en tekniker?','ok']]};
 function askTick(){if(G.t<(G.askT||0))return;G.askT=G.t+60;for(const inc of G.incidents){if(inc.rep||inc.asked||!counts(inc).anyArr||INCK[inc.k].dur<12*60||Math.random()>.018)continue;
-    const L=ASKS[INCCAT[inc.k]]||ASKS.fire,q=RND(L),who=G.vehicles.find(v=>v.inc===inc.id&&v.status===3&&myOrg(v));if(!who)continue;inc.asked=1;inc.ask={who:who.name,text:q[0],kind:q[1],add:q[2]||null,t:G.t};log(`${who.name}: Anrop till larmcentralen – ${q[0]}`);tone('rakel');sideDirty=true}
+    const L=ASKS[INCCAT[inc.k]]||ASKS.fire,q=RND(L),who=G.vehicles.find(v=>v.inc===inc.id&&v.status===3&&myOrg(v));if(!who)continue;inc.asked=1;inc.ask={who:who.name,text:q[0],kind:q[1],add:q[2]||null,t:G.t};rlog(who,q[0]);tone('rakel');sideDirty=true}
   for(const inc of G.incidents)if(inc.ask&&!inc.ask.nag&&G.t-inc.ask.t>180){inc.ask.nag=1;inc.extraDur=(inc.extraDur||0)+300;log(`${inc.ask.who}: Väntar fortfarande på svar på anropet, arbetet drar ut på tiden.`);tone('rakel')}}
 function answerAsk(inc,yes){const a=inc&&inc.ask;if(!a)return;
   if(yes){if(a.kind==='add'&&a.add){inc.extra=inc.extra||{};if(!inc.vis)initVis(inc);for(const [k,n] of Object.entries(a.add)){inc.extra[k]=(inc.extra[k]||0)+n;inc.vis[k]=(inc.vis[k]||0)+n}lcSay(`Uppfattat från ${lcForName(a.who)}, vi skickar förstärkning, klart slut.`)}else{inc.progress=Math.min(.95,inc.progress+.05);lcSay(`Uppfattat från ${lcForName(a.who)}, det är ordnat, klart slut.`)}}
@@ -2143,9 +2150,9 @@ function mkPerson(o={}){const sex=o.sex||(Math.random()<.5?'M':'K'),year=o.year|
 function mkVehicle(owner){let reg;do reg=[0,1,2].map(()=>RLET[Math.floor(Math.random()*RLET.length)]).join('')+' '+Math.floor(Math.random()*10)+Math.floor(Math.random()*10)+(Math.random()<.5?Math.floor(Math.random()*10):RLET[Math.floor(Math.random()*RLET.length)]);while(db().v[normR(reg)]);
   const [mk,md]=RND(CARS),r=()=>Math.random();const v={reg,mk,md,col:RND(COLS),year:2008+Math.floor(r()*17),owner:owner.pnr,status:r()<.05?'Avställd':'I trafik',kf:r()<.07,ins:r()<.07?'Oförsäkrad':'Försäkrad',tax:r()<.08?'Obetald':'Betald',stolen:r()<.05?`Anmäld stulen ${1+Math.floor(r()*27)}/${1+Math.floor(r()*12)}`:''};
   db().v[normR(reg)]=v;return v}
-const OPT={V:['Inga anmärkningar','Körförbud','Ej försäkrad','Obetald fordonsskatt','Avställd','Anmäld stulen'],P:['Inga anmärkningar','Efterlyst','Körkort återkallat','Saknar körkort','Kontaktförbud','Tidigare dömd för våldsbrott'],PP:['Inga anmärkningar','Efterlyst','Kontaktförbud','Tidigare dömd för våldsbrott'],A:['Inga kända allergier',...ALLERG],H:['Inga tidigare sjukdomar',...HIST]};
-function truthV(v){const t=[];if(v.kf)t.push('Körförbud');if(v.ins==='Oförsäkrad')t.push('Ej försäkrad');if(v.tax==='Obetald')t.push('Obetald fordonsskatt');if(v.status==='Avställd')t.push('Avställd');if(v.stolen)t.push('Anmäld stulen');return t.length?t:['Inga anmärkningar']}
-function truthP(p,lic){const t=[];if(p.wanted)t.push('Efterlyst');if(lic&&p.license==='Återkallat')t.push('Körkort återkallat');if(lic&&p.license==='Saknas')t.push('Saknar körkort');if(p.contact)t.push('Kontaktförbud');if(p.record)t.push('Tidigare dömd för våldsbrott');return t.length?t:['Inga anmärkningar']}
+const OPT={V:['Inga anmärkningar','Körförbud','Ej försäkrad','Obetald fordonsskatt','Avställd','Anmäld stulen','Stulna skyltar','Obetalda felparkeringar'],P:['Inga anmärkningar','Efterlyst','Körkort återkallat','Saknar körkort','Kontaktförbud','Tidigare dömd för våldsbrott','Vapenlicens','Känt narkotikamissbruk','Varning – våldsbenägen'],PP:['Inga anmärkningar','Efterlyst','Kontaktförbud','Tidigare dömd för våldsbrott','Vapenlicens','Känt narkotikamissbruk','Varning – våldsbenägen','Villkorligt frigiven'],A:['Inga kända allergier',...ALLERG],H:['Inga tidigare sjukdomar',...HIST]};
+function truthV(v){const t=[],X=ensureV(v);if(X.plates)t.push('Stulna skyltar');if(X.fines)t.push('Obetalda felparkeringar');if(v.kf)t.push('Körförbud');if(v.ins==='Oförsäkrad')t.push('Ej försäkrad');if(v.tax==='Obetald')t.push('Obetald fordonsskatt');if(v.status==='Avställd')t.push('Avställd');if(v.stolen)t.push('Anmäld stulen');return t.length?t:['Inga anmärkningar']}
+function truthP(p,lic){const t=[],X=ensureP(p);if(X.weapon)t.push('Vapenlicens');if(X.drugs)t.push('Känt narkotikamissbruk');if(X.violent)t.push('Varning – våldsbenägen');if(!lic&&X.prob)t.push('Villkorligt frigiven');if(p.wanted)t.push('Efterlyst');if(lic&&p.license==='Återkallat')t.push('Körkort återkallat');if(lic&&p.license==='Saknas')t.push('Saknar körkort');if(p.contact)t.push('Kontaktförbud');if(p.record)t.push('Tidigare dömd för våldsbrott');return t.length?t:['Inga anmärkningar']}
 const truthA=p=>p.allerg.length?p.allerg.slice():['Inga kända allergier'],truthH=p=>p.hist.length?p.hist.slice():['Inga tidigare sjukdomar'];
 // ---- förfrågningar ----
 const pnrTxt=p=>p.pnr;
@@ -2156,7 +2163,7 @@ function makeReq(inc,v,type){const R=G.reqs||(G.reqs=[]);const q={id:G.id++,inc:
     txt=onlyName?`Begär slagning på en person på platsen: ${p.first} ${p.last}, född ${p.year}, uppger adress ${p.addr.split(',')[0]}. Har inget personnummer.`:`Begär slagning på en person på platsen: ${p.first} ${p.last}, ${pnrTxt(p)}.`;q.sec=[[p.first+' '+p.last,'PP',truthP(p,false)]]}
   else{const old=INCK[inc.k].child?null:1;const p=mkPerson(old?{year:1930+Math.floor(Math.random()*70)}:{year:gameDate().getFullYear()-Math.floor(Math.random()*12)});if(Math.random()<.4)mkPerson({first:p.first,last:p.last});q.pnr=p.pnr;
     txt=`Patienten heter ${p.first} ${p.last}, ${pnrTxt(p)}. Kan ni kolla journalen – allergier och tidigare sjukdomar?`;q.sec=[['Allergier','A',truthA(p)],['Tidigare sjukdomar och läkemedel','H',truthH(p)]]}
-  q.text=txt;R.push(q);inc.reqd=1;log(`${v.name}: ${txt}`);tone('rakel');sideDirty=true;intraDirty=true;return q}
+  q.text=txt;R.push(q);inc.reqd=1;rlog(v,txt);lcSay(`Uppfattat från ${lcOf(v)}, vi kontrollerar och återkommer.`);tone('rakel');sideDirty=true;intraDirty=true;return q}
 // sannolikheten styrs av hur många enheter som är på plats: ensam patrull ber oftast larmcentralen, flera enheter slår själva
 function reqChance(inc,types){const n=G.vehicles.filter(v=>v.inc===inc.id&&types.includes(v.type)).length;return n<=1?.65:n===2?.38:n===3?.2:.08}
 function reqOnArrive(v,inc){if(!inc||inc.reqd||inc.rep||inc.falsk||!myOrg(v))return;const cat=INCCAT[inc.k];
@@ -2197,8 +2204,8 @@ const intraOpen=()=>{const e=intraEl();return e&&!e.hidden};
 const intraFocus=()=>{const a=document.activeElement,e=intraEl();return a&&e&&e.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')};
 const ITABS=()=>UI.it||(UI.it={tabs:[{page:'start',q:'',sel:null,hist:[]}],a:0});
 const IPS=()=>{const T=ITABS();if(!T.tabs[T.a])T.a=0;return T.tabs[T.a]};
-function newTab(page,q,sel){const T=ITABS();T.tabs.push({page:page||'start',q:q||'',sel:sel||null,hist:[]});T.a=T.tabs.length-1;openIntra(null)}
-function closeTab(i){const T=ITABS();if(T.tabs.length<=1){T.tabs=[{page:'start',q:'',sel:null,hist:[]}];T.a=0}else{T.tabs.splice(i,1);if(T.a>=T.tabs.length)T.a=T.tabs.length-1;else if(i<T.a)T.a--}renderIntra()}
+function newTab(page,q,sel){const T=ITABS(),sp=splitOn(),wasR=sp&&T.a===T.R;T.tabs.push({page:page||'start',q:q||'',sel:sel||null,hist:[]});T.a=T.tabs.length-1;if(sp){if(wasR)T.L=T.a;else T.R=T.a}openIntra(null)}
+function closeTab(i){const T=ITABS();T.L=T.R=null;if(T.tabs.length<=1){T.tabs=[{page:'start',q:'',sel:null,hist:[]}];T.a=0}else{T.tabs.splice(i,1);if(T.a>=T.tabs.length)T.a=T.tabs.length-1;else if(i<T.a)T.a--}renderIntra()}
 const TABN={logg:'Händelselogg',schema:'Schema',start:'Översikt',req:'Förfrågningar',fordon:'Fordonsregister',person:'Personregister',journal:'Patientjournal',enhet:'Enheter',arende:'Ärenden',trafik:'Trafik och drift',sjukhus:'Sjukhusläge',kontakt:'Kontakter',stationer:'Stationer',rapporter:'Rapporter',install:'Inställningar'};
 function tabsHTML(){const T=ITABS();return T.tabs.map((t,i)=>`<span class="btab ${i===T.a?'on':''}" data-itab="${i}" title="${TABN[t.page]}${t.q?': '+esc(t.q):''}"><span class="btt">${t.q?esc(t.q):TABN[t.page]}</span><b data-itabx="${i}" title="Stäng fliken">×</b></span>`).join('')+'<span class="btab add" data-itabnew title="Ny flik (eller Ctrl-klicka på en länk)">+</span>'}
 // ===== kopiera =====
@@ -2216,16 +2223,18 @@ const kv=rows=>`<dl class="ikv">${rows.filter(Boolean).map(([k,v,c])=>`<dt>${k}<
 function pushHist(kind,q){if(!q)return;const H=G.ihist||(G.ihist=[]);const i=H.findIndex(h=>h.kind===kind&&h.q===q);if(i>=0)H.splice(i,1);H.unshift({kind,q,t:G.t});if(H.length>10)H.length=10}
 function recP(p,full){const init=(p.first[0]+p.last[0]).toUpperCase(),age=gameDate().getFullYear()-p.year;
   const head=`<div class="ihead"><span class="iav ${p.sex==='M'?'m':'k'}">${init}</span><div><div class="iname">${cp(p.first+' '+p.last)}</div><div class="isub">${cp(p.pnr)} · ${age} år · ${p.sex==='M'?'Man':'Kvinna'}</div></div></div>`;
-  if(full==='person'){const fl=[];if(p.wanted)fl.push(badge('Efterlyst','red'));if(p.license==='Återkallat')fl.push(badge('Körkort återkallat','orange'));if(p.license==='Saknas')fl.push(badge('Saknar körkort','orange'));if(p.contact)fl.push(badge('Kontaktförbud','orange'));if(p.record)fl.push(badge('Belastning','grey'));
-    return `<div class="icard">${head}<div class="iflags">${fl.length?fl.join(''):badge('Inga anmärkningar','green')}</div>${kv([['Folkbokförd',p.addr],['Körkort',p.license,p.license!=='Gäller (B)'?'bad':''],['Efterlysning',p.wanted||'Nej',p.wanted?'bad':''],['Kontaktförbud',p.contact?'Ja – får inte kontakta målsägande':'Nej',p.contact?'bad':''],['Belastningsregister',p.record||'Ingen anteckning',p.record?'bad':''],['Fordon',Object.values(db().v).filter(v=>v.owner===p.pnr).map(v=>`<a data-ilook="fordon|${v.reg}">${v.reg}</a>`).join(', ')||'Inga registrerade']])}</div>`}
+  if(full==='person'){const X=ensureP(p),fl=[];if(X.violent)fl.push(badge('Våldsbenägen','red'));if(X.prot)fl.push(badge('Skyddad identitet','blue'));if(X.weapon)fl.push(badge('Vapenlicens','orange'));if(X.drugs)fl.push(badge('Narkotika','orange'));if(X.prob)fl.push(badge('Övervakning','orange'));if(X.expel)fl.push(badge('Utvisning','red'));if(X.ban)fl.push(badge('Tillträdesförbud','grey'));if(p.wanted)fl.push(badge('Efterlyst','red'));if(p.license==='Återkallat')fl.push(badge('Körkort återkallat','orange'));if(p.license==='Saknas')fl.push(badge('Saknar körkort','orange'));if(p.contact)fl.push(badge('Kontaktförbud','orange'));if(p.record)fl.push(badge('Belastning','grey'));
+    return `<div class="icard">${head}<div class="iflags">${fl.length?fl.join(''):badge('Inga anmärkningar','green')}</div>${kv([['Folkbokförd',p.addr],['Körkort',p.license,p.license!=='Gäller (B)'?'bad':''],['Efterlysning',p.wanted||'Nej',p.wanted?'bad':''],['Kontaktförbud',p.contact?'Ja – får inte kontakta målsägande':'Nej',p.contact?'bad':''],['Belastningsregister',X.rec?X.rec.join('; '):'Ingen anteckning',p.record?'bad':''],['Körkortsbehörighet',X.lic||'–'],['Id-handling',X.id,/Ingen/.test(X.id)?'bad':''],
+      X.weapon&&['Vapen',X.weapon,'bad'],X.drugs&&['Missbruk',X.drugs,'bad'],X.violent&&['Varning',X.violent,'bad'],X.prob&&['Kriminalvård',X.prob,'bad'],X.ban&&['Tillträdesförbud',X.ban,'bad'],X.expel&&['Migration',X.expel,'bad'],X.prot&&['Sekretess',X.prot],
+      ['Senast kontrollerad',X.lastc||'Ingen kontroll senaste året'],['Närmast anhörig',X.rel],['Fordon',Object.values(db().v).filter(v=>v.owner===p.pnr).map(v=>`<a data-ilook="fordon|${v.reg}">${v.reg}</a>`).join(', ')||'Inga registrerade']])}</div>`}
   const meds=[...new Set(p.hist.flatMap(h=>MEDS[h]||[]))];
   return `<div class="icard">${head}${p.allerg.length?`<div class="iwarn"><b>⚠ ÖVERKÄNSLIGHET</b> ${p.allerg.join(' · ')}</div>`:`<div class="iok">Inga kända allergier eller överkänsligheter</div>`}
     <div class="igrid"><section><h4>Diagnoser</h4>${p.hist.filter(h=>h!=='Blodförtunnande läkemedel').map(h=>`<div class="iline">${h}</div>`).join('')||'<div class="iline muted">Inga registrerade</div>'}</section>
     <section><h4>Aktuella läkemedel</h4>${meds.map(m=>`<div class="iline">${m}${/Eliquis|Waran/.test(m)?' '+badge('Blodförtunnande','orange'):''}</div>`).join('')||'<div class="iline muted">Inga</div>'}</section></div>
     ${kv([['Folkbokförd',p.addr],['Senaste vårdkontakt',p.vk]])}</div>`}
-function recV(v){const o=db().p[pnrKey(v.owner)];const fl=[];if(v.stolen)fl.push(badge('Anmäld stulen','red'));if(v.kf)fl.push(badge('Körförbud','red'));if(v.ins!=='Försäkrad')fl.push(badge('Oförsäkrad','orange'));if(v.tax!=='Betald')fl.push(badge('Obetald skatt','orange'));if(v.status!=='I trafik')fl.push(badge('Avställd','grey'));
+function recV(v){const o=db().p[pnrKey(v.owner)],X=ensureV(v);const fl=[];if(X.plates)fl.push(badge('Stulna skyltar','red'));if(X.fines)fl.push(badge('Obetalda avgifter','grey'));if(X.lease)fl.push(badge('Leasad','blue'));if(X.anpr.length)fl.push(badge('ANPR-träffar '+X.anpr.length,'blue'));if(v.stolen)fl.push(badge('Anmäld stulen','red'));if(v.kf)fl.push(badge('Körförbud','red'));if(v.ins!=='Försäkrad')fl.push(badge('Oförsäkrad','orange'));if(v.tax!=='Betald')fl.push(badge('Obetald skatt','orange'));if(v.status!=='I trafik')fl.push(badge('Avställd','grey'));
   return `<div class="icard"><div class="ihead"><span class="iplate"><i>S</i>${v.reg}</span><div><div class="iname">${v.mk} ${v.md}</div><div class="isub">${v.col} · årsmodell ${v.year} · ${cp(v.reg)}</div></div></div><div class="iflags">${fl.length?fl.join(''):badge('Inga anmärkningar','green')}</div>
-  ${kv([['Ägare',o?`<a data-ipp="${o.pnr}">${o.first} ${o.last}</a> · ${cp(o.pnr)}`:v.owner],['Trafikstatus',v.status,v.status!=='I trafik'?'bad':''],['Besiktning',v.kf?'Körförbud – ej godkänd kontrollbesiktning':'Godkänd',v.kf?'bad':''],['Försäkring',v.ins,v.ins!=='Försäkrad'?'bad':''],['Fordonsskatt',v.tax,v.tax!=='Betald'?'bad':''],['Spärr eller anmälan',v.stolen||'Ingen',v.stolen?'bad':'']])}</div>`}
+  ${kv([['Ägare',o?`<a data-ipp="${o.pnr}">${o.first} ${o.last}</a> · ${cp(o.pnr)}`:v.owner],['Trafikstatus',v.status,v.status!=='I trafik'?'bad':''],['Besiktning',v.kf?'Körförbud – ej godkänd kontrollbesiktning':'Godkänd',v.kf?'bad':''],['Försäkring',v.ins,v.ins!=='Försäkrad'?'bad':''],['Fordonsskatt',v.tax,v.tax!=='Betald'?'bad':''],['Spärr eller anmälan',v.stolen||'Ingen',v.stolen?'bad':''],X.plates&&['Skyltar',X.plates,'bad'],['Besiktning, detaljer',X.insp,v.kf?'bad':''],['Mätarställning',X.mil],[X.insr.split(':')[0],X.insr.split(': ')[1]],X.lease&&['Brukare',X.lease.replace('Leasad – brukare: ','')],['Ägarhistorik',X.owners],X.fines&&['Avgifter',X.fines,'bad'],X.speed&&['Trafikbrott',X.speed,'bad'],['ANPR (kameror)',X.anpr.length?X.anpr.join('<br>'):'Inga träffar senaste dygnet']])}</div>`}
 // snabbsök i sidhuvudet: känner av vad som skrivits
 function quickSearch(s){s=(s||'').trim();if(!s)return;const d=normP(s);if(!myT('POL')&&!/^\d\s?\d{2}-?\d{4}$/.test(s)){if(myT('AMB')){openIntra('journal',s);pushHist('journal',s);renderIntra()}else itoast('Registren är inte tillgängliga i läge '+mode().n);return}
   if(/^\d\s?\d{2}-?\d{4}$/.test(s.replace(/\s+/g,' '))||G.vehicles.some(v=>v.name.replace(/\s/g,'')===s.replace(/\s/g,'')))openIntra('enhet',s);
@@ -2283,37 +2292,46 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   return top+`<div class="iwrap">${side}<div class="icontent">${body}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
+function splitOn(){const T=ITABS();if(T.L==null||T.R==null)return false;if(!T.tabs[T.L]||!T.tabs[T.R]||T.L===T.R){T.L=T.R=null;return false}return true}
+function bodyFor(i){const T=ITABS(),a=T.a;T.a=i;let s='';try{s=intraBody()}finally{T.a=a}return s}
+function toggleSplit(){const T=ITABS();if(splitOn()){T.L=T.R=null}else{if(T.tabs.length<2){T.tabs.push({page:'person',q:'',sel:null,hist:[]})}T.L=T.a;T.R=T.a===T.tabs.length-1?Math.max(0,T.a-1):T.tabs.length-1;if(T.R===T.L)T.R=(T.L+1)%T.tabs.length}renderIntra()}
 function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();const u=document.getElementById('iurl');if(u)u.value='https://intranat.rlc.local/'+URLS[P.page]+(P.q?'?q='+encodeURIComponent(P.q):'')+(P.sel?'&id='+P.sel:'');
   const tb=document.getElementById('itabs');if(tb)tb.innerHTML=tabsHTML();
   const pg=document.getElementById('ipage');const keep={};pg.querySelectorAll('input[type=checkbox]:checked').forEach(c=>{const r=c.closest('[data-reqid]');keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value]=1});const ic0=pg.querySelector('.icontent'),sc=ic0?ic0.scrollTop:0,is0=pg.querySelector('.iside'),ss=is0?is0.scrollTop:0;
+  {const sb=e.querySelector('[data-isplit]');if(sb)sb.classList.toggle('on',splitOn())}
+  if(splitOn()){const T=ITABS();pg.innerHTML=`<div class="isplit"><div class="ipane${T.a===T.L?' act':''}" data-pane="${T.L}">${bodyFor(T.L)}</div><div class="ipane${T.a===T.R?' act':''}" data-pane="${T.R}">${bodyFor(T.R)}</div></div>`}else
   pg.innerHTML=intraBody();pg.querySelectorAll('input[type=checkbox]').forEach(c=>{const r=c.closest('[data-reqid]');if(keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value])c.checked=true});{const ic1=pg.querySelector('.icontent');if(ic1)ic1.scrollTop=sc;const is1=pg.querySelector('.iside');if(is1)is1.scrollTop=ss}intraDirty=false}
 {const e=intraEl();if(e){
   const nt=ev=>ev.ctrlKey||ev.metaKey||ev.button===1;
   e.addEventListener('change',ev=>{if(ev.target.closest('.iembed')){onPanelChange(ev);setTimeout(renderIntra,0)}});
-  const onI=ev=>{if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+  const paneAct=ev=>{const pn=ev.target.closest&&ev.target.closest('[data-pane]');if(!pn)return;const k=+pn.dataset.pane,T=ITABS();if(T.a!==k){T.a=k;e.querySelectorAll('.ipane').forEach(x=>x.classList.toggle('act',+x.dataset.pane===k));const tb=document.getElementById('itabs');if(tb)tb.innerHTML=tabsHTML()}};
+  e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
+  const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
+  const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
+    const t=ev.target.closest('[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if('isplit' in d){toggleSplit();return}
     if(d.isave){if(d.isave!=='file')saveAction(d.isave);return}
     if('imax' in d){toggleIMax();return}
     if(d.imode){setMode(d.imode);renderIntra();return}
     if(d.ihosp){if(nt(ev)){newTab('sjukhus',d.ihosp,d.ihosp);return}P.hist.push({page:P.page,q:P.q,sel:P.sel});P.sel=d.ihosp;renderIntra();return}
     if(d.ihring){ringHosp(d.ihring);renderIntra();return}
     if(d.itabx!==undefined){closeTab(+d.itabx);ev.stopPropagation();return}
-    if(d.itab!==undefined){ITABS().a=+d.itab;renderIntra();return}
+    if(d.itab!==undefined){const T=ITABS(),k=+d.itab;if(splitOn()&&k!==T.L&&k!==T.R){if(T.a===T.R)T.R=k;else T.L=k}T.a=k;renderIntra();return}
     if('itabnew' in d){newTab('start');return}
     if(d.copy!==undefined){copyText(d.copy);return}
-    if('iqs' in d){quickSearch(document.getElementById('iqs').value);return}
+    if('iqs' in d){const q=inRoot(t,'#iqs');quickSearch(q?q.value:'');return}
     if(d.iinc){const i=incById(+d.iinc);if(i){openInc(i);sideDirty=true;itoast('Ärendet öppnat i ärendepanelen')}return}
     if(d.irep){UI.rep=+d.irep;openIntra('rapporter');return}
     if(d.imap){const v=vById(+d.imap);if(v){const p=rpos(v);cam.x=p[0];cam.y=p[1];cam.z=Math.max(cam.z,.7)}return}
     if(d.izone!==undefined){const z=(G.zones||[])[+d.izone];if(z&&z.edges.length){const [x,y]=edgeMid(z.edges[0]);cam.x=x;cam.y=y;cam.z=Math.max(cam.z,.5)}return}
     if(d.iring!==undefined){ringContact(+d.iring);renderIntra();return}
-    if('ipaste' in d){const i=document.getElementById('iq');const v=UI.clip||'';if(i)i.value=v;P.q=v;P.sel=null;pushHist(P.page,v);renderIntra();if(!v)itoast('Inget kopierat ännu – klicka på ett personnummer eller registreringsnummer först.');return}
+    if('ipaste' in d){const i=inRoot(t,'#iq');const v=UI.clip||'';if(i)i.value=v;P.q=v;P.sel=null;pushHist(P.page,v);renderIntra();if(!v)itoast('Inget kopierat ännu – klicka på ett personnummer eller registreringsnummer först.');return}
     if(d.ipage&&nt(ev)){newTab(d.ipage);return}
     if(d.ipsel&&nt(ev)){newTab(P.page,d.ipsel,d.ipsel);return}
     if(d.ipp&&nt(ev)){newTab('person',d.ipp,d.ipp);return}
     if(d.ilook){const [pg,q]=d.ilook.split('|');newTab(pg,q,pg!=='fordon'&&/\d{6}/.test(q)?q:null);return}
-    if(d.ipage){openIntra(d.ipage)}else if('isearch' in d){P.q=document.getElementById('iq').value;P.sel=null;pushHist(P.page,P.q);renderIntra()}
+    if(d.ipage){openIntra(d.ipage)}else if('isearch' in d){const qi=inRoot(t,'#iq');P.q=qi?qi.value:'';P.sel=null;pushHist(P.page,P.q);renderIntra()}
     else if(d.ipsel){P.sel=d.ipsel;renderIntra()}else if(d.ipp){openIntra('person',d.ipp);P.sel=d.ipp;renderIntra()}
     else if(d.isend){const q=(G.reqs||[]).find(x=>x.id===+d.isend);if(!q)return;const box=t.closest('[data-reqid]'),picked=q.sec.map((_,i)=>[...box.querySelectorAll(`input[data-sec="${i}"]:checked`)].map(c=>c.value));
       if(picked.some(p=>!p.length)){flash('Bocka i minst ett alternativ i varje del.');return}answerReq(q,picked);renderIntra()}
@@ -2688,7 +2706,7 @@ async function gzB64(str){if(typeof CompressionStream==='undefined')return{enc:'
 async function unGzB64(enc,data){if(enc==='json')return data;const bin=atob(data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(ds).text()}
 const cdoc=id=>CLOUD.db.collection('data/users/'+CLOUD.uid).doc(id);
-async function cloudSave(manual){if(!CLOUD.db||!CLOUD.ready||CLOUD.busy)return false;CLOUD.busy=true;
+async function cloudSave(manual){if(window.__GUEST)return false;if(!CLOUD.db||!CLOUD.ready||CLOUD.busy)return false;CLOUD.busy=true;
   try{const txt=savePack();const {enc,data}=await gzB64(txt);const meta=(await cdoc('lcmeta').get());const cur=meta.exists?meta.data().slot:'b',slot=cur==='a'?'b':'a';
     const n=Math.ceil(data.length/CHUNK);for(let i=0;i<n;i++)await cdoc(slot+i).set({d:data.slice(i*CHUNK,(i+1)*CHUNK)});
     await cdoc('lcmeta').set({slot,n,enc,saved:new Date().toISOString(),clock:clockStr(),kb:Math.round(data.length/1024),incidents:G.incidents.length});
@@ -2721,6 +2739,36 @@ function alertTick(){const el=document.getElementById('qalert');if(!el)return;
 setInterval(()=>{try{alertTick()}catch(_){}},700);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const a=b.dataset.qa;
   if(a==='inc'){const inc=incById(+b.dataset.id);if(inc)openInc(inc)}else if(a==='req')openIntra('req');else if(a==='pre')openIntra('sjukhus')});
+
+// ===================== Larm efter läget: lediga resurser och belastning =====================
+// många pågående larm => bara mindre larm; lugnt och gott om lediga enheter => större larm kan komma; larm som inte går att bemanna blir sällsynta
+function capFactor(d){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length,s=Object.values(d.req).reduce((a,n)=>a+n,0),big=isBig(d);
+  let ok=1;for(const r of reqList(d)){const n=G.vehicles.filter(v=>r.types.includes(v.type)&&free(v)&&!homeOf(v).off).length;if(n<r.n){ok=Math.min(ok,.12)}else if(n<r.n*2)ok=Math.min(ok,.6)}
+  const load=act>=6?(big?0:s>=4?.15:1.35):act>=4?(big?.2:s>=4?.5:1.15):act<=2?(big?2.2:s>=4?1.6:1):1;return ok*load}
+
+// ===================== Utökade person- och fordonsregister =====================
+const hseed=str=>{let x=2166136261;for(const c of String(str)){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+function prng(seed){let s=seed||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+const INSURERS=['If','Folksam','Länsförsäkringar','Trygg-Hansa','Dina Försäkringar','Volvia'];
+const LEASE=['Volvo Car Lease','Ayvens','Hertz Sverige','Postnord Sverige AB','Göteborgs Stad (bilpool)','Sunfleet'];
+function ensureP(p){if(p.x)return p.x;const R=prng(hseed(p.pnr)),age=gameDate().getFullYear()-p.year,yr=gameDate().getFullYear(),d2=()=>`${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)}`;
+  const x={};if(age>=18&&R()<.06)x.weapon=RND2(R,['Vapenlicens: jakt (2 vapen)','Vapenlicens: sportskytte (1 vapen)','Vapenlicens: jakt (1 vapen)']);
+  if(age>=15&&R()<.07)x.drugs='Känt narkotikamissbruk';if(p.record||R()<.03)x.violent='Varning: våldsbenägen, särskild försiktighet';
+  if(R()<.015)x.prot='Skyddad identitet (sekretessmarkering)';if(p.record&&R()<.35)x.prob='Villkorligt frigiven – övervakning till '+(yr+1);
+  if(age>=15&&R()<.03)x.ban='Tillträdesförbud till idrottsarrangemang';if(R()<.008)x.expel='Utvisningsbeslut, verkställighet pågår';
+  if(p.license==='Gäller (B)'){const c=['B'];if(R()<.2)c.push('A');if(R()<.12)c.push('C','CE');if(R()<.15)c.push('BE');x.lic=c.join(', ')}
+  x.id=R()<.7?'Pass, giltigt t.o.m. '+(yr+1+Math.floor(R()*5)):R()<.8?'Nationellt id-kort, giltigt t.o.m. '+(yr+Math.floor(R()*4)):'Ingen giltig id-handling registrerad';
+  if(R()<.3)x.lastc=`Kontrollerad av polis ${d2()} vid ${RND2(R,DIN).n}`;
+  x.rel=`${RND2(R,R()<.5?FNM:FNF)} ${p.last} (${RND2(R,['make/maka','förälder','syskon','sambo'])}), 07${Math.floor(R()*10)}-${100+Math.floor(R()*900)} ${10+Math.floor(R()*89)} ${10+Math.floor(R()*89)}`;
+  if(p.record){x.rec=[p.record];if(R()<.5)x.rec.push(RND2(R,['Dömd för narkotikabrott, ringa','Dömd för olovlig körning','Dömd för snatteri','Dömd för olaga hot','Dömd för rattfylleri']))}
+  p.x=x;return x}
+function ensureV(v){if(v.x)return v.x;const R=prng(hseed(v.reg)),yr=gameDate().getFullYear(),m2=()=>`${1+Math.floor(R()*12)}/${String(yr-Math.floor(R()*2)).slice(2)}`;
+  const x={insp:v.kf?'Underkänd kontrollbesiktning, körförbud':`Senast besiktad ${m2()}, nästa senast ${1+Math.floor(R()*12)}/${String(yr+1).slice(2)}`,mil:`ca ${(Math.floor((yr-v.year)*1400+R()*4000)).toLocaleString('sv-SE')} mil`,insr:'Trafikförsäkring: '+RND2(R,INSURERS),owners:`${Math.floor(R()*5)} tidigare ägare, senaste ägarbyte ${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)} ${yr-Math.floor(R()*6)}`};
+  if(R()<.22)x.lease='Leasad – brukare: '+RND2(R,LEASE);if(R()<.02)x.plates='Registreringsskyltarna anmälda stulna';if(R()<.08)x.fines=`Obetalda felparkeringsavgifter: ${1+Math.floor(R()*5)} st`;
+  if(R()<.1)x.speed=`Hastighetsöverträdelse (fartkamera) ${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)}, ${50+Math.floor(R()*4)*10} km/h-väg`;
+  const n=R()<.4?Math.floor(R()*3)+1:0;x.anpr=[];for(let i=0;i<n;i++)x.anpr.push(`${RND2(R,['Tingstadstunneln','Götaälvbron','Kallebäcksmotet','Marieholmstunneln','Söderleden vid Järnbrott','Lundbyleden'])}, ${String(Math.floor(R()*24)).padStart(2,'0')}:${String(Math.floor(R()*60)).padStart(2,'0')} ${R()<.5?'idag':'igår'}`);
+  v.x=x;return x}
+const RND2=(R,a)=>a[Math.floor(R()*a.length)];
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
@@ -3263,8 +3311,9 @@ function serviceTick(){
   else{v.label=(v.label||VEH[v.type].name)+' – reservfordon';log(`Larmcentralen: ${v.name} på ${s.name} har gått på verkstad (${why}). En bil ur fordonspoolen har tagit över med samma anropssignal, beräknat tillbaka ca ${tod(G.t+dur)}.`)}
   sideDirty=true;
 }
-function save(){try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
-addEventListener('pagehide',save);setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function save(){if(window.__GUEST)return;try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
+addEventListener('pagehide',save);
+window.__lcGuest=()=>{window.__GUEST=true;newGame();try{syncReal();syncRate()}catch(_){}G.rate=1;UI.inc=null;UI.sel.clear();sideDirty=true;logDirty=true;document.body.classList.add('guest');try{const ie=document.getElementById('intra');if(ie)ie.hidden=true}catch(_){}};setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function valid(g){return g&&g.v===8&&Array.isArray(g.stations)&&Array.isArray(g.vehicles)&&g.stations.every(s=>s.node>=0&&s.node<NN)&&g.vehicles.every(v=>VEH[v.type])}
 function start(data){
   for(const [name,la,lo] of HOSP){const[x,y]=proj(la,lo);HNODE.push({name,node:nearestNode(x,y),x,y})}
@@ -3359,7 +3408,15 @@ apply();
 #auth button{width:100%;margin-top:18px;background:#1d4468;color:#fff;border:0;border-radius:7px;padding:10px;font:600 14px var(--body);cursor:pointer}
 #auth button:disabled{opacity:.6;cursor:wait}
 #auth .aerr{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}
-#auth .afoot{color:#7b8790;font-size:12px;margin-top:8px;text-align:center}
+#auth .afoot{color:#7b8790;font-size:12px;margin-top:8px;text-align:center}#auth .afoot a{color:#1d4468;font-weight:600}
+#auth .aguest{background:#fff;color:#1d4468;border:1px solid #b9c4cd;margin-top:10px}
+#auth .acode{width:100%;box-sizing:border-box;height:90px;border:1px solid #b9c4cd;border-radius:7px;padding:8px;font:11px/1.4 var(--mono);color:#1d2325;background:#f8fafb;margin-top:8px}
+#auth .aok{color:#1e7a46;font-size:13px;margin-top:10px}
+#gend{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px;background:rgba(3,8,10,.85)}#gend[hidden]{display:none}
+#gend .acard{width:min(400px,100%);background:#fff;color:#1d2325;border-radius:14px;padding:26px;font-family:var(--body);text-align:center}
+#gend h3{all:unset;display:block;font-family:var(--display);font-weight:700;font-size:26px;color:#14304b;margin-bottom:8px}#gend p{color:#3d4a55;font-size:14px}
+#gend button{background:#1d4468;color:#fff;border:0;border-radius:7px;padding:10px 18px;font:600 14px var(--body);cursor:pointer;margin:6px 4px 0}#gend button.sec{background:#fff;color:#1d4468;border:1px solid #b9c4cd}
+.auser .gtime{font:600 12px var(--mono);color:#f2a516}
 .auser{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .auser b{color:var(--fg);font-weight:600}
 .auser button{background:transparent;border:1px solid var(--line);color:var(--fg);border-radius:4px;padding:4px 10px;font:600 12px var(--body)}
@@ -3388,13 +3445,29 @@ apply();
     <label for="ap">Lösenord</label><input id="ap" name="password" type="password" autocomplete="current-password" required>
     <button type="submit" id="abtn">Logga in</button>
     <div class="aerr" id="aerr" role="alert"></div>
-    <div class="afoot">Konton skapas av administratören. Det går inte att registrera sig själv.</div>
+    <button type="button" class="aguest" id="aguest">Testa som gäst – 10 minuter</button>
+    <div class="afoot">Inget konto? <a href="#" id="areg">Ansök om konto</a>. Administratören godkänner ansökan innan kontot kan användas.</div>
+  </form>
+  <form class="acard" id="rform" hidden autocomplete="off">
+    <div class="abrand"><i></i>Ansök om konto</div>
+    <div class="asub">Fyll i önskat användarnamn och lösenord. Du får en ansökningskod som du skickar till administratören.</div>
+    <label for="ru">Användarnamn</label><input id="ru" required>
+    <label for="rp">Lösenord (minst 6 tecken)</label><input id="rp" type="password" autocomplete="new-password" required>
+    <label for="rp2">Upprepa lösenordet</label><input id="rp2" type="password" autocomplete="new-password" required>
+    <label for="rn">Vem är du? (frivilligt, syns för admin)</label><input id="rn">
+    <button type="submit">Skapa ansökan</button>
+    <div class="aerr" id="rerr" role="alert"></div><div id="rout"></div>
+    <div class="afoot"><a href="#" id="aback">Tillbaka till inloggningen</a></div>
   </form>
 </div>
+<div id="gend" hidden role="dialog" aria-modal="true" aria-label="Gästtiden är slut"><div class="acard"><h3>Gästtiden är slut</h3><p>Tack för att du testade Göteborgs Larmcentral. Inget från gästpasset har sparats.</p><p>Vill du fortsätta spela behöver du ett konto.</p><button id="gend-login">Logga in</button><button class="sec" id="gend-reg">Ansök om konto</button></div></div>
 <div id="acc" hidden role="dialog" aria-modal="true" aria-label="Konton">
   <div class="apanel">
     <h3>Konton</h3><div style="color:#66717a;font-size:13px">Bara administratören ser den här sidan.</div>
     <h4>Användare</h4><table id="alist"></table>
+    <h4>Ansökningar om konto</h4><div style="font-size:13px;color:#3d4a55">Klistra in en ansökningskod som du har fått från någon som ansökt om konto.</div>
+    <textarea id="aapp" style="width:100%;box-sizing:border-box;height:70px;border:1px solid #b9c4cd;border-radius:7px;padding:8px;font:11px var(--mono);margin-top:6px;background:#fff;color:#1d2325" placeholder="LCANS-…"></textarea>
+    <div class="btns"><button id="aread">Läs ansökan</button></div><div id="aappout" class="msg"></div>
     <h4>Skapa konto eller byt lösenord</h4>
     <div class="row2"><div><label for="nu">Användarnamn</label><input type="text" id="nu" autocomplete="off"></div><div><label for="np">Lösenord (minst 6 tecken)</label><input type="password" id="np" autocomplete="new-password"></div></div>
     <label class="chk"><input type="checkbox" id="nadm"> Administratör (kan skapa och ta bort konton)</label>
@@ -3418,14 +3491,16 @@ window.__AUTH_REQUIRED=true;window.__authOK=false;
   function merge(){const m=new Map();for(const u of BASE)m.set(u.u.toLowerCase(),u);for(const u of ls.get('gbg-users-local',[]))m.set(u.u.toLowerCase(),u);for(const r of ls.get('gbg-users-removed',[]))m.delete(r);USERS=[...m.values()].sort((a,b)=>a.u.localeCompare(b.u,'sv'))}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let ME=null,prevSp=null;
+  let ME=null,prevSp=null;const GUEST_MS=10*60*1000;
+  const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(s)));
   function pause(on){const cur=document.querySelector('#speed button.on');if(on){prevSp=cur?cur.dataset.sp:'1';const p=document.querySelector('#speed [data-sp="0"]');if(p&&prevSp!=='0')p.click()}else if(prevSp&&prevSp!=='0'){const b=document.querySelector(`#speed [data-sp="${prevSp}"]`);if(b)b.click()}}
   function done(u){ME=u;window.__authOK=true;$('auth').hidden=true;try{sessionStorage.setItem('gbg-auth',JSON.stringify({u:u.u,admin:!!u.admin}))}catch(_){}
     const hd=document.querySelector('header');if(hd&&!$('auser')){const d=document.createElement('div');d.className='auser';d.id='auser';d.innerHTML=`<span>Inloggad som <b>${esc(u.u)}</b></span>${u.admin?'<button id="aacc">Konton</button>':''}<button id="aout">Logga ut</button>`;hd.appendChild(d);
       $('aout').onclick=()=>{try{sessionStorage.removeItem('gbg-auth')}catch(_){}location.reload()};if($('aacc'))$('aacc').onclick=openAcc}
     pause(false)}
   async function tryLogin(e){e.preventDefault();const u=$('au').value.trim(),p=$('ap').value;$('aerr').textContent='';$('abtn').disabled=true;
-    try{await loadUsers();const rec=USERS.find(x=>x.u.toLowerCase()===u.toLowerCase());const h=rec?await hashPw(p,rec.salt):await hashPw(p,'00112233445566778899aabbccddeeff');
+    try{await loadUsers();const rec=USERS.find(x=>x.u.toLowerCase()===u.toLowerCase());
+      if(!rec&&ls.get('gbg-pending',[]).some(x=>x.u.toLowerCase()===u.toLowerCase())){$('aerr').textContent='Din ansökan väntar på att administratören godkänner den.';$('abtn').disabled=false;return}const h=rec?await hashPw(p,rec.salt):await hashPw(p,'00112233445566778899aabbccddeeff');
       if(rec&&h===rec.hash)done(rec);else{$('aerr').textContent='Fel användarnamn eller lösenord.';$('ap').value='';$('ap').focus()}}
     catch(err){$('aerr').textContent='Inloggningen kräver https eller localhost (webbläsarens krypto saknas).'}
     $('abtn').disabled=false}
@@ -3444,6 +3519,37 @@ window.__AUTH_REQUIRED=true;window.__authOK=false;
   function download(){const blob=new Blob([JSON.stringify({users:USERS.map(({u,salt,hash,admin})=>({u,salt,hash,admin:!!admin}))},null,2)+'\n'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='users.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
   // tangenttryck i inloggningen och kontosidan ska inte nå spelet
   for(const id of ['auth','acc'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(id==='acc'&&e.key==='Escape')$('acc').hidden=true});
+  // ---- gästläge: 10 minuter, begränsat, inget sparas ----
+  function startGuest(){let last=0;try{last=+(localStorage.getItem('gbg-guest-at')||0)}catch(_){}if(last&&Date.now()-last<20*3600*1000){$('aerr').textContent='Gästläget kan bara användas en gång per dygn på den här datorn. Ansök om ett konto för att fortsätta.';return}
+    try{localStorage.setItem('gbg-guest-at',String(Date.now()))}catch(_){}
+    if(window.__lcGuest)window.__lcGuest();window.__authOK=true;$('auth').hidden=true;const end=Date.now()+GUEST_MS;
+    const hd=document.querySelector('header');if(hd){const d=document.createElement('div');d.className='auser';d.id='auser';d.innerHTML='<span>Gäst · <b class="gtime" id="gtime">10:00</b> kvar</span><button id="aout">Avsluta</button>';hd.appendChild(d);$('aout').onclick=()=>location.reload()}
+    pause(false);const iv=setInterval(()=>{const left=Math.max(0,end-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);const g=$('gtime');if(g)g.textContent=m+':'+String(s).padStart(2,'0');
+      if(!left){clearInterval(iv);pause(true);$('gend').hidden=false}},500)}
+  $('aguest').onclick=startGuest;$('gend-login').onclick=()=>location.reload();$('gend-reg').onclick=()=>{try{sessionStorage.setItem('gbg-openreg','1')}catch(_){}location.reload()};
+  $('gend').addEventListener('keydown',e=>e.stopPropagation(),true);
+  // ---- ansökan om konto ----
+  const showReg=on=>{$('aform').hidden=on;$('rform').hidden=!on;$('rerr').textContent='';$('rout').innerHTML='';(on?$('ru'):$('au')).focus()};
+  $('areg').onclick=e=>{e.preventDefault();showReg(true)};$('aback').onclick=e=>{e.preventDefault();showReg(false)};
+  $('rform').addEventListener('submit',async e=>{e.preventDefault();const u=$('ru').value.trim(),p=$('rp').value,p2=$('rp2').value,note=$('rn').value.trim().slice(0,80);$('rerr').textContent='';
+    if(!/^[A-Za-z0-9._\-åäöÅÄÖ]{2,32}$/.test(u)){$('rerr').textContent='Användarnamnet ska vara 2–32 tecken: bokstäver, siffror, punkt, bindestreck eller understreck.';return}
+    if(p.length<6){$('rerr').textContent='Lösenordet måste vara minst 6 tecken.';return}if(p!==p2){$('rerr').textContent='Lösenorden är inte lika.';return}
+    await loadUsers();if(USERS.some(x=>x.u.toLowerCase()===u.toLowerCase())){$('rerr').textContent='Användarnamnet är upptaget.';return}
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPw(p,salt),app={u,salt,hash,note,at:new Date().toISOString()},code='LCANS-'+b64(JSON.stringify(app));
+    const P=ls.get('gbg-pending',[]).filter(x=>x.u.toLowerCase()!==u.toLowerCase());P.push({u,at:app.at});ls.set('gbg-pending',P);
+    $('rout').innerHTML='<div class="aok">Ansökan är skapad. Skicka koden nedan till administratören, så godkänner hen kontot. Ditt lösenord finns inte i klartext i koden.</div><textarea class="acode" readonly>'+esc(code)+'</textarea><button type="button" id="rcopy">Kopiera koden</button>';
+    $('rcopy').onclick=()=>{const t=$('rout').querySelector('textarea');t.select();try{navigator.clipboard.writeText(t.value)}catch(_){try{document.execCommand('copy')}catch(__){}}$('rcopy').textContent='Kopierad'}});
+  try{if(sessionStorage.getItem('gbg-openreg')){sessionStorage.removeItem('gbg-openreg');setTimeout(()=>showReg(true),60)}}catch(_){}
+  // ---- admin läser och godkänner ansökningar ----
+  let APP=null;
+  $('aread').onclick=()=>{const raw=$('aapp').value.trim().replace(/\s+/g,''),m=$('aappout');m.className='msg';APP=null;
+    try{if(!raw.startsWith('LCANS-'))throw 0;const o=JSON.parse(unb64(raw.slice(6)));if(!o.u||!o.salt||!o.hash)throw 0;APP=o}catch(_){m.textContent='Koden kunde inte läsas.';m.classList.add('bad');return}
+    const taken=USERS.some(x=>x.u.toLowerCase()===APP.u.toLowerCase());
+    m.innerHTML='<b>'+esc(APP.u)+'</b>'+(APP.note?' – '+esc(APP.note):'')+' · ansökt '+new Date(APP.at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})+(taken?'<br><span style="color:#b3261e">Användarnamnet finns redan – godkänner du byts lösenordet.</span>':'')+'<div class="btns"><button class="pri" id="aappok">Godkänn</button><button id="aappno">Neka</button></div>'};
+  document.addEventListener('click',e=>{if(e.target.id==='aappok'&&APP){const L=ls.get('gbg-users-local',[]).filter(x=>x.u.toLowerCase()!==APP.u.toLowerCase());L.push({u:APP.u,salt:APP.salt,hash:APP.hash,admin:false});ls.set('gbg-users-local',L);ls.set('gbg-users-removed',ls.get('gbg-users-removed',[]).filter(r=>r!==APP.u.toLowerCase()));merge();renderList();
+      $('aappout').className='msg ok';$('aappout').textContent=APP.u+' är godkänd. Ladda ner users.json och ladda upp den till GitHub så att kontot fungerar överallt.';$('aapp').value='';APP=null}
+    else if(e.target.id==='aappno'){$('aappout').className='msg';$('aappout').textContent='Ansökan nekad. Inget har ändrats.';$('aapp').value='';APP=null}});
+  for(const id of ['rform'])$(id).addEventListener('keydown',e=>e.stopPropagation());
   $('aform').addEventListener('submit',tryLogin);$('nsave').onclick=saveUser;$('adl').onclick=download;$('aclose').onclick=()=>{$('acc').hidden=true};
   $('alist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delUser(b.dataset.del)});
   // redan inloggad i den här fliken?
