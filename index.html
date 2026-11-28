@@ -401,6 +401,7 @@ h2{font-size:24px}h3{margin:12px 0 2px}
 .smp textarea{width:100%;box-sizing:border-box;height:220px;border:1px solid #b9c4cd;border-radius:8px;padding:10px;font:11px/1.4 var(--mono);color:#1d2325;background:#f8fafb;resize:vertical}
 .smerr{color:#b3261e;font-size:13px;min-height:18px;margin-top:6px}
 .smb{display:flex;gap:8px;margin-top:12px}.smb button{border:1px solid #b9c4cd;background:#fff;color:#1d4468;border-radius:7px;padding:7px 16px;font:600 13px var(--body);cursor:pointer}.smb button.pri{background:#1d4468;border-color:#1d4468;color:#fff}
+.icloud{background:#f3f7fb;border:1px solid #d6e2ee;border-radius:8px;padding:10px 12px;margin:4px 0 12px;font-size:13px}.icloud>span{color:#3d4a55;margin:0 8px}.icloud .ihint{margin:6px 0 0}
 /* startguide */
 #guide{position:fixed;inset:0;z-index:300}#guide[hidden]{display:none}
 #guide .gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(3,8,10,.74);outline:2px solid var(--accent);outline-offset:2px;transition:all .28s ease;pointer-events:none}
@@ -2572,7 +2573,7 @@ async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date
   if(window.claude){saveModal("code");return}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);itoast("Passet laddas ner som "+nm)}catch(err){saveModal("code")}}
 function parseSave(txt){let o;try{o=JSON.parse(String(txt).trim())}catch(e){return{err:'Filen eller koden kunde inte läsas.'}}const g=o&&o.g?o.g:o;if(!valid(g))return{err:'Det här är inte ett sparat pass från spelet.'};return{g,saved:o.saved,clock:o.clock}}
-function applySave(g){G=g;try{syncReal();syncRate()}catch(e){console.error(e)}UI.inc=UI.st=UI.build=null;UI.sel.clear();VI.id=null;save();sideDirty=true;logDirty=true;log('Larmcentralen: Sparat pass inläst.');itoast('Passet är inläst.')}
+function applySave(g){G=g;try{syncReal();syncRate()}catch(e){console.error(e)}UI.inc=UI.st=UI.build=null;UI.sel.clear();VI.id=null;save();sideDirty=true;logDirty=true;log('Larmcentralen: Sparat pass inläst.');itoast('Passet är inläst.');if(CLOUD.ready)setTimeout(()=>cloudSave(),1500)}
 const smEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function saveModal(mode,data){let m=document.getElementById('savem');if(!m){m=document.createElement('div');m.id='savem';m.className='savem';document.body.appendChild(m);
     m.addEventListener('click',ev=>{if(ev.target===m){m.hidden=true;return}const b=ev.target.closest('[data-sm]');if(!b)return;const a=b.dataset.sm;
@@ -2587,10 +2588,40 @@ function saveModal(mode,data){let m=document.getElementById('savem');if(!m){m=do
   else if(mode==='confirm'){m._g=data.g;const st=data.saved?new Date(data.saved).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'okänt datum';
     m.innerHTML=`<div class="smp"><h3>Läsa in passet?</h3><p>Passet sparades ${st}${data.clock?' när speltiden var '+data.clock:''} och har ${data.g.incidents.length} ärenden och ${data.g.vehicles.length} fordon.</p><p><b>Det ersätter ditt pågående pass</b> (klockan ${clockStr()}, ${open} pågående larm). Ladda ner det pågående passet först om du vill kunna gå tillbaka.</p><div class="smb"><button class="pri" data-sm="ok">Läs in passet</button><button data-sm="x">Avbryt</button></div></div>`}
   m.hidden=false;const ta=m.querySelector('textarea');if(ta&&mode==='paste')setTimeout(()=>ta.focus(),30)}
-function saveAction(a){if(a==='dl')exportSave();else if(a==='code')saveModal('code');else if(a==='paste')saveModal('paste')}
+function saveAction(a){if(a==='cloud'){cloudSave(true);return}if(a==='dl')exportSave();else if(a==='code')saveModal('code');else if(a==='paste')saveModal('paste')}
 function saveFile(input){const f=input.files&&input.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const r=parseSave(rd.result);input.value='';if(r.err){itoast(r.err);return}saveModal('confirm',r)};rd.readAsText(f)}
-const SAVEHTML=()=>`<h4 class="isec">Sparat pass</h4><p class="ihint">Spelet sparas automatiskt i webbläsaren var 30:e sekund, men webbläsarens lagring kan tömmas, till exempel när spelet uppdateras. Ladda ner passet som fil för att ha en egen kopia, eller för att flytta det mellan datorer eller mellan artefakten och GitHub-versionen.</p>
+const SAVEHTML=()=>`<h4 class="isec">Sparat pass</h4>${CLOUDHTML()}<p class="ihint">Spelet sparas automatiskt i webbläsaren var 30:e sekund, men webbläsarens lagring kan tömmas, till exempel när spelet uppdateras. Ladda ner passet som fil för att ha en egen kopia, eller för att flytta det mellan datorer eller mellan artefakten och GitHub-versionen.</p>
   <div class="isaveb"><button class="ibtn pri" data-isave="dl">Ladda ner passet</button><label class="ibtn">Läs in pass från fil<input type="file" accept=".json,application/json" data-isave="file" hidden></label><button class="ibtn" data-isave="code">Visa sparkod</button><button class="ibtn" data-isave="paste">Läs in sparkod</button></div>`;
+
+// ===================== Molnsparning (claude.ai-databasen, privat per person) =====================
+// passet komprimeras (gzip) och sparas i två omväxlande platser (a/b) under data/users/<id>/ – metadokumentet pekar på den senast kompletta
+const CLOUD={db:null,uid:null,ready:false,busy:false,last:0,lastTxt:'',status:'Ansluter …',err:null,freshStart:false};
+const CHUNK=180000;
+async function gzB64(str){if(typeof CompressionStream==='undefined')return{enc:'json',data:str};
+  const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return{enc:'gz64',data:btoa(bin)}}
+async function unGzB64(enc,data){if(enc==='json')return data;const bin=atob(data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(ds).text()}
+const cdoc=id=>CLOUD.db.collection('data/users/'+CLOUD.uid).doc(id);
+async function cloudSave(manual){if(!CLOUD.db||!CLOUD.ready||CLOUD.busy)return false;CLOUD.busy=true;
+  try{const txt=savePack();const {enc,data}=await gzB64(txt);const meta=(await cdoc('lcmeta').get());const cur=meta.exists?meta.data().slot:'b',slot=cur==='a'?'b':'a';
+    const n=Math.ceil(data.length/CHUNK);for(let i=0;i<n;i++)await cdoc(slot+i).set({d:data.slice(i*CHUNK,(i+1)*CHUNK)});
+    await cdoc('lcmeta').set({slot,n,enc,saved:new Date().toISOString(),clock:clockStr(),kb:Math.round(data.length/1024),incidents:G.incidents.length});
+    CLOUD.last=Date.now();CLOUD.err=null;CLOUD.status='Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});if(manual)itoast('Passet är sparat i molnet.');return true}
+  catch(e){CLOUD.err=e&&e.code||'fel';CLOUD.status=e&&e.code==='quota_exceeded'?'Molnet är fullt – passet kunde inte sparas':'Kunde inte spara i molnet just nu';if(manual)itoast(CLOUD.status);return false}
+  finally{CLOUD.busy=false}}
+async function cloudLoad(){const m=await cdoc('lcmeta').get();if(!m.exists)return null;const md=m.data();let data='';for(let i=0;i<md.n;i++){const c=await cdoc(md.slot+i).get();if(!c.exists)return null;data+=c.data().d}
+  const txt=await unGzB64(md.enc,data);const r=parseSave(txt);if(r.err)return null;return{...r,meta:md}}
+async function cloudInit(){let db=null,user=null;try{if(!window.claude||!window.claude.use){CLOUD.status='';return}[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(_){}
+  const uid=user?await user.id().catch(()=>null):null;if(!db||!uid){CLOUD.status='Molnsparning är inte tillgänglig här';return}
+  CLOUD.db=db;CLOUD.uid=uid;
+  try{const to=new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000));const r=await Promise.race([cloudLoad(),to]);
+    if(r){const lt=G.savedAt?Date.parse(G.savedAt):0,ct=Date.parse(r.meta.saved)||0;
+      if(CLOUD.freshStart||ct>lt+5000){applySave(r.g);log(`Larmcentralen: Molnsparat pass inläst (sparat ${new Date(ct).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})}).`)}}
+    CLOUD.ready=true;CLOUD.status=r?'Ansluten – passet sparas i molnet':'Ansluten – första sparningen sker strax';if(!r)setTimeout(()=>cloudSave(),5000)}
+  catch(e){CLOUD.ready=true;CLOUD.status=e&&e.code==='timeout'?'Molnet svarar inte just nu – försöker spara senare':'Kunde inte läsa molnet just nu'}}
+setInterval(()=>{if(CLOUD.ready&&Date.now()-CLOUD.last>120000)cloudSave()},20000);
+addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.ready&&Date.now()-CLOUD.last>15000)cloudSave()});
+const CLOUDHTML=()=>!window.claude?'':`<div class="icloud"><b>Molnsparning</b> <span>${CLOUD.status||''}</span>${CLOUD.db?'<button class="ibtn sm" data-isave="cloud">Spara i molnet nu</button>':''}<div class="ihint">Passet sparas automatiskt varannan minut, privat på ditt claude.ai-konto, och läses in när du öppnar spelet igen – även efter uppdateringar och på andra enheter.</div></div>`;
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
@@ -3121,7 +3152,7 @@ function serviceTick(){
   else{v.label=(v.label||VEH[v.type].name)+' – reservfordon';log(`Larmcentralen: ${v.name} på ${s.name} har gått på verkstad (${why}). En bil ur fordonspoolen har tagit över med samma anropssignal, beräknat tillbaka ca ${tod(G.t+dur)}.`)}
   sideDirty=true;
 }
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
+function save(){try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
 addEventListener('pagehide',save);setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function valid(g){return g&&g.v===8&&Array.isArray(g.stations)&&Array.isArray(g.vehicles)&&g.stations.every(s=>s.node>=0&&s.node<NN)&&g.vehicles.every(v=>VEH[v.type])}
 function start(data){
@@ -3130,11 +3161,12 @@ function start(data){
   for(const [name,la,lo] of OTHERH){const[x,y]=proj(la,lo);ONODE.push({name,node:inGbg(x,y)?nearestNode(x,y):nearestAny(x,y),x,y})}
   let loaded=data&&data.g;
   if(!valid(loaded)){loaded=null;try{const s=localStorage.getItem(SAVE);if(s)loaded=JSON.parse(s)}catch(_){}}
-  if(valid(loaded))G=loaded;else newGame();
+  if(valid(loaded))G=loaded;else{newGame();CLOUD.freshStart=true}
   syncReal();syncRate();
   window.claude?.hot?.snapshot?.(()=>({g:G}));
   resize();setHint();
   requestAnimationFrame(t=>{last=t;frame(t)});
+  cloudInit();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
