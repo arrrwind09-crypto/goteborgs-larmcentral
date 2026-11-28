@@ -393,6 +393,14 @@ h2{font-size:24px}h3{margin:12px 0 2px}
 .vis{width:10px;height:10px;border-radius:2px;flex:none}
 .vir{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:3px 0;border-top:1px solid rgba(255,255,255,.05)}.vir span{color:var(--muted)}.vir b{font-weight:500}
 .vib{display:flex;gap:6px;margin-top:8px}.vib button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--fg)}.vib button:hover{border-color:var(--accent)}
+/* sparat pass */
+.isaveb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.isaveb label.ibtn{cursor:pointer}
+.savem{position:fixed;inset:0;z-index:950;display:grid;place-items:center;padding:16px;background:rgba(3,8,10,.7)}.savem[hidden]{display:none}
+.smp{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#1d2325;border-radius:14px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.5);font:14px/1.5 var(--body)}
+.smp h3{all:unset;display:block;font-family:var(--display);font-weight:700;font-size:24px;color:#14304b;margin-bottom:6px}.smp p{margin:0 0 10px;color:#2d3940}
+.smp textarea{width:100%;box-sizing:border-box;height:220px;border:1px solid #b9c4cd;border-radius:8px;padding:10px;font:11px/1.4 var(--mono);color:#1d2325;background:#f8fafb;resize:vertical}
+.smerr{color:#b3261e;font-size:13px;min-height:18px;margin-top:6px}
+.smb{display:flex;gap:8px;margin-top:12px}.smb button{border:1px solid #b9c4cd;background:#fff;color:#1d4468;border-radius:7px;padding:7px 16px;font:600 13px var(--body);cursor:pointer}.smb button.pri{background:#1d4468;border-color:#1d4468;color:#fff}
 /* startguide */
 #guide{position:fixed;inset:0;z-index:300}#guide[hidden]{display:none}
 #guide .gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(3,8,10,.74);outline:2px solid var(--accent);outline-offset:2px;transition:all .28s ease;pointer-events:none}
@@ -2187,7 +2195,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2199,8 +2207,9 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   const nt=ev=>ev.ctrlKey||ev.metaKey||ev.button===1;
   e.addEventListener('change',ev=>{if(ev.target.closest('.iembed')){onPanelChange(ev);setTimeout(renderIntra,0)}});
   const onI=ev=>{if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if(d.isave){if(d.isave!=='file')saveAction(d.isave);return}
     if('imax' in d){toggleIMax();return}
     if(d.imode){setMode(d.imode);renderIntra();return}
     if(d.ihosp){if(nt(ev)){newTab('sjukhus',d.ihosp,d.ihosp);return}P.hist.push({page:P.page,q:P.q,sel:P.sel});P.sel=d.ihosp;renderIntra();return}
@@ -2226,6 +2235,7 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
       if(picked.some(p=>!p.length)){flash('Bocka i minst ett alternativ i varje del.');return}answerReq(q,picked);renderIntra()}
     else if('intraclose' in d){e.hidden=true}else if('iback' in d){const h=P.hist.pop();if(h){Object.assign(P,h);renderIntra()}}};
   e.addEventListener('click',onI);e.addEventListener('auxclick',onI);
+  e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target)});
   e.addEventListener('dblclick',ev=>{if(ev.target.closest('.winbar')&&!ev.target.closest('button'))toggleIMax()});
   try{if(localStorage.getItem('gbg-intra-max')==='1')toggleIMax(true)}catch(_){}e.addEventListener('mousedown',ev=>{if(ev.button===1&&ev.target.closest('a,[data-itab]'))ev.preventDefault()});
   e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
@@ -2553,6 +2563,34 @@ function radio(v,kind,d={}){if(!v||VEH[v.type].auto&&kind!=='free')return;const 
   else if(kind==='leave')t=RND([`Från ${s}, vi lämnar platsen, tackar för god samverkan, slut kom.`,`${R} ${s}, vi är klara på plats och lämnar, slut kom.`,`${s51}, vi lämnar platsen, slut kom.`]);
   else t=d.text;
   rlog(v,t);lcAck(v,kind==='report'?'info':kind==='end'||kind==='leave'||kind==='free'?'end':'short')}
+
+// ===================== Exportera och importera sparat pass =====================
+function savePack(){return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr(),g:G})}
+async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(_){}
+  if(dl){try{await dl.save({filename:nm,data:new Blob([txt],{type:"application/json"})});itoast("Passet är sparat som "+nm)}catch(err){const c=err&&err.code;if(c==="declined")itoast("Nedladdningen avbröts.");else if(c==="rate_limited")itoast("Vänta en stund och försök igen.");else saveModal("code")}return}
+  if(window.claude){saveModal("code");return}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);itoast("Passet laddas ner som "+nm)}catch(err){saveModal("code")}}
+function parseSave(txt){let o;try{o=JSON.parse(String(txt).trim())}catch(e){return{err:'Filen eller koden kunde inte läsas.'}}const g=o&&o.g?o.g:o;if(!valid(g))return{err:'Det här är inte ett sparat pass från spelet.'};return{g,saved:o.saved,clock:o.clock}}
+function applySave(g){G=g;try{syncReal();syncRate()}catch(e){console.error(e)}UI.inc=UI.st=UI.build=null;UI.sel.clear();VI.id=null;save();sideDirty=true;logDirty=true;log('Larmcentralen: Sparat pass inläst.');itoast('Passet är inläst.')}
+const smEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function saveModal(mode,data){let m=document.getElementById('savem');if(!m){m=document.createElement('div');m.id='savem';m.className='savem';document.body.appendChild(m);
+    m.addEventListener('click',ev=>{if(ev.target===m){m.hidden=true;return}const b=ev.target.closest('[data-sm]');if(!b)return;const a=b.dataset.sm;
+      if(a==='x')m.hidden=true;
+      else if(a==='copy'){const ta=m.querySelector('textarea');ta.select();const fb=()=>{try{document.execCommand('copy');itoast('Sparkoden är kopierad.')}catch(_){itoast('Markera texten och kopiera med Ctrl+C.')}};try{navigator.clipboard.writeText(ta.value).then(()=>itoast('Sparkoden är kopierad.'),fb)}catch(_){fb()}}
+      else if(a==='paste'){const r=parseSave(m.querySelector('textarea').value);if(r.err){m.querySelector('.smerr').textContent=r.err;return}saveModal('confirm',r)}
+      else if(a==='ok'&&m._g){applySave(m._g);m._g=null;m.hidden=true}});
+    m.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape')m.hidden=true})}
+  const open=G.incidents.filter(i=>!i.rep).length;
+  if(mode==='code')m.innerHTML=`<div class="smp"><h3>Sparkod</h3><p>Hela passet som text. Kopiera koden och spara den någonstans. Den kan läsas in igen med <b>Läs in sparkod</b>.</p><textarea readonly spellcheck="false">${smEsc(savePack())}</textarea><div class="smb"><button class="pri" data-sm="copy">Kopiera</button><button data-sm="x">Stäng</button></div></div>`;
+  else if(mode==='paste')m.innerHTML=`<div class="smp"><h3>Läs in sparkod</h3><p>Klistra in en sparkod eller innehållet i en sparfil.</p><textarea spellcheck="false"></textarea><div class="smerr" role="alert"></div><div class="smb"><button class="pri" data-sm="paste">Läs in</button><button data-sm="x">Avbryt</button></div></div>`;
+  else if(mode==='confirm'){m._g=data.g;const st=data.saved?new Date(data.saved).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'okänt datum';
+    m.innerHTML=`<div class="smp"><h3>Läsa in passet?</h3><p>Passet sparades ${st}${data.clock?' när speltiden var '+data.clock:''} och har ${data.g.incidents.length} ärenden och ${data.g.vehicles.length} fordon.</p><p><b>Det ersätter ditt pågående pass</b> (klockan ${clockStr()}, ${open} pågående larm). Ladda ner det pågående passet först om du vill kunna gå tillbaka.</p><div class="smb"><button class="pri" data-sm="ok">Läs in passet</button><button data-sm="x">Avbryt</button></div></div>`}
+  m.hidden=false;const ta=m.querySelector('textarea');if(ta&&mode==='paste')setTimeout(()=>ta.focus(),30)}
+function saveAction(a){if(a==='dl')exportSave();else if(a==='code')saveModal('code');else if(a==='paste')saveModal('paste')}
+function saveFile(input){const f=input.files&&input.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const r=parseSave(rd.result);input.value='';if(r.err){itoast(r.err);return}saveModal('confirm',r)};rd.readAsText(f)}
+const SAVEHTML=()=>`<h4 class="isec">Sparat pass</h4><p class="ihint">Spelet sparas automatiskt i webbläsaren var 30:e sekund, men webbläsarens lagring kan tömmas, till exempel när spelet uppdateras. Ladda ner passet som fil för att ha en egen kopia, eller för att flytta det mellan datorer eller mellan artefakten och GitHub-versionen.</p>
+  <div class="isaveb"><button class="ibtn pri" data-isave="dl">Ladda ner passet</button><label class="ibtn">Läs in pass från fil<input type="file" accept=".json,application/json" data-isave="file" hidden></label><button class="ibtn" data-isave="code">Visa sparkod</button><button class="ibtn" data-isave="paste">Läs in sparkod</button></div>`;
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
