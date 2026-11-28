@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "u": "Admin",
+      "salt": "c4cdd96f2f932df12805e8b7a1bede74",
+      "hash": "e469e4af702726f7f2209e5deedc117d95fee27bea3b89b1e8776bd64ee05134",
+      "admin": true
+    }
+  ]
+}
