@@ -2375,7 +2375,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${visHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}${IFOOT()}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2395,8 +2395,12 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if('sttok' in d){const i=inRoot(t,'#stTok');const v=i&&i.value.trim();if(v){try{localStorage.setItem('gbg-gh-token',v)}catch(_){}itoast('GitHub-nyckeln är sparad i den här webbläsaren.')}renderIntra();return}
+    if('stforget' in d){try{localStorage.removeItem('gbg-gh-token')}catch(_){}renderIntra();return}
+    if('stpush' in d){for(const s of G.stations)if(s.real!==false||s.orig)s.moved=true;stSaveShared().then(()=>renderIntra());renderIntra();return}
+    if('streload' in d){stLoadShared().then(()=>renderIntra());return}
     if('iadv' in d){const r=t.closest('.iadvf');if(!r)return;const a={_run:1};r.querySelectorAll('[data-f]').forEach(i=>{if(i.value.trim())a[i.dataset.f]=i.value.trim()});a.fl=[...r.querySelectorAll('[data-fl]:checked')].map(c=>c.dataset.fl);(P.advs||(P.advs={}))[P.page]=a;P.q='';P.sel=null;renderIntra();return}
     if('iadvc' in d){(P.advs||(P.advs={}))[P.page]={};P.sel=null;P.q='';renderIntra();return}
     if('iadvt' in d){P.advOn=P.advOn===false;if(P.advOn){P.sel=null;P.q=''}renderIntra();return}
@@ -2976,19 +2980,28 @@ const isFireK=k=>INCCAT[k]==='fire'||/brand|rök/i.test((INCK[k]||{}).name||'');
 function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_trans':null),S=key&&VIMG[key];if(!S)return null;
   const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1);const H=W*S.h/S.w;let ox=0;
   if(v.type==='BOAT'){const Wt=Math.max(34,Math.min(80,len*2.3))*.85;W=Wt*2.1;ox=-W/2+Wt/2}return{W,H,ox}}
-function lineUp(list,z,out){const P=list.map(v=>{const [sx,sy]=toScreen(v.x,v.y),bx=spriteBox(v,z),h=v.park?v.park[2]:(v.hd||0);return{v,x:sx+(bx?bx.ox:0),y:sy-(bx?bx.H*.12:0),b:bx,h}}).filter(p=>p.b);if(P.length<2){for(const p of P)out.set(p.v.id,[p.x-p.b.ox,p.y+p.b.H*.12]);return}
-  // gemensam vägriktning (medel av dubbla vinkeln, så att fram/bak inte spelar roll)
-  let sx=0,sy=0;for(const p of P){sx+=Math.cos(2*p.h);sy+=Math.sin(2*p.h)}const ang=Math.atan2(sy,sx)/2,dx=Math.cos(ang),dy=Math.sin(ang),nx=-dy,ny=dx;
-  for(const p of P){p.t=p.x*dx+p.y*dy;p.u=p.x*nx+p.y*ny;p.t0=p.t}
-  P.sort((A,B)=>A.t-B.t||String(A.v.name).localeCompare(String(B.v.name)));
-  // placera i tur och ordning längs vägen; flytta bara framåt så mycket som behövs för att inte krocka
-  for(let i=1;i<P.length;i++){const B=P[i];for(let j=0;j<i;j++){const A=P[j],gw=(A.b.W+B.b.W)/2+2,gh=(A.b.H+B.b.H)/2+1,du=B.u-A.u,ex=du*nx,ey=du*ny;
-      if(Math.abs(ex+(B.t-A.t)*dx)>=gw||Math.abs(ey+(B.t-A.t)*dy)>=gh)continue;
-      let need=1e9;if(Math.abs(dx)>.02)need=Math.min(need,(gw+Math.abs(ex))/Math.abs(dx));if(Math.abs(dy)>.02)need=Math.min(need,(gh+Math.abs(ey))/Math.abs(dy));
-      if(B.t<A.t+need)B.t=A.t+need}}
-  // behåll gruppens mittpunkt där fordonen faktiskt står
-  const sh=P.reduce((s,p)=>s+p.t0-p.t,0)/P.length;
-  for(const p of P){const t=p.t+sh,x=t*dx+p.u*nx,y=t*dy+p.u*ny;out.set(p.v.id,[x-p.b.ox,y+p.b.H*.12])}}
+const RT_S=[-14,-36,11,25,-52,38,-25,52,-68,66,-82,80];
+// bilderna flyttas isär längs själva vägen (följer kurvor och hörn) och centreras på vägen
+const LU=new WeakMap();
+function lineUp(list,z,out){const inc=list.length&&incById(list[0].inc),zz=z||cam.z||1,P=[];
+  for(const v of list){const b=spriteBox(v,z);if(!b)continue;let s=null;
+    if(inc&&v.slot&&v.slot[0]===inc.id){if(v.slot[1]==='r')s=RT_S[v.slot[2]];else if(typeof v.slot[2]==='number'){const st=VSTYLE[v.sty||v.type];s=v.slot[2]+st.L/2+.9}}
+    P.push({v,b,s})}
+  const ok=p=>p.s!=null&&isFinite(p.s),R=P.filter(ok),put=(p,wx,wy)=>{const [x,y]=toScreen(wx,wy);out.set(p.v.id,[x-p.b.ox,y+p.b.H*.12])};
+  for(const p of P)if(!ok(p))put(p,p.v.x,p.v.y);
+  if(R.length<2){for(const p of R)put(p,p.v.x,p.v.y);return}
+  // världspositionerna räknas bara om när zoom eller fordon ändras
+  const key=zz.toFixed(3)+'|'+R.map(p=>p.v.id+':'+p.s.toFixed(1)+':'+p.v.x.toFixed(1)).join(';');let C=LU.get(inc);
+  if(!C||C.key!==key){R.sort((a,c)=>a.s-c.s);
+    const wp=(p,t)=>{const q0=posAlong(inc,p.s,0),q1=posAlong(inc,t,0);return[p.v.x+q1[0]-q0[0],p.v.y+q1[1]-q0[1]]};
+    for(const p of R)p.t=p.s;
+    for(let i=1;i<R.length;i++){const A=R[i-1],B=R[i],an=posAlong(inc,(A.t+B.t)/2,0)[2],dx=Math.cos(an),dy=Math.sin(an),gw=(A.b.W+B.b.W)/2+3,gh=(A.b.H+B.b.H)/2+2;
+      const need=Math.min(Math.abs(dx)>.05?gw/Math.abs(dx):1e9,Math.abs(dy)>.05?gh/Math.abs(dy):1e9)/zz;if(B.t<A.t+need)B.t=A.t+need}
+    const sh=R.reduce((s,p)=>s+p.s-p.t,0)/R.length;for(const p of R){p.t+=sh;p.w=wp(p,p.t)}
+    // kontroll mot de verkliga skärmpositionerna (kurvor och hörn): skjut fram tills ingen bild ligger över en annan
+    for(let i=1;i<R.length;i++){const B=R[i];for(let k=0;k<120;k++){const hit=R.slice(0,i).some(A=>Math.abs((B.w[0]-A.w[0])*zz)<(A.b.W+B.b.W)/2+2&&Math.abs((B.w[1]-A.w[1])*zz)<(A.b.H+B.b.H)/2+1);if(!hit)break;B.t+=Math.max(.5,4/zz);B.w=wp(B,B.t)}}
+    C={key,W:new Map(R.map(p=>[p.v.id,p.w]))};LU.set(inc,C)}
+  for(const p of R){const w=C.W.get(p.v.id);if(w)put(p,w[0],w[1]);else put(p,p.v.x,p.v.y)}}
 // ===================== Register: svenska namn, fler uppgifter och utökad sökning =====================
 const SV_ORTER=['Göteborg','Mölndal','Kungälv','Partille','Lerum','Borås','Alingsås','Kungsbacka','Uddevalla','Trollhättan','Stenungsund','Härryda','Ale','Varberg','Skövde','Stockholm','Jönköping','Halmstad','Karlstad','Lidköping'];
 // gamla sparade spel: byt ut namn som inte finns i de svenska listorna (samma efternamn byts likadant så att familjer hänger ihop)
@@ -3189,6 +3202,47 @@ function rkLine(inc){const rk=inc.rk||{},U=rkUnits(inc);if(!U.length&&!rk.raps)r
 {const o=arrive;arrive=function(v){const r=o.apply(this,arguments);try{if(v&&v.inc)rkUpd(incById(v.inc))}catch(e){console.error(e)}return r}}
 {const o=dispatch;dispatch=function(inc){const r=o.apply(this,arguments);try{rkUpd(inc)}catch(e){console.error(e)}return r}}
 
+// ===================== Delade stationsplaceringar (admin flyttar, alla får samma) =====================
+// I Claude-versionen sparas placeringarna i artefaktens delade databas. På GitHub sparas de i stations.json i repot,
+// som alla spelare läser in. Admin skriver filen med en egen GitHub-nyckel som bara ligger i admins webbläsare.
+const inArtifact=()=>!!(window.claude&&window.claude.use);
+function authU(){try{return JSON.parse(sessionStorage.getItem('gbg-auth')||'null')}catch(_){return null}}
+const canMoveSt=()=>!window.__GUEST&&(inArtifact()||!!(authU()&&authU().admin));
+const STS={map:null,meta:null,status:'',busy:false};
+const ghRepo=()=>{const m=/^([^.]+)\.github\.io$/.exec(location.hostname),r=location.pathname.split('/').filter(Boolean)[0];return m&&r?{o:m[1],r}:null};
+const ghTok=()=>{try{return localStorage.getItem('gbg-gh-token')||''}catch(_){return ''}};
+function stApplyPos(map){if(!G||!map)return 0;let n=0;
+  for(const s of G.stations){const p=map[stNm(s)];if(!p||!isFinite(p.x))continue;if(Math.hypot(NX[s.node]-p.x,NY[s.node]-p.y)<3)continue;
+    const used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),nn=nearestNode(p.x,p.y,used);if(nn<0||nn===s.node)continue;const old=s.node;
+    for(const v of G.vehicles)if(v.st===s.id&&v.status===1&&!v.path.length&&v.node===old){v.x=NX[nn];v.y=NY[nn];v.node=nn}
+    s.node=nn;s.d=districtOf(NX[nn],NY[nn]);s.approx=false;n++}
+  if(n){sideDirty=true;intraDirty=true}return n}
+async function stLoadShared(){try{
+    if(inArtifact()){const db=await window.claude.use('db');if(!db)return;const d=await db.doc('shared/stations').get();if(d.exists){const x=d.data();STS.map=x.st||{};STS.meta=x}}
+    else{const r=await fetch('stations.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const x=await r.json();STS.map=x.st||{};STS.meta=x}}
+    if(STS.map){const n=stApplyPos(STS.map);STS.status=`${Object.keys(STS.map).length} stationer har delad placering`+(STS.meta&&STS.meta.at?` (senast ändrad ${new Date(STS.meta.at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})}${STS.meta.by?' av '+STS.meta.by:''})`:'');if(n)log(`Larmcentralen: ${n} stationer har flyttats till de delade placeringarna.`)}
+    else STS.status='Inga delade placeringar ännu'}catch(e){STS.status='Kunde inte läsa delade placeringar'}}
+async function stSaveShared(){if(STS.busy)return false;STS.busy=true;const by=inArtifact()?'ägaren':(authU()||{}).u||'Admin';
+  const map=Object.assign({},STS.map||{});for(const s of G.stations)if(s.moved)map[stNm(s)]={x:NX[s.node],y:NY[s.node]};
+  const doc={v:1,at:new Date().toISOString(),by,st:map};
+  try{if(inArtifact()){const db=await window.claude.use('db');if(!db)throw{code:'ingen databas'};await db.doc('shared/stations').set(doc)}
+    else{const R=ghRepo(),tk=ghTok();if(!R)throw{code:'okänt repo'};if(!tk){STS.status='Lägg in en GitHub-nyckel under Inställningar för att spara för alla.';itoast(STS.status);return false}
+      const url=`https://api.github.com/repos/${R.o}/${R.r}/contents/stations.json`,H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+      let sha;const g=await fetch(url+'?ref=main',{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw{code:'GitHub svarade '+g.status};
+      const body=JSON.stringify({message:`Stationsplaceringar ändrade av ${by}`,content:btoa(unescape(encodeURIComponent(JSON.stringify(doc,null,1)))),sha,branch:'main'});
+      const p=await fetch(url,{method:'PUT',headers:H,body});if(!p.ok)throw{code:'GitHub svarade '+p.status}}
+    STS.map=map;STS.meta=doc;for(const s of G.stations)s.moved=false;STS.status=`Sparat för alla ${new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})}`+(inArtifact()?'':' – syns för andra inom ett par minuter');itoast('Stationsplaceringen är sparad för alla.');return true}
+  catch(e){STS.status='Kunde inte spara för alla: '+(e&&e.code||e&&e.message||'okänt fel');itoast(STS.status);return false}
+  finally{STS.busy=false;intraDirty=true}}
+function stMoved(s){s.moved=true;if(canMoveSt())stSaveShared()}
+function stShareHTML(){if(!canMoveSt())return '';const gh=!inArtifact(),tk=gh&&ghTok();
+  return `<h4 class="isec">Stationsplaceringar (admin)</h4><p class="ihint">Flytta en station under <b>Stationer och fordon</b> → <b>Flytta stationen</b>. Placeringen sparas då för alla som spelar.${gh?' På GitHub skrivs den till filen stations.json i repot med din GitHub-nyckel. Nyckeln sparas bara i den här webbläsaren.':''}</p>
+  <div class="icard"><div class="iline"><b>Status:</b> ${esc(STS.status||'Läser in…')}</div>
+  ${gh?`<div class="iline" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:8px"><span>GitHub-nyckel:</span>${tk?`<b>inlagd</b> <button class="ibtn sm" data-stforget>Ta bort nyckeln</button>`:`<input id="stTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:200px;padding:6px 8px;border:1px solid #b9c2c9"><button class="ibtn sm pri" data-sttok>Spara nyckel</button>`}</div>`:''}
+  <div class="iactions"><button class="ibtn" data-stpush>Spara alla nuvarande placeringar för alla</button><button class="ibtn" data-streload>Läs in delade placeringar igen</button></div></div>`}
+{const o=syncReal;syncReal=function(){const r=o.apply(this,arguments);try{if(STS.map)stApplyPos(STS.map)}catch(_){}return r}}
+setTimeout(()=>{stLoadShared()},inArtifact()?1500:300);
+
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
@@ -3288,7 +3342,7 @@ let hoverNode=-1,hoverKey='';
 function clickMap(x,y){
   if(UI.move){const s=stById(UI.move),n=nearestNode(x,y,new Set(G.stations.filter(o=>o!==s).map(o=>o.node)));if(s&&n>=0){const old=s.node;
       for(const v of G.vehicles)if(v.st===s.id&&v.status===1&&!v.path.length&&v.node===old){v.x=NX[n];v.y=NY[n];v.node=n}
-      s.node=n;s.d=districtOf(NX[n],NY[n]);s.approx=false;log(`${s.name} flyttad till ${GR.names[NAMEOF[n]]||s.d}.`)}
+      s.node=n;s.d=districtOf(NX[n],NY[n]);s.approx=false;log(`${s.name} flyttad till ${GR.names[NAMEOF[n]]||s.d}.`);stMoved(s)}
     UI.move=null;cv.classList.remove('build');setHint();sideDirty=true;return}
   if(UI.build){
     const n=nearestNode(x,y),type=UI.build;
@@ -3525,7 +3579,7 @@ function renderUnits(){
       :`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${v.type==='TANK'&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
     const buys=b.veh.map(t=>`<button data-buy="${t}">${vicon(t)}+ ${VEH[t].name}</button>`).join('');
     return `<button class="back" data-back>← Alla stationer</button><div><h2>${st.name}</h2><div class="muted">${st.real?'Riktig station':'Egen station'}${st.approx?' (läget är inte bekräftat)':''} · ${b.name} · ${vs.length} fordon · ${GR.names[NAMEOF[st.node]]||st.d}</div></div>
-    <div class="row"><input class="ed" id="stname" value="${esc(st.name)}" aria-label="Stationens namn" style="flex:1;min-width:160px"><button class="btn sm" data-stname="${st.id}">Spara namn</button><button class="btn sm" data-move="${st.id}">${UI.move===st.id?'Klicka på kartan…':'Flytta stationen'}</button></div>
+    <div class="row"><input class="ed" id="stname" value="${esc(st.name)}" aria-label="Stationens namn" style="flex:1;min-width:160px"><button class="btn sm" data-stname="${st.id}">Spara namn</button>${canMoveSt()?`<button class="btn sm" data-move="${st.id}">${UI.move===st.id?'Klicka på kartan…':'Flytta stationen'}</button>`:''}</div>
     ${st.cont?`<h3>Containrar på stationen</h3><div class="chips">${contSummary(st)}</div>`:''}
     <h3>Fordon · ${vs.length}</h3>${vs.length?`<div class="vl">${rows}</div>`:'<div class="empty">Stationen har inga fordon ännu.</div>'}<h3>Lägg till fordon · gratis, ingen gräns</h3><div class="qk">${buys}</div>`;
   }
@@ -3585,7 +3639,7 @@ const onPanelClick=e=>{
   else if(d.save){const v=vById(+d.save),n=document.getElementById('edn'),l=document.getElementById('edl');if(v&&n){const nn=n.value.trim(),ll=l.value.trim();if(nn)v.name=nn;if(ll)v.label=ll;v.own=false;log(`${v.name} uppdaterad.`)}UI.edit=null}
   else if('cancel' in d){UI.edit=null}
   else if(d.stname){const s=stById(+d.stname),e=document.getElementById('stname');if(s&&e&&e.value.trim()){s.name=e.value.trim();s.real=false;log(`Stationen heter nu ${s.name}.`)}}
-  else if(d.move){UI.move=UI.move===+d.move?null:+d.move;cv.classList.toggle('build',!!UI.move);flashT=0;setHint()}
+  else if(d.move){if(!canMoveSt()){flash('Bara admin kan flytta stationer.');return}UI.move=UI.move===+d.move?null:+d.move;cv.classList.toggle('build',!!UI.move);flashT=0;setHint()}
   else if(d.row){const v=vById(+d.row),inc=incById(UI.inc);if(v&&inc&&canSend(v,inc)){UI.sel.has(v.id)?UI.sel.delete(v.id):UI.sel.add(v.id)}}
   else if(d.vtab){UI.vtab=d.vtab}
   else if(d.sort){UI.sort=UI.sort.k===d.sort?{k:d.sort,d:-UI.sort.d}:{k:d.sort,d:1}}
