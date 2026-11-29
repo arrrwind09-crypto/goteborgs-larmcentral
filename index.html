@@ -3445,7 +3445,11 @@ function sirPolish(buf,cfg={}){const A=actx,sr=buf.sampleRate,n=buf.length,ch=bu
   const out=A.createBuffer(1,len,sr),o=out.getChannelData(0);let pk=0;for(let i=0;i<seg.length;i++)pk=Math.max(pk,Math.abs(seg[i]));const k=pk>0?.85/pk:1;
   for(let i=0;i<len;i++){let s=seg[i];if(i<cf){const f=i/cf;s=s*f+seg[len+i]*(1-f)}o[i]=s*k}
   return out}
-async function sirLoad(){if(!SIRDATA||AU.sbuf)return;AU.sbuf={};for(const [k,url] of Object.entries(SIRDATA)){try{const ab=await (await fetch(url)).arrayBuffer();const buf=await actx.decodeAudioData(ab);AU.sbuf[k]=sirPolish(buf,SIRCFG[k]||{})}catch(e){console.warn('siren',k,e)}}}
+// inspelningarna avkodas direkt ur sidan (data:-adresser utan nätverksanrop) eller hämtas som filer (GitHub)
+async function sirBytes(url){if(/^data:/.test(url)){const s=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}return await (await fetch(url)).arrayBuffer()}
+function sirDecode(ab){return new Promise((ok,no)=>{try{const p=actx.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
+let SIRBUSY=false;async function sirLoad(){if(!SIRDATA||SIRBUSY||!actx)return;if(AU.sbuf&&['pol','amb','doc'].every(k=>!SIRDATA[k]||AU.sbuf[k]))return;SIRBUSY=true;AU.sbuf=AU.sbuf||{};
+  try{for(const [k,url] of Object.entries(SIRDATA)){if(AU.sbuf[k])continue;try{const buf=await sirDecode(await sirBytes(url));AU.sbuf[k]=sirPolish(buf,SIRCFG[k]||{});AU.sirErr=null}catch(e){AU.sirErr=k;console.warn('siren',k,e)}}}finally{SIRBUSY=false}}
 function mkSiren(kind){const S=AU.sbuf&&AU.sbuf[kind==='fire'?'doc':kind];if(!S)return mkSirenSynth(kind==='doc'?'fire':kind);const A=actx;
   const src=A.createBufferSource();src.buffer=S;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
   const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1100;pk.gain.value=3;pk.Q.value=.8;
@@ -3466,7 +3470,7 @@ function killSiren(vc){const t=actx.currentTime;vc.g.gain.setTargetAtTime(0,t,.1
 function alarmSound(p1){if(!AUD.on||!AUD.alarm||!AU.ready)return;const t=actx.currentTime+.03,rep=p1?3:2;for(let r=0;r<rep;r++)[[660,0],[880,.13],[1175,.26]].forEach(([f,d])=>note(t+r*.55+d,f,.16,.14,'triangle'))}
 function notifSound(){if(!AUD.on||!AUD.notif||!AU.ready)return;const t=actx.currentTime+.03;note(t,1047,.25,.08,'sine');note(t+.12,1568,.35,.07,'sine')}
 // ---- uppdatering flera gånger i sekunden ----
-function audTick(){if(!AU.ready||!G)return;const A=actx,t=A.currentTime,on=AUD.on&&A.state==='running';
+function audTick(){if(!AU.ready||!G)return;if(SIRDATA&&AUD.on&&!SIRBUSY&&(!AU.sbuf||['pol','amb','doc'].some(k=>SIRDATA[k]&&!AU.sbuf[k]))&&(AU.sirTry||0)<6&&Date.now()>(AU.sirNext||0)){AU.sirTry=(AU.sirTry||0)+1;AU.sirNext=Date.now()+5000;sirLoad()}const A=actx,t=A.currentTime,on=AUD.on&&A.state==='running';
   if(!on){AU.city.gain.setTargetAtTime(0,t,.2);for(const [id,vc] of AU.voices){killSiren(vc);AU.voices.delete(id)}return}
   const zf=zoomF(),day=audDay(),cityLv=AUD.city?(.012+.17*Math.pow(zf,1.4))*(day?1:.55):0;AU.city.gain.setTargetAtTime(cityLv,t,.5);
   // slumpade stadsljud när man är inzoomad
@@ -3481,7 +3485,7 @@ function audTick(){if(!AU.ready||!G)return;const A=actx,t=A.currentTime,on=AUD.o
       const prox=Math.max(0,1-Math.hypot(sx-cw/2,sy-ch/2)/diag*.9);C.push({v,sx,prox,lv:Math.pow(zf,1.7)*prox})}
     C.sort((a,b)=>b.lv-a.lv);for(const c of C.slice(0,4))if(c.lv>.003)want.set(c.v.id,c)}
   for(const [id,vc] of AU.voices)if(!want.has(id)){killSiren(vc);AU.voices.delete(id)}
-  for(const [id,c] of want){let vc=AU.voices.get(id);if(!vc){vc=mkSiren(sirKind(c.v));AU.voices.set(id,vc)}
+  for(const [id,c] of want){let vc=AU.voices.get(id);const sk=sirKind(c.v);if(vc&&!vc.rec&&AU.sbuf&&AU.sbuf[sk]){killSiren(vc);vc=null}if(!vc){vc=mkSiren(sk);AU.voices.set(id,vc)}
     vc.g.gain.setTargetAtTime((vc.rec?.5:.09)*c.lv,t,.25);vc.lp.frequency.setTargetAtTime((vc.rec?900:700)+(vc.rec?3200:2400)*c.prox*zf,t,.3);if(vc.pan)vc.pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,(c.sx/cw)*2-1)),t,.2)}
   // larmsignal vid nytt ärende
   const mx=G.incidents.reduce((m,i)=>Math.max(m,i.id||0),0);if(AU.lastInc===null)AU.lastInc=mx;
@@ -3498,7 +3502,7 @@ function audHTML(){const c=(k,t,d)=>`<label class="ivchk"><input type="checkbox"
   <div class="iactions" style="flex-wrap:wrap">${[['pol','Siren polis'],['amb','Siren ambulans'],['doc','Siren akutläkare/räddning'],['alarm','Larmsignal'],['notif','Notis'],['train','Tåg']].map(([k,t])=>`<button class="ibtn sm" data-audtest="${k}"${AUD.on?'':' disabled'}>▶ ${t}</button>`).join('')}</div></div>`}
 function audTest(k){audWake();if(!AU.ready)return;const t=actx.currentTime;
   if(k==='alarm')return alarmSound(true);if(k==='notif')return notifSound();if(k==='train')return trainEvent(.8);
-  const go=()=>{const vc=mkSiren(k);vc.g.gain.setTargetAtTime(vc.rec?.45:.08,actx.currentTime,.05);vc.lp.frequency.value=vc.rec?4000:2400;setTimeout(()=>killSiren(vc),4500)};if(SIRDATA&&!AU.sbuf)sirLoad().then(go);else go()}
+  const go=()=>{const vc=mkSiren(k);if(!vc.rec&&SIRDATA)itoast('Inspelningen kunde inte läsas in – syntetisk siren spelas.');vc.g.gain.setTargetAtTime(vc.rec?.45:.08,actx.currentTime,.05);vc.lp.frequency.value=vc.rec?4000:2400;setTimeout(()=>killSiren(vc),4500)};if(SIRDATA&&(!AU.sbuf||!AU.sbuf[k==='fire'?'doc':k]))sirLoad().then(go);else go()}
 
 // ===================== Pass: avsluta passet och välj när nästa pass börjar =====================
 // När passet avslutas försvinner alla larm, enheterna står på sina stationer och spelklockan står still.
