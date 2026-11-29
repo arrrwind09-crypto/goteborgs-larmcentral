@@ -3317,7 +3317,7 @@ function audInit(){if(AU.ready)return true;try{actx=actx||new (window.AudioConte
   const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;src(bb).connect(lp).connect(AU.city);
   const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;const hg=mk(.05);src(wb).connect(bp).connect(hg).connect(AU.city);
   AU.ready=true;return true}
-function audWake(){if(!AUD.on)return;if(!audInit())return;if(actx.state!=='running')actx.resume().catch(()=>{})}
+function audWake(){if(!AUD.on)return;if(!audInit())return;if(actx.state!=='running')actx.resume().catch(()=>{});if(SIRDATA&&!AU.sbuf)sirLoad()}
 addEventListener('pointerdown',audWake,true);addEventListener('keydown',audWake,true);
 function audApply(){sound=!!AUD.on;if(AU.ready){AU.master.gain.setTargetAtTime(AUD.on?AUD.vol:0,actx.currentTime,.1)}if(AUD.on)audWake();audSave()}
 // ---- byggstenar ----
@@ -3337,7 +3337,29 @@ function trainEvent(level){const A=actx,t=A.currentTime+.05,dur=13,s=A.createBuf
   if(Math.random()<.6){for(const f of [311,370])note(t+1,f,1.1,.05*level,'sawtooth')}
   if(Math.random()<.7){[[659,0],[523,.45],[784,.9]].forEach(([f,d])=>note(t+dur+.4+d,f,.8,.06*level,'sine'))}}
 // ---- sirener: polisen yelp, ambulansen wail, räddningstjänsten tvåton ----
-function mkSiren(kind){const A=actx,o=A.createOscillator(),o2=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),pan=A.createStereoPanner?A.createStereoPanner():null,lfo=A.createOscillator(),ld=A.createGain(),ld2=A.createGain();
+// ---- inspelade sirener ----
+const SIRDATA=/*SIRENS*/null;
+// vilken siren: polisen = polis, vårdambulans och lättvårdsambulans = ambulans, övriga ambulansfordon och räddningstjänsten = akutläkare
+const sirKind=v=>{const o=orgOf(v.type);return o==='pol'?'pol':o==='amb'&&(v.type==='AMB'||v.type==='LVA')?'amb':'doc'};
+// putsning: mono, tydligaste avsnittet (högst jämn ljudnivå), normaliserad nivå och mjuk övergång så att den loopar utan klick
+function sirPolish(buf){const A=actx,sr=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels,m=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/ch}
+  const win=Math.round(sr*.05),nw=Math.floor(n/win),rms=new Float32Array(nw);for(let w=0;w<nw;w++){let s=0;for(let i=w*win;i<(w+1)*win;i++)s+=m[i]*m[i];rms[w]=Math.sqrt(s/win)}
+  const L=Math.min(nw-2,Math.round(Math.min(9,Math.max(3,n/sr*.7))/.05));let best=0,bs=-1;
+  for(let s=0;s+L<=nw;s++){let a=0,mn=1e9;for(let w=s;w<s+L;w++){a+=rms[w];if(rms[w]<mn)mn=rms[w]}const sc=a/L+mn*2;if(sc>bs){bs=sc;best=s}}
+  const st=best*win,len=L*win,cf=Math.min(Math.round(sr*.35),Math.floor(len/4)),outN=len-cf,out=A.createBuffer(1,outN,sr),o=out.getChannelData(0);
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(m[st+i]));const k=pk>0?.85/pk:1;
+  for(let i=0;i<outN;i++){let s=m[st+i];if(i<cf){const f=i/cf;s=s*f+m[st+outN+i]*(1-f)}o[i]=s*k}
+  return out}
+async function sirLoad(){if(!SIRDATA||AU.sbuf)return;AU.sbuf={};for(const [k,url] of Object.entries(SIRDATA)){try{const ab=await (await fetch(url)).arrayBuffer();const buf=await actx.decodeAudioData(ab);AU.sbuf[k]=sirPolish(buf)}catch(e){console.warn('siren',k,e)}}}
+function mkSiren(kind){const S=AU.sbuf&&AU.sbuf[kind==='fire'?'doc':kind];if(!S)return mkSirenSynth(kind==='doc'?'fire':kind);const A=actx;
+  const src=A.createBufferSource();src.buffer=S;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
+  const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1100;pk.gain.value=3;pk.Q.value=.8;
+  const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;const cmp=A.createDynamicsCompressor();cmp.threshold.value=-20;cmp.ratio.value=3;
+  const g=A.createGain();g.gain.value=0;const pan=A.createStereoPanner?A.createStereoPanner():null;
+  src.connect(hp).connect(pk).connect(lp).connect(cmp).connect(g);if(pan)g.connect(pan).connect(AU.sir);else g.connect(AU.sir);
+  src.start(0,Math.random()*S.duration);return{src,g,pan,lp,kind,rec:true}}
+function mkSirenSynth(kind){const A=actx,o=A.createOscillator(),o2=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),pan=A.createStereoPanner?A.createStereoPanner():null,lfo=A.createOscillator(),ld=A.createGain(),ld2=A.createGain();
   o.type='square';o2.type='sawtooth';lp.type='lowpass';lp.frequency.value=2400;g.gain.value=0;
   if(kind==='fire'){o.frequency.value=530;lfo.type='square';lfo.frequency.value=.9;ld.gain.value=95}
   else if(kind==='pol'){o.frequency.value=1050;lfo.type='triangle';lfo.frequency.value=3.3;ld.gain.value=430}
@@ -3345,7 +3367,7 @@ function mkSiren(kind){const A=actx,o=A.createOscillator(),o2=A.createOscillator
   o2.frequency.value=o.frequency.value*1.005;ld2.gain.value=ld.gain.value*1.005;const mix=A.createGain();mix.gain.value=.6;
   lfo.connect(ld).connect(o.frequency);lfo.connect(ld2).connect(o2.frequency);o.connect(lp);o2.connect(mix).connect(lp);lp.connect(g);if(pan){g.connect(pan).connect(AU.sir)}else g.connect(AU.sir);
   o.start();o2.start();lfo.start(A.currentTime+Math.random()*.5);return{o,o2,lfo,g,pan,lp,kind}}
-function killSiren(vc){const t=actx.currentTime;vc.g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{vc.o.stop();vc.o2.stop();vc.lfo.stop()}catch(_){}},900)}
+function killSiren(vc){const t=actx.currentTime;vc.g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{if(vc.src)vc.src.stop();if(vc.o){vc.o.stop();vc.o2.stop();vc.lfo.stop()}}catch(_){}},900)}
 // ---- larmsignal och notis ----
 function alarmSound(p1){if(!AUD.on||!AUD.alarm||!AU.ready)return;const t=actx.currentTime+.03,rep=p1?3:2;for(let r=0;r<rep;r++)[[660,0],[880,.13],[1175,.26]].forEach(([f,d])=>note(t+r*.55+d,f,.16,.14,'triangle'))}
 function notifSound(){if(!AUD.on||!AUD.notif||!AU.ready)return;const t=actx.currentTime+.03;note(t,1047,.25,.08,'sine');note(t+.12,1568,.35,.07,'sine')}
@@ -3364,8 +3386,8 @@ function audTick(){if(!AU.ready||!G)return;const A=actx,t=A.currentTime,on=AUD.o
       const prox=Math.max(0,1-Math.hypot(sx-cw/2,sy-ch/2)/diag*.9);C.push({v,sx,prox,lv:Math.pow(zf,1.7)*prox})}
     C.sort((a,b)=>b.lv-a.lv);for(const c of C.slice(0,4))if(c.lv>.003)want.set(c.v.id,c)}
   for(const [id,vc] of AU.voices)if(!want.has(id)){killSiren(vc);AU.voices.delete(id)}
-  for(const [id,c] of want){let vc=AU.voices.get(id);if(!vc){vc=mkSiren(orgOf(c.v.type));AU.voices.set(id,vc)}
-    vc.g.gain.setTargetAtTime(.09*c.lv,t,.25);vc.lp.frequency.setTargetAtTime(700+2400*c.prox*zf,t,.3);if(vc.pan)vc.pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,(c.sx/cw)*2-1)),t,.2)}
+  for(const [id,c] of want){let vc=AU.voices.get(id);if(!vc){vc=mkSiren(sirKind(c.v));AU.voices.set(id,vc)}
+    vc.g.gain.setTargetAtTime((vc.rec?.5:.09)*c.lv,t,.25);vc.lp.frequency.setTargetAtTime((vc.rec?900:700)+(vc.rec?3200:2400)*c.prox*zf,t,.3);if(vc.pan)vc.pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,(c.sx/cw)*2-1)),t,.2)}
   // larmsignal vid nytt ärende
   const mx=G.incidents.reduce((m,i)=>Math.max(m,i.id||0),0);if(AU.lastInc===null)AU.lastInc=mx;
   else if(mx>AU.lastInc){const nw=G.incidents.filter(i=>i.id>AU.lastInc&&incMine(i)&&i.k!=='standby'&&i.k!=='eventcover');AU.lastInc=mx;if(nw.length)alarmSound(nw.some(i=>(i.prio||i.trueP)===1))}
@@ -3375,13 +3397,13 @@ setInterval(()=>{try{audTick()}catch(e){}},150);
 setTimeout(()=>{try{sound=!!AUD.on}catch(_){}},0);
 // ---- inställning i intranätet ----
 function audHTML(){const c=(k,t,d)=>`<label class="ivchk"><input type="checkbox" data-aud="${k}" ${AUD[k]?'checked':''}${k!=='on'&&!AUD.on?' disabled':''}> <span><b>${t}</b>${d?` <small class="muted">– ${d}</small>`:''}</span></label>`;
-  return `<h4 class="isec">Ljud</h4><p class="ihint">Ljudet blir starkare ju mer inzoomat du är. Sirener hörs bara vid prio 1-utryckningar under dagtid (06–22) och starkast när fordonet är nära mitten av kartan.</p>
+  return `<h4 class="isec">Ljud</h4><p class="ihint">Ljudet blir starkare ju mer inzoomat du är. Sirener hörs bara vid prio 1-utryckningar under dagtid (06–22) och starkast när fordonet är nära mitten av kartan. Polisen, vårdambulanser och lättvårdsambulanser har egna sirener; akutläkarbilar, DIMBIL, PIV och räddningstjänsten har akutläkarsirenen.</p>
   <div class="icard">${c('on','Ljud på')}<div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px"><span style="font-size:13px">Volym</span><input type="range" min="0" max="100" value="${Math.round(AUD.vol*100)}" data-audvol style="flex:1;max-width:260px"${AUD.on?'':' disabled'}><span class="mono" style="font-size:12px">${Math.round(AUD.vol*100)} %</span></div>
   ${c('city','Stadsljud','trafik, bilar, fåglar och spårvagnar')}${c('train','Tåg vid järnvägsstationerna','när du zoomar in vid till exempel Göteborg C')}${c('siren','Sirener','prio 1 under dagtid')}${c('alarm','Larmsignal','när ett nytt larm kommer in')}${c('notif','Notiser i intranätet','nya förfrågningar, anrop och förvarningar')}
-  <div class="iactions" style="flex-wrap:wrap">${[['pol','Siren polis'],['amb','Siren ambulans'],['fire','Siren räddning'],['alarm','Larmsignal'],['notif','Notis'],['train','Tåg']].map(([k,t])=>`<button class="ibtn sm" data-audtest="${k}"${AUD.on?'':' disabled'}>▶ ${t}</button>`).join('')}</div></div>`}
+  <div class="iactions" style="flex-wrap:wrap">${[['pol','Siren polis'],['amb','Siren ambulans'],['doc','Siren akutläkare/räddning'],['alarm','Larmsignal'],['notif','Notis'],['train','Tåg']].map(([k,t])=>`<button class="ibtn sm" data-audtest="${k}"${AUD.on?'':' disabled'}>▶ ${t}</button>`).join('')}</div></div>`}
 function audTest(k){audWake();if(!AU.ready)return;const t=actx.currentTime;
   if(k==='alarm')return alarmSound(true);if(k==='notif')return notifSound();if(k==='train')return trainEvent(.8);
-  const vc=mkSiren(k);vc.g.gain.setTargetAtTime(.08,t,.05);setTimeout(()=>killSiren(vc),3500)}
+  const go=()=>{const vc=mkSiren(k);vc.g.gain.setTargetAtTime(vc.rec?.45:.08,actx.currentTime,.05);vc.lp.frequency.value=vc.rec?4000:2400;setTimeout(()=>killSiren(vc),4500)};if(SIRDATA&&!AU.sbuf)sirLoad().then(go);else go()}
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
