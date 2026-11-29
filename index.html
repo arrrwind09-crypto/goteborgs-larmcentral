@@ -533,6 +533,23 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
 #shTime{background:#0b1214;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:6px 8px;font:600 14px var(--mono)}
 .shb{background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}.shb.go{background:#c2392f;border-color:#c2392f;color:#fff}.shb:hover{filter:brightness(1.15)}
 .shact{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.shsmall{font-size:12px!important;color:#8a9a9f!important;margin-top:10px!important}
+/* spelläge och manuell hantering */
+#gameModal,#callModal{position:fixed;inset:0;z-index:210;background:rgba(4,8,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}#gameModal[hidden],#callModal[hidden]{display:none}
+.gmbox,.cmbox{max-width:560px}
+.gmmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.gmmode{text-align:left;background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:8px;padding:10px 12px;cursor:pointer}.gmmode b{display:block;font-size:15px;margin-bottom:3px}.gmmode small{color:#9fb0b5;font-size:12px;line-height:1.4}.gmmode.on{border-color:#f2b134;box-shadow:inset 0 0 0 1px #f2b134}
+.gmchk{display:flex;gap:8px;align-items:center;font-size:14px;color:#dbe6e8;margin:4px 0}
+.gmsum{display:grid;gap:6px;margin:10px 0}.gmsum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #22313a;padding:5px 0;font-size:14px;color:#b5c4c8}.gmsum b{color:#fff;font-family:var(--mono)}
+.cmcall{background:#0b1214;border-left:3px solid #f2b134;padding:10px 12px;border-radius:4px;font-size:15px;color:#fff;margin:6px 0 8px;font-style:italic}.cmaddr{font-size:13.5px!important}
+.cmf{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:12.5px;color:#9fb0b5;font-weight:600}.cmf input,.cmf textarea,.cmf select{background:#0b1214;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:7px 9px;font:14px var(--body);font-weight:400}
+.cmprio{display:flex;gap:6px}.cmgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#calls{margin:6px 8px;border:1px solid #c2392f;border-radius:6px;background:rgba(194,57,47,.12);animation:calpulse 1.2s ease-in-out infinite}#calls[hidden]{display:none}
+@keyframes calpulse{50%{background:rgba(194,57,47,.28)}}
+.calhd{display:flex;justify-content:space-between;padding:6px 10px;font-weight:700;font-size:12.5px;color:#ffb3ad;text-transform:uppercase;letter-spacing:.04em}.calhd span{background:#c2392f;color:#fff;border-radius:9px;padding:0 7px}
+.calrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid rgba(194,57,47,.35)}.calico{font-size:18px}.calt{flex:1;display:flex;flex-direction:column;font-weight:600;color:#fff}.calt small{color:#c9b3b0;font-weight:400;font-family:var(--mono);font-size:11.5px}
+.calbtn{background:#2f9e5b;border:0;color:#fff;font-weight:700;border-radius:5px;padding:6px 14px;cursor:pointer}
+#rq{border-bottom:1px solid #2a3a40;background:rgba(242,177,52,.08)}#rq[hidden]{display:none}
+.rqrow{padding:6px 10px;border-top:1px solid #22313a}.rqh{font-size:12.5px;color:#dbe6e8}.rqh small{font-family:var(--mono);color:#f2b134;margin-left:4px}.rqb{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.rqb button{background:#1b2629;border:1px solid #f2b134;color:#f2d38a;border-radius:4px;padding:3px 8px;font-size:12px;cursor:pointer}.rqb button:hover{background:#2a2412}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn,#snd{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -572,6 +589,7 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
     </div>
     <div class="seg hmap" id="mapSeg" aria-label="Karta"><span class="segl">Karta</span><button id="signBtn" class="on" title="Visa eller dölj anropssignalerna på kartan">Anropssignaler</button><button id="boxBtn" title="Visa fordonen som rutor med anropssignal: grön = ledig, röd = upptagen">Rutor</button><button id="realBtn" title="Visa riktiga fordonsbilder i stället för ikonerna">Bilder</button><button id="covBtn" title="Visa beräknad tid till närmaste lediga enhet. Klicka för att växla mellan ambulans, släckbil och polis.">Täckning</button><button id="zin" title="Zooma in" aria-label="Zooma in">+</button><button id="zout" title="Zooma ut" aria-label="Zooma ut">−</button><button id="attrBtn" title="Visa källor för kartan och flygfotot" aria-label="Källor">©</button></div>
     <div class="seg" id="panSeg" aria-label="Paneler"><span class="segl">Visa</span><button data-pan="q" class="on" title="Visa eller dölj larmkön">Larmkö</button><button data-pan="r" class="on" title="Visa eller dölj radion">Radio</button></div>
+    <button class="guidebtn" id="gameBtn" title="Välj spelläge: pass med längd, väder och svårighet eller frispel">Spelläge</button>
     <button class="guidebtn" id="shiftBtn" title="Avsluta passet: larmen försvinner och du väljer när nästa pass börjar">Avsluta pass</button>
     <button class="guidebtn" id="guideBtn" title="Visa startguiden igen">Guide</button>
     <button class="intrabtn" id="intraBtn" title="Öppna intranätet: fordons-, person- och patientregister">Intranät <span class="n" id="ireq" hidden></span></button>
@@ -2391,7 +2409,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${shiftHTML()}${accHTML()}${audHTML()}${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${shiftHTML()}${manHTML()}${accHTML()}${audHTML()}${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}${IFOOT()}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2453,7 +2471,7 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
       if(picked.some(p=>!p.length)){flash('Bocka i minst ett alternativ i varje del.');return}answerReq(q,picked);renderIntra()}
     else if('intraclose' in d){e.hidden=true}else if('iback' in d){const h=P.hist.pop();if(h){Object.assign(P,h);renderIntra()}}};
   e.addEventListener('click',onI);e.addEventListener('auxclick',onI);
-  e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target);if(ev.target.matches&&ev.target.matches('input[data-isigns]'))setSigns(ev.target.checked);if(ev.target.matches&&ev.target.matches('input[data-aud]')){AUD[ev.target.dataset.aud]=ev.target.checked;audApply();renderIntra()}if(ev.target.matches&&ev.target.matches('input[data-audvol]')){AUD.vol=(+ev.target.value)/100;audApply();renderIntra()}});
+  e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target);if(ev.target.matches&&ev.target.matches('input[data-isigns]'))setSigns(ev.target.checked);if(ev.target.matches&&ev.target.matches('input[data-man]')){setMan(ev.target.dataset.man,ev.target.checked);renderIntra()}if(ev.target.matches&&ev.target.matches('input[data-aud]')){AUD[ev.target.dataset.aud]=ev.target.checked;audApply();renderIntra()}if(ev.target.matches&&ev.target.matches('input[data-audvol]')){AUD.vol=(+ev.target.value)/100;audApply();renderIntra()}});
   e.addEventListener('dblclick',ev=>{if(ev.target.closest('.winbar')&&!ev.target.closest('button'))toggleIMax()});
   try{if(localStorage.getItem('gbg-intra-max')==='1')toggleIMax(true)}catch(_){}e.addEventListener('mousedown',ev=>{if(ev.button===1&&ev.target.closest('a,[data-itab]'))ev.preventDefault()});
   e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='aP'||ev.target.id==='aU')){const bt=intraEl().querySelector('[data-alogin]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('.iadvf')){const bt=ev.target.closest('.iadvf').querySelector('[data-iadv]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
@@ -3181,8 +3199,8 @@ function rkRoles(inc){const U=rkUnits(inc),on=U.filter(v=>v.status===3),fst=L=>L
 function rkFree(kind,self){const used=new Set(G.incidents.filter(i=>i!==self&&!i.rep&&i.rk&&i.rk[kind]).map(i=>i.rk[kind]));return RK[kind].find(c=>!used.has(c))||null}
 // fördela talgrupper och meddela över radion när ledningsroller tas
 function rkUpd(inc){if(!inc||inc.rep||!inc.id)return;const U=rkUnits(inc);if(!U.length)return;const rk=inc.rk||(inc.rk={}),orgs=new Set(U.map(v=>orgOf(v.type)));
-  if(orgs.size>1&&!rk.raps){rk.raps=rkFree('raps',inc);if(rk.raps&&(incMine(inc)))lcSay(`${INCK[inc.k].name}, ${inc.addr}: samverkan sker i ${rk.raps}. ${[...orgs].map(o=>RKN[o]).join(', ')} ansluter i ${rk.raps} under framkörning.`)}
-  for(const o of orgs){if(!rk[o])rk[o]=rkFree(o,inc)}
+  if(!inc.manual&&orgs.size>1&&!rk.raps){rk.raps=rkFree('raps',inc);if(rk.raps&&(incMine(inc)))lcSay(`${INCK[inc.k].name}, ${inc.addr}: samverkan sker i ${rk.raps}. ${[...orgs].map(o=>RKN[o]).join(', ')} ansluter i ${rk.raps} under framkörning.`)}
+  if(!inc.manual)for(const o of orgs){if(!rk[o])rk[o]=rkFree(o,inc)}
   const R=rkRoles(inc);if(R.smoke&&!rk.rd)rk.rd=rkFree('rd',inc);
   const big=U.length>1,say=(key,v,txt,tk)=>{if(!v||rk[key]===v.name)return;const first=!rk[key];rk[key]=v.name;if(big&&myOrg(v))rlog(v,first?txt:tk)};
   say('picN',R.pic,`Tar PIC${rk.pol?' i '+rk.pol:''}${rk.raps?', lyssnar även i '+rk.raps:''}.`,`Tar över PIC${rk.raps?', går upp i '+rk.raps:''}.`);
@@ -3568,6 +3586,101 @@ function res4210Tick(){if(!G||G.shiftOff)return;const v=G.vehicles.find(x=>(x.or
   if(G.t<v.resNext)return;v.resNext=G.t+(6+Math.random()*10)*3600;if(Math.random()>.35)return;
   const to=st(Math.random()<.5?'Gårda brandstation':'Lundby brandstation');if(!to)return;v.resUntil=G.t+(2+Math.random()*5)*3600;setPost(v,to.id)}
 setInterval(()=>{try{res4210Tick()}catch(_){}},4000);
+// ===================== Manuell hantering: ta 112-samtal och svara på radioanrop själv =====================
+const manOn=k=>!!(G&&G.man&&G.man[k]);
+function setMan(k,on){G.man=G.man||{};G.man[k]=!!on;if(k==='radio'&&!on){for(const q of G.rq||[])rqAnswer(q.id,0,true)}if(k==='call'&&!on){for(const c of [...(G.calls||[])])callAuto(c)}sideDirty=true;intraDirty=true;callUI();rqUI()}
+// ---- 112-samtal ----
+{const o=spawn;spawn=function(){const before=new Set(G.incidents.map(i=>i.id));const r=o.apply(this,arguments);
+  if(manOn('call')){const nw=G.incidents.filter(i=>!before.has(i.id)&&!['standby','eventcover','pursuit'].includes(i.k)&&!i.chase);
+    for(const i of nw){G.incidents=G.incidents.filter(x=>x!==i);(G.calls=G.calls||[]).push({id:i.id,inc:i,t:G.t});const L=G.log.findIndex(e=>/^Nytt ärende/.test(e[1])&&e[1].includes(i.addr));if(L>=0)G.log.splice(L,1)}
+    if(nw.length){sideDirty=true;callUI()}}return r}}
+function callAuto(c){G.calls=(G.calls||[]).filter(x=>x!==c);G.incidents.push(c.inc);sideDirty=true}
+const INC_NAMES=()=>[...new Set(INC.map(d=>d.name))].sort((a,b)=>a.localeCompare(b,'sv'));
+function callUI(){const q=document.getElementById('qlist');if(!q)return;let box=document.getElementById('calls');
+  if(!box){box=document.createElement('div');box.id='calls';q.parentNode.insertBefore(box,q);box.addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(b)callOpen(+b.dataset.call)})}
+  const L=(G&&G.calls)||[];box.hidden=!L.length;box.innerHTML=L.length?`<div class="calhd">Inkommande 112-samtal <span>${L.length}</span></div>`+L.map(c=>`<div class="calrow"><span class="calico">☎</span><span class="calt">112-samtal<small>väntat ${mmss(G.t-c.t)}</small></span><button class="calbtn" data-call="${c.id}">Svara</button></div>`).join(''):''}
+function callOpen(id){const c=(G.calls||[]).find(x=>x.id===id);if(!c)return;const inc=c.inc;let m=document.getElementById('callModal');
+  if(!m){m=document.createElement('div');m.id='callModal';document.body.appendChild(m);
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-cm]');if(!t)return;const a=t.dataset.cm;
+      if(a==='p'){m.querySelectorAll('[data-cm=p]').forEach(x=>x.classList.toggle('on',x===t));m.dataset.p=t.dataset.v}
+      else if(a==='close'){m.hidden=true}else if(a==='create')callCreate(+m.dataset.id)})}
+  const free=k=>RK[k].filter(ch=>!G.incidents.some(i=>!i.rep&&i.rk&&i.rk[k]===ch)),sel=(k,l)=>`<label class="cmf"><span>${l}</span><select data-ch="${k}"><option value="">Ingen</option>${free(k).map(ch=>`<option>${ch}</option>`).join('')}</select></label>`;
+  m.dataset.id=id;m.dataset.p='';
+  m.innerHTML=`<div class="shbox cmbox" role="dialog" aria-modal="true" aria-labelledby="cmT"><h2 id="cmT">112-samtal</h2>
+    <div class="cmcall">”${esc(inc.call)}”</div><p class="cmaddr">Inringaren uppger adress: <b>${esc(inc.addr)}</b>${inc.dist?', '+esc(inc.dist):''}</p>
+    <label class="cmf wide"><span>Händelse</span><input id="cmType" list="cmTypes" placeholder="Skriv eller välj händelsetyp" autocomplete="off"><datalist id="cmTypes">${INC_NAMES().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <div class="cmf"><span>Prioritet</span><div class="cmprio">${[1,2,3].map(p=>`<button class="shp" data-cm="p" data-v="${p}">Prio ${p}</button>`).join('')}</div></div>
+    <label class="cmf wide"><span>Beskrivning</span><textarea id="cmDesc" rows="2" placeholder="Kort beskrivning av vad som hänt"></textarea></label>
+    <div class="cmgrid">${sel('raps','RAPS (samverkan)')}${sel('pol','Polisens insatskanal')}${sel('amb','Sjukvårdens insatskanal')}${sel('fire','Räddningstjänstens insatskanal')}</div>
+    <p id="cmMsg" class="shsmall"></p><div class="shact"><button class="shb" data-cm="close">Senare</button><button class="shb go" data-cm="create">Skapa ärende</button></div></div>`;
+  m.hidden=false;try{m.querySelector('#cmType').focus()}catch(_){}}
+function callCreate(id){const c=(G.calls||[]).find(x=>x.id===id),m=document.getElementById('callModal');if(!c||!m)return;const inc=c.inc,ty=m.querySelector('#cmType').value.trim(),p=+m.dataset.p,msg=m.querySelector('#cmMsg');
+  if(!ty){msg.textContent='Välj vilken händelse det gäller.';return}if(!p){msg.textContent='Sätt en prioritet.';return}
+  const rk={};m.querySelectorAll('[data-ch]').forEach(s=>{if(s.value)rk[s.dataset.ch]=s.value});callMake(c,ty,p,m.querySelector('#cmDesc').value.trim(),rk);m.hidden=true;callUI();openInc(inc);sideDirty=true}
+function callMake(c,ty,p,desc,rk){const inc=c.inc;inc.manual=true;inc.opName=ty;inc.desc=desc;inc.opWrong=ty.toLowerCase()!==INCK[inc.k].name.toLowerCase();inc.callWait=G.t-c.t;inc.rk=rk||{};
+  G.calls=G.calls.filter(x=>x!==c);inc.prio=0;G.incidents.push(inc);setPrio(inc,p);
+  const S=G.manS||(G.manS={calls:0,wait:0,wrong:0});S.calls++;S.wait+=inc.callWait;if(inc.opWrong)S.wrong++;
+  log(`Larmcentralen: Ärende skapat – ${ty}, ${inc.addr}, prio ${p}${Object.keys(inc.rk).length?' · '+Object.values(inc.rk).join(', '):''}.`);return inc}
+// ---- radioanrop som operatören måste svara på ----
+{const o=lcAck;lcAck=function(v,how){if(manOn('radio')&&v&&myOrg(v)){(G.rq=G.rq||[]).push({id:G.id++,v:v.name,org:orgOf(v.type),how,t:G.t,rep:0});rqUI();return}return o.apply(this,arguments)}}
+const RQOPT={short:['Uppfattat','Uppfattat, klart slut'],info:['Uppfattat, tackar för informationen','Uppfattat'],end:['Uppfattat, klart slut','Tackar för hjälpen, klart slut']};
+function rqText(q,i){const X=LCN(q.org),ph=(RQOPT[q.how]||RQOPT.short)[i]||'Uppfattat';return ph.startsWith('Tackar')?`${ph.replace(', klart slut','')}, ${X} klart slut.`:ph.replace('Uppfattat','Uppfattat från '+X)+'.'}
+function rqAnswer(id,i,silent){const q=(G.rq||[]).find(x=>x.id===id);if(!q)return;G.rq=G.rq.filter(x=>x!==q);if(!silent){lcSay(rqText(q,i));const S=G.manS||(G.manS={calls:0,wait:0,wrong:0});S.rad=(S.rad||0)+1}rqUI()}
+function rqUI(){const lg=document.getElementById('log');if(!lg)return;let box=document.getElementById('rq');
+  if(!box){box=document.createElement('div');box.id='rq';lg.parentNode.insertBefore(box,lg);box.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(b)rqAnswer(+b.dataset.rq,+b.dataset.i)})}
+  const L=(G&&G.rq)||[];box.hidden=!L.length;box.innerHTML=L.map(q=>`<div class="rqrow"><div class="rqh"><b>${esc(q.v)}</b> väntar på svar <small>${mmss(G.t-q.t)}</small></div><div class="rqb">${(RQOPT[q.how]||RQOPT.short).map((t,i)=>`<button data-rq="${q.id}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
+function rqTick(){if(!G||!G.rq||!G.rq.length)return;for(const q of [...G.rq]){const age=G.t-q.t;
+  if(age>90&&!q.rep){q.rep=1;const v=G.vehicles.find(x=>x.name===q.v);if(v)rlog(v,`${LCN(q.org)}, ${cs51(v.name)} anropar igen.`)}
+  if(age>300){G.rq=G.rq.filter(x=>x!==q);const S=G.manS||(G.manS={calls:0,wait:0,wrong:0});S.miss=(S.miss||0)+1}}}
+// ringsignal för väntande samtal
+let RINGT=0;function ringTick(){if(!G||!G.calls||!G.calls.length||!AUD.on||!AU.ready)return;const t=actx.currentTime;if(t<RINGT)return;RINGT=t+4;for(let k=0;k<2;k++)for(const f of [440,480])note(t+k*.5,f,.4,.05,'sine')}
+setInterval(()=>{try{callUI();rqTick();rqUI();ringTick()}catch(_){}},1000);
+function manHTML(){return `<h4 class="isec">Manuell hantering</h4><div class="icard"><label class="ivchk"><input type="checkbox" data-man="call" ${manOn('call')?'checked':''}> <span><b>Ta 112-samtal själv</b> <small class="muted">– nya larm kommer som samtal: välj händelse, prio, beskrivning och talgrupper innan du skickar enheter</small></span></label>
+  <label class="ivchk"><input type="checkbox" data-man="radio" ${manOn('radio')?'checked':''}> <span><b>Svara på radioanrop själv</b> <small class="muted">– enheternas anrop väntar i radion tills du svarar</small></span></label></div>`}
+
+// ===================== Spelläge: frispel eller pass med längd, starttid, väder och svårighet =====================
+const DIFF={latt:{n:'Lätt',r:.5},normal:{n:'Normal',r:1},svar:{n:'Svår',r:2},extrem:{n:'Mycket svår',r:4}};
+{const o=wxTick;wxTick=function(){if(G.wx&&G.wx.lock&&WXC[G.wx.lock]){G.wx.c=G.wx.lock;G.wx.fly=!!WXC[G.wx.lock].fly;return}return o.apply(this,arguments)}}
+{const o=firstArrival;firstArrival=function(inc,v){const fresh=inc&&inc.resp===undefined;const r=o.apply(this,arguments);if(fresh&&G.game&&G.game.mode==='pass'&&inc.resp!==undefined)(G.game.resp=G.game.resp||[]).push(inc.resp);return r}}
+function gameStart(o){if(!G)return;
+  if(o.mode==='free'){G.game={mode:'free'};if(G.wx)G.wx.lock=null;G.man={call:!!o.call,radio:!!o.radio};log('Larmcentralen: Frispel – inga tidsgränser.');gameUI(false);sideDirty=true;return}
+  if(!G.shiftOff)shiftEnd(o.start);G.shiftOff.next=o.start;shiftStart(o.start);
+  G.rate=DIFF[o.diff].r;try{syncRate()}catch(_){}
+  if(o.wx&&o.wx!=='slump'&&WXC[o.wx]){G.wx.c=o.wx;G.wx.fly=!!WXC[o.wx].fly;G.wx.lock=o.wx}else if(G.wx)G.wx.lock=null;
+  G.man={call:!!o.call,radio:!!o.radio};G.calls=[];G.rq=[];G.manS={calls:0,wait:0,wrong:0};
+  const pr=(G.st&&G.st.pr)?{...G.st.pr}:{};G.game={mode:'pass',start:G.t,end:G.t+o.len*3600,len:o.len,diff:o.diff,wx:o.wx,done0:G.done||0,pr0:pr,resp:[]};
+  log(`Larmcentralen: Pass startat – ${o.len} timmar, ${DIFF[o.diff].n.toLowerCase()} svårighet, väder ${o.wx==='slump'?'som det blir':WXC[o.wx].n.toLowerCase()}.`);gameUI(false);sideDirty=true}
+function gameSummary(){const g=G.game||{},pr=(G.st&&G.st.pr)||{},p0=g.pr0||{},d=k=>(pr[k]||0)-(p0[k]||0),r=(g.resp||[]).slice().sort((a,b)=>a-b),S=G.manS||{};
+  const ok=d('ok'),un=d('under'),ov=d('over'),tot=ok+un+ov;
+  return{done:(G.done||0)-(g.done0||0),med:r.length?r[r.length>>1]:null,n:r.length,prio:tot?Math.round(ok/tot*100):null,un,ov,calls:S.calls||0,wait:S.calls?Math.round(S.wait/S.calls):null,wrong:S.wrong||0,rad:S.rad||0,miss:S.miss||0}}
+function gameTick(){if(!G||!G.game||G.game.mode!=='pass'||G.shiftOff)return;if(G.t<G.game.end)return;const s=gameSummary();G.game.sum=s;G.game.mode='done';shiftEnd('07:00');gameUI(false,s)}
+setInterval(()=>{try{gameTick();const c=document.querySelector('#clock')?.parentElement?.querySelector('small');if(c)c.textContent=G.game&&G.game.mode==='pass'&&!G.shiftOff?`Pass · ${Math.max(0,Math.ceil((G.game.end-G.t)/60))} min kvar`:'Klockan'}catch(_){}},1000);
+function gameUI(show,sum){let m=document.getElementById('gameModal');if(!m){m=document.createElement('div');m.id='gameModal';document.body.appendChild(m);
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-gm]');if(!t)return;const a=t.dataset.gm;
+      if(a==='mode'){m.dataset.mode=t.dataset.v;m.querySelectorAll('[data-gm=mode]').forEach(x=>x.classList.toggle('on',x===t));m.querySelector('.gpass').hidden=t.dataset.v!=='pass'}
+      else if(a==='pick'){const grp=t.dataset.g;m.querySelectorAll(`[data-gm=pick][data-g="${grp}"]`).forEach(x=>x.classList.toggle('on',x===t));m.dataset[grp]=t.dataset.v;if(grp==='start'){const i=m.querySelector('#gmStart');if(i)i.value=t.dataset.v}}
+      else if(a==='close')m.hidden=true;
+      else if(a==='go'){const st=(m.querySelector('#gmStart')||{}).value||m.dataset.start||'07:00';gameStart({mode:m.dataset.mode||'pass',len:+(m.dataset.len||8),start:st,wx:m.dataset.wx||'slump',diff:m.dataset.diff||'normal',call:m.querySelector('#gmCall').checked,radio:m.querySelector('#gmRadio').checked})}})}
+  if(show===false&&!sum){m.hidden=true;return}
+  if(sum){const f=x=>x==null?'–':x;m.innerHTML=`<div class="shbox gmbox" role="dialog" aria-modal="true" aria-labelledby="gmT"><h2 id="gmT">Passet är slut</h2>
+    <div class="gmsum">${[['Avslutade ärenden',sum.done],['Median till första enhet på plats',sum.med==null?'–':mmss(sum.med)],['Rätt prioriterade',sum.prio==null?'–':sum.prio+' %'],['Underprioriterade / överprioriterade',`${sum.un} / ${sum.ov}`],
+      ...(sum.calls?[['Besvarade 112-samtal',sum.calls],['Snittid innan svar',mmss(sum.wait)],['Fel händelsetyp vald',sum.wrong]]:[]),...(sum.rad||sum.miss?[['Besvarade radioanrop',sum.rad],['Obesvarade radioanrop',sum.miss]]:[])].map(([k,v])=>`<div><span>${k}</span><b>${f(v)}</b></div>`).join('')}</div>
+    <div class="shact"><button class="shb" data-gm="close">Stäng</button></div></div>`;m.hidden=false;return}
+  const mode=(G.game&&G.game.mode==='free')?'free':'pass',pk=(g,v,t,on)=>`<button class="shp${on?' on':''}" data-gm="pick" data-g="${g}" data-v="${v}">${t}</button>`;
+  m.dataset.mode=mode;m.dataset.len='8';m.dataset.wx='slump';m.dataset.diff='normal';m.dataset.start='07:00';
+  m.innerHTML=`<div class="shbox gmbox" role="dialog" aria-modal="true" aria-labelledby="gmT"><h2 id="gmT">Spelläge</h2>
+    <div class="gmmodes"><button class="gmmode${mode==='pass'?' on':''}" data-gm="mode" data-v="pass"><b>Pass</b><small>Ett pass med bestämd längd, starttid, väder och svårighet. Sammanfattning när passet är slut.</small></button>
+      <button class="gmmode${mode==='free'?' on':''}" data-gm="mode" data-v="free"><b>Frispel</b><small>Som spelet är nu: ingen tidsgräns, vädret växlar och du styr larmtakten själv.</small></button></div>
+    <div class="gpass"${mode==='pass'?'':' hidden'}>
+      <p class="shl">Passets längd</p><div class="shrow">${[2,4,8,12].map(h=>pk('len',h,h+' h',h===8)).join('')}</div>
+      <p class="shl">Passet börjar</p><div class="shrow">${['07:00','15:00','23:00'].map(v=>pk('start',v,v,v==='07:00')).join('')}<input id="gmStart" type="time" value="07:00" aria-label="Starttid"></div>
+      <p class="shl">Väder</p><div class="shrow">${pk('wx','slump','Växlande',true)}${Object.entries(WXC).map(([k,w])=>pk('wx',k,w.n,false)).join('')}</div>
+      <p class="shl">Svårighet</p><div class="shrow">${Object.entries(DIFF).map(([k,d])=>pk('diff',k,d.n,k==='normal')).join('')}</div>
+      <p class="shsmall">Svårigheten styr hur ofta larmen kommer. Att starta ett pass rensar alla pågående larm.</p></div>
+    <p class="shl">Manuell hantering</p><label class="gmchk"><input type="checkbox" id="gmCall"${manOn('call')?' checked':''}> Ta 112-samtal själv</label><label class="gmchk"><input type="checkbox" id="gmRadio"${manOn('radio')?' checked':''}> Svara på radioanrop själv</label>
+    <div class="shact"><button class="shb" data-gm="close">Avbryt</button><button class="shb go" data-gm="go">Starta</button></div></div>`;m.hidden=false}
+setTimeout(()=>{const b=document.getElementById('gameBtn');if(b)b.onclick=()=>gameUI(true)},0);
+
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
@@ -3880,7 +3993,7 @@ function renderInc(){
   const nxt=nextOpen(inc.id);
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
   <div><h2><span class="prio p${inc.prio}">${inc.prio?'Prio '+inc.prio:'Ej prioriterat'}</span>${def.name}</h2><div class="muted">${inc.addr}, ${inc.dist} · inkom för ${mmss(G.t-inc.created)} sedan${inc.resp!==undefined?' · första enhet framme efter '+mmss(inc.resp):''}${inc.pat&&!inc.falsk?' · '+inc.pat+' patient'+(inc.pat>1?'er':'')+' till sjukhus':''} · ${inc.land>=0?'helikopter kan landa i närheten':'ingen landningsplats för helikopter'}</div>${rkLine(inc)}</div>
-  <div class="call">”${inc.call}”</div>
+  <div class="call">”${inc.call}”</div>${inc.desc||inc.opName?`<div class="note"><b>Din registrering:</b> ${esc(inc.opName||'')}${inc.desc?' – '+esc(inc.desc):''}</div>`:''}
   ${inc.unc?`<div class="note"><b>Osäker position:</b> mobilposition med ca ${inc.unc.r} m osäkerhet. Enheterna får söka när de kommer fram. <button class="btn sm" data-callback>Ring tillbaka till inringaren</button></div>`:''}${dupHTML(inc)}${reqCard(inc)}${isStandby(inc)?'<div class="row"><button class="btn sm" data-endsb>Avsluta beredskapen</button><span class="muted">Enheterna här kan larmas vidare direkt.</span></div>':'<div class="row"><button class="btn sm" data-mksb title="Skapa en beredskapsplats i närheten där polis, räddningstjänst och ambulans kan stå redo">Upprätta beredskapsplats här</button></div>'}${inc.ask?`<div class="note ask"><b>Anrop från ${inc.ask.who}:</b> ${inc.ask.text}<div class="row"><button class="btn sm" data-ask="1">Ja, ordnar det</button><button class="btn sm" data-ask="0">Nej</button></div></div>`:''}
   ${!inc.prio?`<div class="note prioset"><b>Bedöm prioritet:</b><button class="btn sm" data-setp="1">Prio 1 – livshotande</button><button class="btn sm" data-setp="2">Prio 2 – brådskande</button><button class="btn sm" data-setp="3">Prio 3 – ej brådskande</button></div>`:''}
   ${inc.note?`<div class="note"><b>Lägesrapport:</b> ${inc.note}</div>`:''}
