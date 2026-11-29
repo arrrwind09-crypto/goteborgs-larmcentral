@@ -3352,16 +3352,30 @@ const SIRDATA={"pol":"ljud/pol.mp3","amb":"ljud/amb.mp3","doc":"ljud/doc.mp3"};
 // vilken siren: polisen = polis, vårdambulans och lättvårdsambulans = ambulans, övriga ambulansfordon och räddningstjänsten = akutläkare
 const sirKind=v=>{const o=orgOf(v.type);return o==='pol'?'pol':o==='amb'&&(v.type==='AMB'||v.type==='LVA')?'amb':'doc'};
 // putsning: mono, tydligaste avsnittet (högst jämn ljudnivå), normaliserad nivå och mjuk övergång så att den loopar utan klick
-function sirPolish(buf){const A=actx,sr=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels,m=new Float32Array(n);
+// inställningar per siren: from/to = vilken del av inspelningen som används (sekunder), cyc = klipp loopen vid tonbyten (tvåton)
+const SIRCFG={pol:{from:2.4,to:5.5,cyc:true},doc:{from:0,to:12,cyc:true},amb:{}};
+function sirPolish(buf,cfg={}){const A=actx,sr=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels,m=new Float32Array(n);
   for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/ch}
-  const win=Math.round(sr*.05),nw=Math.floor(n/win),rms=new Float32Array(nw);for(let w=0;w<nw;w++){let s=0;for(let i=w*win;i<(w+1)*win;i++)s+=m[i]*m[i];rms[w]=Math.sqrt(s/win)}
-  const L=Math.min(nw-2,Math.round(Math.min(9,Math.max(3,n/sr*.7))/.05));let best=0,bs=-1;
-  for(let s=0;s+L<=nw;s++){let a=0,mn=1e9;for(let w=s;w<s+L;w++){a+=rms[w];if(rms[w]<mn)mn=rms[w]}const sc=a/L+mn*2;if(sc>bs){bs=sc;best=s}}
-  const st=best*win,len=L*win,cf=Math.min(Math.round(sr*.35),Math.floor(len/4)),outN=len-cf,out=A.createBuffer(1,outN,sr),o=out.getChannelData(0);
-  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(m[st+i]));const k=pk>0?.85/pk:1;
-  for(let i=0;i<outN;i++){let s=m[st+i];if(i<cf){const f=i/cf;s=s*f+m[st+outN+i]*(1-f)}o[i]=s*k}
+  const a=Math.max(0,Math.floor((cfg.from||0)*sr)),z=Math.min(n,Math.floor((cfg.to||n/sr)*sr));let st=-1,len=0,cf=Math.round(sr*.02);
+  if(cfg.cyc){// tonhöjd var 25:e ms (autokorrelation), dela upp i låg/hög ton och klipp vid byten från låg till hög
+    const H=Math.round(sr*.025),N=1024,P=[];for(let s=a;s+N+Math.round(sr/350)<z;s+=H){let best=0,bl=0;for(let lag=Math.round(sr/1600);lag<=Math.round(sr/350);lag++){let c=0;for(let i=0;i<N;i+=2)c+=m[s+i]*m[s+i+lag];if(c>best){best=c;bl=lag}}P.push(bl?sr/bl:0)}
+    const srt=P.filter(f=>f>0).sort((x,y)=>x-y),med=srt[srt.length>>1]||0,hi=P.map(f=>f>med),T=[];
+    for(let i=3;i<P.length-3;i++)if(!hi[i-1]&&!hi[i-2]&&!hi[i-3]&&hi[i]&&hi[i+1]&&hi[i+2]&&(!T.length||i-T[T.length-1]>6))T.push(i);
+    if(T.length>=2){const t1=T[0];let t2=-1;for(let j=T.length-1;j>0;j--)if((T[j]-t1)*H/sr>=1.2){t2=T[j];break}if(t2>0){st=a+t1*H;len=(t2-t1)*H}}}
+  if(st<0){// jämnaste och starkaste avsnittet
+    const win=Math.round(sr*.05),w0=Math.floor(a/win),w1=Math.floor(z/win),rms=[];for(let w=w0;w<w1;w++){let s=0;for(let i=w*win;i<(w+1)*win;i++)s+=m[i]*m[i];rms.push(Math.sqrt(s/win))}
+    const L=Math.min(rms.length-2,Math.round(Math.min(9,Math.max(3,(z-a)/sr*.7))/.05));let best=0,bs=-1;
+    for(let s=0;s+L<=rms.length;s++){let q=0,mn=1e9;for(let w=s;w<s+L;w++){q+=rms[w];if(rms[w]<mn)mn=rms[w]}const sc=q/L+mn*2;if(sc>bs){bs=sc;best=s}}
+    st=(w0+best)*win;len=L*win;cf=Math.min(Math.round(sr*.35),Math.floor(len/4))}
+  // jämn ljudnivå: dela med en utjämnad ljudstyrkekurva så att sirenen inte låter som att den kommer närmare eller åker iväg
+  const seg=new Float32Array(len+cf);for(let i=0;i<len+cf&&st+i<n;i++)seg[i]=m[st+i];
+  const W2=Math.round(sr*.25),env=[];for(let s=0;s<seg.length;s+=W2){let q=0,c=0;for(let i=s;i<Math.min(seg.length,s+W2);i++){q+=seg[i]*seg[i];c++}env.push(Math.sqrt(q/Math.max(1,c)))}
+  const tgt=env.slice().sort((x,y)=>x-y)[Math.floor(env.length*.6)]||1e-3,gAt=i=>{const p=i/W2,k=Math.min(env.length-1,Math.floor(p)),k2=Math.min(env.length-1,k+1),f=p-k,e2=env[k]*(1-f)+env[k2]*f;return Math.max(.6,Math.min(1.8,tgt/Math.max(1e-4,e2)))};
+  for(let i=0;i<seg.length;i++)seg[i]*=gAt(i);
+  const out=A.createBuffer(1,len,sr),o=out.getChannelData(0);let pk=0;for(let i=0;i<seg.length;i++)pk=Math.max(pk,Math.abs(seg[i]));const k=pk>0?.85/pk:1;
+  for(let i=0;i<len;i++){let s=seg[i];if(i<cf){const f=i/cf;s=s*f+seg[len+i]*(1-f)}o[i]=s*k}
   return out}
-async function sirLoad(){if(!SIRDATA||AU.sbuf)return;AU.sbuf={};for(const [k,url] of Object.entries(SIRDATA)){try{const ab=await (await fetch(url)).arrayBuffer();const buf=await actx.decodeAudioData(ab);AU.sbuf[k]=sirPolish(buf)}catch(e){console.warn('siren',k,e)}}}
+async function sirLoad(){if(!SIRDATA||AU.sbuf)return;AU.sbuf={};for(const [k,url] of Object.entries(SIRDATA)){try{const ab=await (await fetch(url)).arrayBuffer();const buf=await actx.decodeAudioData(ab);AU.sbuf[k]=sirPolish(buf,SIRCFG[k]||{})}catch(e){console.warn('siren',k,e)}}}
 function mkSiren(kind){const S=AU.sbuf&&AU.sbuf[kind==='fire'?'doc':kind];if(!S)return mkSirenSynth(kind==='doc'?'fire':kind);const A=actx;
   const src=A.createBufferSource();src.buffer=S;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
   const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1100;pk.gain.value=3;pk.Q.value=.8;
