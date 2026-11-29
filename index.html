@@ -451,6 +451,15 @@ html,body{margin:0;height:100%}
 .bbar .isplitb{border-radius:6px!important;width:auto!important;padding:0 10px;font:600 12px var(--body)!important;background:#eef1f3}.bbar .isplitb.on{background:#1d4468;color:#fff}
 /* gästläge */
 body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp="10"],body.guest .ratesel,body.guest [data-float],body.guest #guideBtn~.intrabtn{display:none!important}
+/* fordonsvisning flyttad till intranätet */
+#signBtn,#boxBtn,#realBtn{display:none!important}
+.vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
+.vbox{display:inline-block;min-width:34px;padding:1px 5px;margin-right:6px;border-radius:3px;font:600 10.5px var(--mono);color:#fff;text-align:center;vertical-align:middle}.vbox.free{background:#1f9a56}.vbox.busy{background:#cf3a31}
+.vih .vic.vimg{width:54px;height:36px}
+.ivopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0 8px}
+.ivopt{text-align:left;background:#fff;border:1px solid #c9d2d9;border-radius:8px;padding:10px 12px;cursor:pointer;color:#1d2325}.ivopt b{display:block;font-size:14px;color:#14304b}.ivopt small{color:#66717a;font-size:12px}
+.ivopt:hover{border-color:#1d4468}.ivopt.on{border-color:#1d4468;background:#eef4fb;box-shadow:inset 0 0 0 1px #1d4468}
+.ivchk{display:flex;gap:8px;align-items:center;font-size:13px;color:#2d3940;margin-bottom:14px}
 /* startguide */
 #guide{position:fixed;inset:0;z-index:300}#guide[hidden]{display:none}
 #guide .gspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(3,8,10,.74);outline:2px solid var(--accent);outline-offset:2px;transition:all .28s ease;pointer-events:none}
@@ -1650,7 +1659,7 @@ function trText(v){
   return `Inskrivning i arresten, ${v.arr?v.arr.st:''}`}
 function transHTML(){
   const tr=G.vehicles.filter(v=>!v.job&&v.status>=5&&v.status<=8&&myOrg(v));if(!tr.length)return'';
-  return `<div class="qsec">Transporter <span>${tr.length}</span></div>`+hospHTML()+tr.sort((a,b)=>a.status-b.status).map(v=>`<div class="trow s${v.status}" data-cv="${v.id}" role="button" tabindex="0" title="Visa på kartan">${vicon(v.sty||v.type)}<span><b>${v.name}</b><small>${trText(v)}</small></span><span class="tm">${v.status===5||v.status===7?mmss(remain(v)):''}</span></div>`).join('')}
+  return `<div class="qsec">Transporter <span>${tr.length}</span></div>`+hospHTML()+tr.sort((a,b)=>a.status-b.status).map(v=>`<div class="trow s${v.status}" data-cv="${v.id}" role="button" tabindex="0" title="Visa på kartan">${viconV(v)}<span><b>${v.name}</b><small>${trText(v)}</small></span><span class="tm">${v.status===5||v.status===7?mmss(remain(v)):''}</span></div>`).join('')}
 function repPending(inc){const def=INCK[inc.k],o=inc.rep.out;
   const tl=o.pats.map(p=>`<div>${p.v} – patient till ${p.h}${p.p===1?' (prio 1)':''}</div>`).concat(o.arr.map(a=>`<div>${a.v} – ${arrWord(a).toLowerCase()} till ${a.st}</div>`)).join('');
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
@@ -2292,7 +2301,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${visHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2312,8 +2321,9 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if(d.ivis){setVMode(d.ivis);renderIntra();return}
     if('isplit' in d){toggleSplit();return}
     if(d.isave){if(d.isave!=='file')saveAction(d.isave);return}
     if('imax' in d){toggleIMax();return}
@@ -2341,7 +2351,7 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
       if(picked.some(p=>!p.length)){flash('Bocka i minst ett alternativ i varje del.');return}answerReq(q,picked);renderIntra()}
     else if('intraclose' in d){e.hidden=true}else if('iback' in d){const h=P.hist.pop();if(h){Object.assign(P,h);renderIntra()}}};
   e.addEventListener('click',onI);e.addEventListener('auxclick',onI);
-  e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target)});
+  e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target);if(ev.target.matches&&ev.target.matches('input[data-isigns]'))setSigns(ev.target.checked)});
   e.addEventListener('dblclick',ev=>{if(ev.target.closest('.winbar')&&!ev.target.closest('button'))toggleIMax()});
   try{if(localStorage.getItem('gbg-intra-max')==='1')toggleIMax(true)}catch(_){}e.addEventListener('mousedown',ev=>{if(ev.button===1&&ev.target.closest('a,[data-itab]'))ev.preventDefault()});
   e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
@@ -2465,7 +2475,7 @@ const GUIDE=[
   {t:'#queue',h:'Larmkön',b:`<p>Larmkön ligger till höger och radion till vänster. Nya larm hamnar här, sorterade efter prioritet och tid. Överst visas allt som <b>väntar på dig</b>: enheter som frågat något på radion, förfrågningar och sjukhus som ska förvarnas. Klicka på ett larm för att öppna det.</p><ul><li><b>Röd kant</b>: ingen enhet larmad</li><li><b>Gul kant</b>: enheter på väg</li><li><b>Grön kant</b>: arbete pågår på platsen</li></ul><p><b>Larma alla</b> skickar närmaste lediga enheter till alla larm som saknar resurser.</p>`},
   {t:'#larmwin',h:'Larminformation',b:`<p>När du klickar på ett larm öppnas larminformationen i ett stort fönster. Där visas samtalet, vilka resurser som behövs och alla enheter du kan skicka. Fönstret stängs när du har larmat, eller med Esc. Listan är sorterad med den som är snabbast framme först.</p><ul><li>Rött behov saknas, gult är på väg och grönt är på plats.</li><li>Bocka i enheterna och tryck på <b>Larma</b>.</li><li>Om larmet saknar prioritet bedömer du den själv.</li></ul><p>Innan ett larm avslutas skriver befälet en händelserapport.</p>`},
   {t:'#mapwrap',h:'Kartan',b:`<p>Kartan fyller hela fönstret och panelerna ligger ovanpå. Stäng en panel med ✕ och visa den igen med knapparna <b>Larmkö</b> och <b>Radio</b> uppe i sidhuvudet. Bredden ändrar du genom att dra i panelens kant.</p><p>Dra för att flytta kartan och scrolla för att zooma. Larmnålarna visar ärendena och linjerna visar vart fordonen kör.</p><p>Utryckningsfordon i prio 1 och 2 kör fortare och kör om. Gröna linjer är ambulanser på väg till sjukhus och blå linjer är polisen på väg till arresten.</p>`},
-  {t:'#mapSeg',h:'Kartlägen',b:`<ul><li><b>Anropssignaler</b> visar fordonens RAKEL-namn.</li><li><b>Rutor</b> visar alla fordon som rutor med anropssignalen: <span class="gk" style="background:#1f9a56;color:#fff">grön</span> är ledig och <span class="gk" style="background:#cf3a31;color:#fff">röd</span> är upptagen.</li><li><b>Täckning</b> visar tiden till närmaste lediga enhet.</li></ul>`},
+  {t:'#mapSeg',h:'Kartlägen',b:`<ul><li>Hur fordonen ser ut väljer du i intranätet under <b>Inställningar → Fordonsvisning</b>: ikoner, bilder eller rutor med anropssignalen: <span class="gk" style="background:#1f9a56;color:#fff">grön</span> är ledig och <span class="gk" style="background:#cf3a31;color:#fff">röd</span> är upptagen.</li><li><b>Täckning</b> visar tiden till närmaste lediga enhet.</li></ul>`},
   {t:'#radiowin',h:'Radion',b:`<p>All radiotrafik visas här: statusbyten, lägesrapporter och frågor från enheterna. Frågor som väntar på svar syns också i larmet, och där svarar du på dem.</p><p>Statuskoder: <span class="gk" style="background:var(--s1)">1</span>ledig <span class="gk" style="background:var(--s2)">2</span>utlarmad <span class="gk" style="background:var(--s3)">3</span>framme <span class="gk" style="background:var(--s4)">4</span>på väg hem. Därefter följer 5–6 för sjukhustransport och 7–8 för transport till arresten.</p>`},
   {t:'#intraBtn',h:'Intranätet',close:1,b:`<p>Intranätet innehåller:</p><ul><li>person-, fordons- och patientregister</li><li>förfrågningar från enheterna</li><li>stationer och sjukhus</li><li>rapporter och schema</li><li>inställningar</li></ul><p>Under inställningarna byter du arbetsläge: LC, RLC, SVLC eller SOS Alarm.</p><p>Den röda siffran visar hur många förfrågningar som väntar på svar. I nästa steg öppnar vi intranätet och går igenom delarna.</p>`},
   {t:'#intra .itop',open:'start',h:'Intranätet: navigering',b:`<p>Intranätet fungerar som en webbläsare:</p><ul><li><b>Snabbsök</b> högst upp hittar personnummer, registreringsnummer, namn och anropssignaler.</li><li>Öppna flera <b>flikar</b> med plustecknet, eller mittenklicka på en länk.</li><li>Klicka på ett personnummer eller regnummer för att <b>kopiera</b> det.</li><li><b>Maximera</b> gör fönstret fullstort. Du kan också dubbelklicka på listen.</li></ul><p><b>Översikten</b> visar läget just nu: aktiva ärenden, lediga enheter och sådant som väntar på dig.</p>`},
@@ -2636,7 +2646,7 @@ function showVInfo(v){VI.id=v.id;VI.follow=false;VI.t=0;vinfoEl().hidden=false;v
 function vinfoTick(now,force){const e=document.getElementById('vinfo');if(!e||e.hidden||!VI.id)return;const v=vById(VI.id);if(!v||!v._vis&&!force){if(!v){e.hidden=true;VI.id=null}return}
   if(VI.follow){const p=rpos(v);cam.x=p[0];cam.y=p[1]}
   if(force||now-VI.t>900){VI.t=now;const s=stById(v.st),pst=v.post!=null&&stById(v.post),o=orgOf(v.type),col={fire:'#c0302b',amb:'#1c8c4c',pol:'#1f55b3'}[o]||'#555',lit=((v.status===2||v.status===3)&&v.prio===1)||(v.status===5&&v.tprio===1);
-    e.innerHTML=`<div class="vih"><span class="vis" style="background:${col}"></span><b>${v.name}</b><button data-vi="x" aria-label="Stäng">✕</button></div>
+    e.innerHTML=`<div class="vih"><span class="vis" style="background:${col}"></span>${viconV(v)}<b>${v.name}</b><button data-vi="x" aria-label="Stäng">✕</button></div>
       <div class="vir"><span>Fordon</span><b>${vlabel(v)}${o==='pol'?(v.civ?' · civil':' · målad'):''}</b></div>
       <div class="vir"><span>Verksamhet</span><b>${orgName(v)}</b></div>
       <div class="vir"><span>Station</span><b>${s?s.name:'–'}${pst&&pst!==s?' · i beredskap på '+pst.name:''}${v.lent?' · ersätter '+((vById(v.lent)||{}).name||''):''}</b></div>
@@ -2868,6 +2878,18 @@ function drawBoatReal(c,v,x,y,len,lit,now,sel){const T=VIMG.f_trans;if(!T||!T.n.
     drawBoatSide(c,px,py,Wb,true,false)}
   return true}
 
+// ===================== Fordonsvisning (inställning) =====================
+// en och samma inställning styr kartan, larmfönstrets fordonslista, stationssidorna och fordonsinfon
+const vMode=()=>REALV?'real':BOXV?'boxes':'icons';
+function setVMode(m){BOXV=m==='boxes';REALV=m==='real';try{localStorage.setItem('gbg-boxes',BOXV?'1':'0');localStorage.setItem('gbg-realveh',REALV?'1':'0')}catch(_){}sideDirty=true;intraDirty=true}
+function setSigns(on){showSigns=!!on;try{localStorage.setItem('gbg-signs',showSigns?'1':'0')}catch(_){}}
+let VCSS=false;function vimgCSS(){if(VCSS)return;VCSS=true;const st=document.createElement("style");st.textContent=Object.entries(VIMG).map(([k,o])=>`.vic.vs-${k}{background-image:url(${o.n.src})}`).join("");document.head.appendChild(st)}
+function viconV(v){if(REALV){const k=vSprite(v)||(v.type==='BOAT'?'f_trans':null);if(k&&VIMG[k]){vimgCSS();return `<span class="vic vimg vs-${k}" role="img" aria-label=""></span>`}}
+  if(BOXV)return `<span class="vbox ${free(v)?'free':'busy'}">${cs4(v.name)}</span>`;return vicon(v.sty||v.type)}
+function visHTML(){const m=vMode(),opt=(k,t,d)=>`<button class="ivopt${m===k?' on':''}" data-ivis="${k}"><b>${t}</b><small>${d}</small></button>`;
+  return `<h4 class="isec">Fordonsvisning</h4><p class="ihint">Hur fordonen ser ut på kartan, i larmfönstrets fordonslista, på stationssidorna och i fordonsinfon.</p>
+  <div class="ivopts">${opt('icons','Ikoner','Fordonen ovanifrån i tjänstens färger')}${opt('boxes','Rutor','Anropssignal i ruta – grön ledig, röd upptagen')}${opt('real','Bilder','Riktiga fordonsbilder med blåljus')}</div>
+  <label class="ivchk"><input type="checkbox" data-isigns ${showSigns?'checked':''}> Visa anropssignaler under fordonen på kartan när man zoomat in</label>`}
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
@@ -3171,8 +3193,8 @@ function renderInc(){
     if(sk==='eta')r=ev.get(a.id)-ev.get(b.id);else if(sk==='name')r=a.name.localeCompare(b.name,'sv');else if(sk==='st')r=stById(a.st).name.localeCompare(stById(b.st).name,'sv');else r=a.status-b.status;return r*sd});
   const arrow=k=>UI.sort.k===k?(UI.sort.d>0?' ▲':' ▼'):'';
   const trs=rows.map(v=>{const ok=canSend(v,inc),w=why(v,inc);
-    return `<tr class="${ok?'':'dis'} ${UI.sel.has(v.id)?'sel':''} ${needT.has(v.type)?'need':''}" data-row="${v.id}"><td><input type="checkbox" id="cb${v.id}" data-sel="${v.id}" ${UI.sel.has(v.id)?'checked':''} ${ok?'':'disabled'} aria-label="Välj ${v.name}"></td><td>${codeBox(v.status)}</td><td class="fn">${vicon(v.sty||v.type)}<b>[${v.name}]</b> ${vlabel(v)}${resTag(v)}${v.type==='TANK'&&atBase(v)&&stById(v.st).cont?'<div>'+contSel(v,stById(v.st))+'</div>':''}${w?`<div class="why">${w}</div>`:ok?'':`<div class="why">${statusText(v)}</div>`}</td><td class="eta">${ok?mmss(ev.get(v.id)):''}</td><td class="stn">${stById(v.st).name}</td></tr>`}).join('');
-  const mineRows=mine.map(v=>`<div class="vr"><span>${vicon(v.sty||v.type)}</span><span class="nm">${v.name}<small>${vlabel(v)} · ${STATUS[v.status]}${v.status===2?' · ca '+mmss(etaInc(v,inc)+(v.wait?Math.max(0,v.wait-G.t):0))+' kvar':''}</small></span><button class="btn sm" data-home="${v.id}">Hemåt</button>${codeBox(v.status)}</div>`).join('');
+    return `<tr class="${ok?'':'dis'} ${UI.sel.has(v.id)?'sel':''} ${needT.has(v.type)?'need':''}" data-row="${v.id}"><td><input type="checkbox" id="cb${v.id}" data-sel="${v.id}" ${UI.sel.has(v.id)?'checked':''} ${ok?'':'disabled'} aria-label="Välj ${v.name}"></td><td>${codeBox(v.status)}</td><td class="fn">${viconV(v)}<b>[${v.name}]</b> ${vlabel(v)}${resTag(v)}${v.type==='TANK'&&atBase(v)&&stById(v.st).cont?'<div>'+contSel(v,stById(v.st))+'</div>':''}${w?`<div class="why">${w}</div>`:ok?'':`<div class="why">${statusText(v)}</div>`}</td><td class="eta">${ok?mmss(ev.get(v.id)):''}</td><td class="stn">${stById(v.st).name}</td></tr>`}).join('');
+  const mineRows=mine.map(v=>`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}<small>${vlabel(v)} · ${STATUS[v.status]}${v.status===2?' · ca '+mmss(etaInc(v,inc)+(v.wait?Math.max(0,v.wait-G.t):0))+' kvar':''}</small></span><button class="btn sm" data-home="${v.id}">Hemåt</button>${codeBox(v.status)}</div>`).join('');
   const nxt=nextOpen(inc.id);
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
   <div><h2><span class="prio p${inc.prio}">${inc.prio?'Prio '+inc.prio:'Ej prioriterat'}</span>${def.name}</h2><div class="muted">${inc.addr}, ${inc.dist} · inkom för ${mmss(G.t-inc.created)} sedan${inc.resp!==undefined?' · första enhet framme efter '+mmss(inc.resp):''}${inc.pat&&!inc.falsk?' · '+inc.pat+' patient'+(inc.pat>1?'er':'')+' till sjukhus':''} · ${inc.land>=0?'helikopter kan landa i närheten':'ingen landningsplats för helikopter'}</div></div>
@@ -3199,8 +3221,8 @@ function contSummary(st){const types=[...new Set(st.cont)];return types.map(k=>{
 function renderUnits(){
   const st=UI.st&&stById(UI.st);
   if(st){const b=BLD[st.type],vs=G.vehicles.filter(v=>v.st===st.id||v.post===st.id).sort((a,c)=>(TORDER[a.type]-TORDER[c.type])||(a.res-c.res)||a.name.localeCompare(c.name));
-    const rows=vs.map(v=>UI.edit===v.id?`<div class="vr edrow"><span>${vicon(v.sty||v.type)}</span><span class="nm"><input class="ed" id="edn" value="${esc(v.name)}" aria-label="Anropssignal"><input class="ed" id="edl" value="${esc(v.label||'')}" aria-label="Fordonsbeskrivning"></span><button class="btn sm" data-save="${v.id}">Spara</button><button class="btn sm" data-cancel>Avbryt</button></div>`
-      :`<div class="vr"><span>${vicon(v.sty||v.type)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${v.type==='TANK'&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
+    const rows=vs.map(v=>UI.edit===v.id?`<div class="vr edrow"><span>${viconV(v)}</span><span class="nm"><input class="ed" id="edn" value="${esc(v.name)}" aria-label="Anropssignal"><input class="ed" id="edl" value="${esc(v.label||'')}" aria-label="Fordonsbeskrivning"></span><button class="btn sm" data-save="${v.id}">Spara</button><button class="btn sm" data-cancel>Avbryt</button></div>`
+      :`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${v.type==='TANK'&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
     const buys=b.veh.map(t=>`<button data-buy="${t}">${vicon(t)}+ ${VEH[t].name}</button>`).join('');
     return `<button class="back" data-back>← Alla stationer</button><div><h2>${st.name}</h2><div class="muted">${st.real?'Riktig station':'Egen station'}${st.approx?' (läget är inte bekräftat)':''} · ${b.name} · ${vs.length} fordon · ${GR.names[NAMEOF[st.node]]||st.d}</div></div>
     <div class="row"><input class="ed" id="stname" value="${esc(st.name)}" aria-label="Stationens namn" style="flex:1;min-width:160px"><button class="btn sm" data-stname="${st.id}">Spara namn</button><button class="btn sm" data-move="${st.id}">${UI.move===st.id?'Klicka på kartan…':'Flytta stationen'}</button></div>
