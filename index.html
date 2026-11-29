@@ -2806,19 +2806,19 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'';
   if(orgOf(t)==='pol'){
     if(s==='INS_V'||t==='PRIL')return'c_t6';
     if(v.civ){if(s==='CV90')return'c_v90';if(s==='CV90CC')return'c_v90cc';if(s==='CXC60')return'c_xc60';if(s==='CPAS')return'c_passat';if(s==='BUSSC'||s==='INS_V')return'c_t6';return null}
-    if(t==='BUSS'||s==='TRAFV')return'p_t6';if(t==='TRAFB')return'p_sprinter';if(t==='DOG')return'p_amarok';if(t==='YB')return'p_v90';
+    if(t==='BUSS'||s==='TRAFV')return'p_t6';if(t==='TRAFB')return'p_sprinter';if(t==='DOG')return'p_amarok';if(t==='YB')return /[0-9]400$/.test(v.orig||v.name)?'p_t6':'p_xc60';
     if(t==='POL'||t==='TRAF'){if(/V90 Cross Country/i.test(lb))return'p_v90cc';if(/Volvo V90/i.test(lb))return'p_v90';if(/Passat|Caravelle|T6/i.test(lb))return null;
       if(/XC60\/V90CC/i.test(lb))return hseed(v.orig||v.name)%2?'p_v90cc':'p_xc60';return'p_xc60'}
     return null}
   if(t==='AMB')return /XC90/i.test(lb)?null:'a_sprinter';if(t==='LVA')return'a_lva';if(t==='PLE')return'a_ple';if(t==='ST')return'a_st';if(t==='DOC'||t==='DIM'||t==='PIV')return'a_doc';if(t==='NEO')return'a_neo';if(t==='HKP')return'a_hkp';
-  if(t==='FIRE')return'f_sl';if(t==='LADDER')return /Stegbil/i.test(lb)?'f_steg':'f_hav';if(t==='TANK')return(v.cont==='VATTEN_IND'||/industri/i.test(lb))?'f_lvi':'f_lv';if(t==='RIL')return'f_ril';if(t==='DIVE')return'f_dyk';if(t==='TRANS')return'f_trans';
+  if(t==='FIRE')return'f_sl';if(t==='LADDER')return (/Hävare/i.test(lb)||(v.orig||v.name)==='2 51-2130')?'f_hav':'f_steg';if(t==='TANK')return(v.cont==='VATTEN_IND'||/industri/i.test(lb))?'f_lvi':'f_lv';if(t==='RIL')return'f_ril';if(t==='DIVE')return'f_dyk';if(t==='TRANS')return'f_trans';
   return null}
 // sned sidovy; spegelvänds så att fronten pekar åt färdriktningen. Blåljus: GIF-rutorna plus ett kraftigt blinkande sken.
 function drawSprite(c,v,x,y,key,len,lit,now,sel){const S=VIMG[key];if(!S)return false;const im=lit&&S.b.length?S.b[Math.floor(now/S.ms)%S.b.length]:S.n;if(!im.complete||!im.naturalWidth)return false;
   const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'?1.25:1),H=W*S.h/S.w,cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=S.fr?!v._flip:v._flip;
   c.save();if(key!=='a_hkp'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+H*.32,W*.42,H*.12,0,0,7);c.fill()}
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;c.beginPath();c.ellipse(x,y+H*.3,W*.5,H*.2,0,0,7);c.stroke()}
-  c.translate(x,y);if(fl)c.scale(-1,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,-W/2,-H*.62,W,H);c.restore();
+  c.translate(x,y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,-W/2,-H*.62,W,H);c.restore();
   if(lit){const ph=Math.floor(now/110)%4,ry=y-H*.5,R=W*.85;c.save();c.globalCompositeOperation='lighter';
     for(const [dx,on] of [[-W*.14,ph===0||ph===1],[W*.14,ph===2||ph===3]]){if(!on)continue;const gx=x+dx,g=c.createRadialGradient(gx,ry,0,gx,ry,R);g.addColorStop(0,'rgba(180,215,255,1)');g.addColorStop(.12,'rgba(90,150,255,.9)');g.addColorStop(.4,'rgba(30,90,255,.45)');g.addColorStop(1,'rgba(30,90,255,0)');c.fillStyle=g;c.fillRect(gx-R,ry-R,2*R,2*R)}
     if(ph%2===0){const g2=c.createRadialGradient(x,y+H*.3,0,x,y+H*.3,W*.9);g2.addColorStop(0,'rgba(60,120,255,.35)');g2.addColorStop(1,'rgba(60,120,255,0)');c.fillStyle=g2;c.fillRect(x-W*.9,y+H*.3-W*.9,W*1.8,W*1.8)}
