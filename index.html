@@ -524,6 +524,7 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
 .rklab{font:700 10px var(--mono);letter-spacing:.08em;color:#9fb0b8;margin-right:2px}
 .rkt{font:600 11.5px var(--mono);padding:2px 7px;border:1px solid rgba(255,255,255,.16);border-left:3px solid #8b979d;color:#e6eef0;background:rgba(255,255,255,.04)}
 .rkt.raps{border-left-color:#d9b23a}.rkt.pol{border-left-color:#4c8dff}.rkt.amb{border-left-color:#2fbf83}.rkt.fire{border-left-color:#e5484d}.rkt.rd{border-left-color:#a36ad1}
+.rkst{font-size:12.5px;color:#3b4855;white-space:nowrap}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -2333,7 +2334,7 @@ function ringContact(i){const [nm,tel,re]=CONTACTS[i];const m=pendingAsks().find
 function pageOk(k){if(k==='fordon'||k==='person')return myT('POL');if(k==='journal')return myT('AMB');return true}
 function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks().length;
   const top=`<div class="itop"><div class="ititle"><b>LC-portalen</b><small>${orgFull()} · Göteborg</small></div>
-    <div class="iqs"><input id="iqs" placeholder="Snabbsök: personnummer, regnr, namn eller anropssignal" autocomplete="off"><button data-iqs>Sök</button></div><div class="iuser"><b>Operatör 4</b> · ${mode().n}<br><small>Inloggad med e-tjänstekort ${tod(G.t)}</small></div></div>`;
+    <div class="iqs"><input id="iqs" placeholder="Snabbsök: personnummer, regnr, namn eller anropssignal" autocomplete="off"><button data-iqs>Sök</button></div><div class="iuser"><b>${esc((authU()||{}).u||'Operatör 4')}</b> · ${mode().n}<br><small>Inloggad med e-tjänstekort ${tod(G.t)}</small></div></div>`;
   const side=`<nav class="iside">${IMENU.map(([g,L])=>`<div class="ig">${g}</div>`+L.filter(([k])=>pageOk(k)).map(([k,t,ic])=>`<a data-ipage="${k}" class="${P.page===k?'on':''}"><i>${ic}</i>${t}${k==='sjukhus'&&prePending().length?`<span class="icnt">${prePending().length}</span>`:''}${k==='req'&&n?`<span class="icnt">${n}</span>`:''}${k==='kontakt'&&na?`<span class="icnt">${na}</span>`:''}</a>`).join('')).join('')}</nav>`;
   const search=(ph,hint)=>`<div class="isearch"><input id="iq" value="${esc(P.q)}" placeholder="${ph}" autocomplete="off"><button data-isearch>Sök</button><button data-ipaste title="Klistra in det du senast kopierade och sök">Klistra in</button></div><div class="ihint">${hint}</div>`;
   const crumb=t=>`<div class="icrumb">Du är här: LC-portalen <span>›</span> ${t} <span class="imodeb">${mode().n}</span></div>`;let body='';
@@ -2375,7 +2376,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${accHTML()}${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}${IFOOT()}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2395,8 +2396,10 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-alogin],[data-alogout],[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if('alogin' in d){const u=inRoot(t,'#aU'),p=inRoot(t,'#aP'),m=inRoot(t,'#aMsg');if(m)m.textContent='Kontrollerar…';artLogin(u&&u.value,p&&p.value).then(ok=>{if(ok){itoast('Inloggad som '+authU().u+'.');renderIntra()}else if(m)m.textContent='Fel användarnamn eller lösenord.'});return}
+    if('alogout' in d){artLogout();renderIntra();return}
     if('sttok' in d){const i=inRoot(t,'#stTok');const v=i&&i.value.trim();if(v){try{localStorage.setItem('gbg-gh-token',v)}catch(_){}itoast('GitHub-nyckeln är sparad i den här webbläsaren.')}renderIntra();return}
     if('stforget' in d){try{localStorage.removeItem('gbg-gh-token')}catch(_){}renderIntra();return}
     if('stpush' in d){for(const s of G.stations)if(s.real!==false||s.orig)s.moved=true;stSaveShared().then(()=>renderIntra());renderIntra();return}
@@ -2436,7 +2439,7 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target);if(ev.target.matches&&ev.target.matches('input[data-isigns]'))setSigns(ev.target.checked)});
   e.addEventListener('dblclick',ev=>{if(ev.target.closest('.winbar')&&!ev.target.closest('button'))toggleIMax()});
   try{if(localStorage.getItem('gbg-intra-max')==='1')toggleIMax(true)}catch(_){}e.addEventListener('mousedown',ev=>{if(ev.button===1&&ev.target.closest('a,[data-itab]'))ev.preventDefault()});
-  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('.iadvf')){const bt=ev.target.closest('.iadvf').querySelector('[data-iadv]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='aP'||ev.target.id==='aU')){const bt=intraEl().querySelector('[data-alogin]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('.iadvf')){const bt=ev.target.closest('.iadvf').querySelector('[data-iadv]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
   const b=document.getElementById('intraBtn');if(b)b.onclick=()=>{if(intraOpen())intraEl().hidden=true;else openIntra(null)}}}
 function reqCard(inc){const L=(G.reqs||[]).filter(q=>q.inc===inc.id);return L.map(q=>`<div class="note ask"><b>Förfrågan från ${q.who}:</b> ${q.text} <div class="row"><button class="btn sm" data-openreq>Öppna intranätet</button><span class="muted">${mmss(Math.max(0,q.due-G.t))} kvar</span></div></div>`).join('')}
 // ---- beredskap vid evenemang och större händelser ----
@@ -2740,7 +2743,7 @@ function vinfoTick(now,force){const e=document.getElementById('vinfo');if(!e||e.
 
 // ===================== Radiotrafik (RAKEL-fraseologi) =====================
 // enheten anropar, ledningscentralen svarar alltid "Uppfattat från LC/RLC/SVLC" (fetstil). Enheter säger "slut kom", "slut" eller inget – aldrig "klart slut".
-const LCN=o=>o==='fire'?'LC':o==='amb'?'SVLC':'RLC';
+const LCN=o=>o==='fire'?'LC':o==='amb'?'SVLC':'5-0';
 const lcOf=v=>LCN(orgOf(v.type));
 const cs4=n=>String(n).slice(-4),cs51=n=>String(n).replace(/^\d+ /,'');
 const ROLEV={RIL:'Räddningsledare',CMD:'Räddningsledare',FIRE:'Styrkeledare',LADDER:'Styrkeledare',TANK:'Styrkeledare',DIVE:'Dykledare',BOAT:'Båtchef',AMB:'Vårdambulans',LVA:'Lättvårdsambulans',PIV:'PIV',NEO:'Neonatalambulans',DOC:'Akutläkare',DIM:'DIMBIL',HKP:'Ambulanshelikoptern',PLE:'PLE',YB:'Yttre befäl',PRIL:'Insatsledare',INS:'Insatsstyrkan',NBS:'NBS',TRAF:'Trafikpolis',TRAFB:'Trafikpolis',DOG:'Hundförare',BUSS:'Polisbuss',POL:'Patrull'};
@@ -2750,11 +2753,11 @@ const noDot=s=>String(s).replace(/[.!]+$/,'');
 const hShort=h=>/Sahlgrenska/.test(h)?'SU/Sahlgrenska':/Östra/.test(h)?'SU/Östra':/Mölndal/.test(h)?'SU/Mölndal':h;
 function rlog(v,text){G.log.unshift([clockStr(),text,'u',v?v.name:'']);if(G.log.length>120)G.log.length=120;logDirty=true}
 function lcSay(text){G.log.unshift([clockStr(),text,'lc']);if(G.log.length>120)G.log.length=120;logDirty=true}
-function lcAck(v,how){const X=lcOf(v);lcSay(how==='info'?RND([`Uppfattat från ${X}, tackar för informationen, klart slut.`,`Uppfattat från ${X}, tackar för informationen.`]):how==='end'?`Uppfattat från ${X}, klart slut.`:RND([`Uppfattat från ${X}.`,`Uppfattat från ${X}, klart slut.`,`Uppfattat från ${X}, klart slut.`]))}
+function lcAck(v,how){const X=lcOf(v);if(orgOf(v.type)==='pol'){lcSay(how==='info'?RND([`Uppfattat från ${X}, tackar för informationen, klart slut.`,`Det är kvitterat, tackar för det och ${X} klart slut.`]):how==='short'?RND([`Uppfattat från ${X}, klart slut.`,`Uppfattat och ${X} klart slut.`,`Det är kvitterat, tackar för det och ${X} klart slut.`,`Uppfattat från ${X}.`]):RND([`Uppfattat från ${X}, klart slut.`,`Uppfattat och ${X} klart slut.`,`Det är kvitterat, tackar för det och ${X} klart slut.`]));return}lcSay(how==='info'?RND([`Uppfattat från ${X}, tackar för informationen, klart slut.`,`Uppfattat från ${X}, tackar för informationen.`]):how==='end'?`Uppfattat från ${X}, klart slut.`:RND([`Uppfattat från ${X}.`,`Uppfattat från ${X}, klart slut.`,`Uppfattat från ${X}, klart slut.`]))}
 const lcForName=n=>{const v=G.vehicles.find(x=>x.name===n);return v?lcOf(v):'LC'};
 function radio(v,kind,d={}){if(!v||VEH[v.type].auto&&kind!=='free')return;const s=cs4(v.name),s51=cs51(v.name),R=roleV(v);let t;
-  if(kind==='ack')t=RND([`Uppfattat från ${s} vi åker, slut kom.`,`${s51} vi kvitterar och är på väg, slut kom.`,`${s} vi är på väg, slut kom.`]);
-  else if(kind==='arrive')t=RND([`Då anländer ${s}.`,`${s} på plats, slut.`,`${s51} på plats.`]);
+  if(kind==='ack'){const ch=rkChFor(v,incById(v.inc));t=ch&&Math.random()<.8?RND([`${s51}, kvitterar larmet, vi kopplar upp oss på ${ch}, slut kom.`,`${s51} kvitterar, vi går över till ${ch}, slut kom.`,`Uppfattat från ${s}, vi åker och kopplar upp oss på ${ch}, slut kom.`]):RND([`Uppfattat från ${s} vi åker, slut kom.`,`${s51} vi kvitterar och är på väg, slut kom.`,`${s} vi är på väg, slut kom.`])}
+  else if(kind==='arrive'){const inc=incById(v.inc),rk=inc&&inc.rk,ins=rk&&rk[orgOf(v.type)];t=ins&&rk.raps&&Math.random()<.6?RND([`${s51} på plats, vi går över till ${ins}.`,`${s} på plats, kopplar över till ${ins}, slut.`]):RND([`Då anländer ${s}.`,`${s} på plats, slut.`,`${s51} på plats.`])}
   else if(kind==='search')t=RND([`${s} framme vid angiven position, vi söker efter platsen, slut kom.`,`${s51} på angiven position, ser inget ännu, vi söker av området, slut kom.`]);
   else if(kind==='report'){const x=lowF(noDot(d.text));t=RND([`Från ${R} ${s}, ${x}, slut.`,`Från ${s} ${x}, slut kom.`,`${s} till ${lcOf(v)}, ${x}.`])}
   else if(kind==='reinf'){const p=d.parts,inj=d.pat?', en skadad':'';t=RND([`${s}, vi behöver ${p} till platsen${inj}.`,`Från ${s51} vi behöver ${p}${d.prio?' prio '+d.prio:''}.`,`Vi behöver ${p} till platsen${d.pat?', person är skadad':''}.`])}
@@ -2925,7 +2928,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
 // stora fordon (brandbilar, lastväxlare, stegbilar) har längre ikonlängd – krymps så de passar ihop med bilarna
 const SPRSC={f_sl:.72,f_steg:.68,f_hav:.68,f_lv:.7,f_lvi:.7,f_mcb:.74,f_dyk:.85,f_trans:.85,f_leo:.85,f_depa:.85};
 function drawSprite(c,v,x,y,key,len,lit,now,sel){const S=VIMG[key];if(!S)return false;const im=lit&&S.b.length?S.b[Math.floor(now/S.ms)%S.b.length]:S.n;if(!im.complete||!im.naturalWidth)return false;
-  const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'||key==='p_hkp'?1.25:SPRSC[key]||1),H=W*S.h/S.w,cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=S.fr?!v._flip:v._flip;
+  const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'||key==='p_hkp'?1.25:SPRSC[key]||1)*(v.status===3&&SPRK.get(v.id)||1),H=W*S.h/S.w,cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=S.fr?!v._flip:v._flip;
   c.save();if(key!=='a_hkp'&&key!=='p_hkp'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+H*.32,W*.42,H*.12,0,0,7);c.fill()}
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;c.beginPath();c.ellipse(x,y+H*.3,W*.5,H*.2,0,0,7);c.stroke()}
   c.translate(x,y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,-W/2,-H*.62,W,H);c.restore();
@@ -2978,12 +2981,12 @@ const isFireK=k=>INCCAT[k]==='fire'||/brand|rök/i.test((INCK[k]||{}).name||'');
 // varje fordon ritas på sin riktiga parkeringsplats (vägkanten); krockar två bilder skjuts de isär
 // bara längs vägens riktning, så att de står kvar på vägen som en kolonn i stället för att spridas ut
 function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_trans':null),S=key&&VIMG[key];if(!S)return null;
-  const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1);const H=W*S.h/S.w;let ox=0;
+  const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1)*(v.status===3&&SPRK.get(v.id)||1);const H=W*S.h/S.w;let ox=0;
   if(v.type==='BOAT'){const Wt=Math.max(34,Math.min(80,len*2.3))*.85;W=Wt*2.1;ox=-W/2+Wt/2}return{W,H,ox}}
 const RT_S=[-14,-36,11,25,-52,38,-25,52,-68,66,-82,80];
 // bilderna flyttas isär längs själva vägen (följer kurvor och hörn) och centreras på vägen
 const LU=new WeakMap();
-function lineUp(list,z,out){const inc=list.length&&incById(list[0].inc),zz=z||cam.z||1,P=[];
+function lineUp(list,z,out){const inc=list.length&&incById(list[0].inc),zz=z||cam.z||1,P=[];if(zz<CLZ){clusterUp(list,zz,out,inc);return}for(const v of list)SPRK.delete(v.id);
   for(const v of list){const b=spriteBox(v,z);if(!b)continue;let s=null;
     if(inc&&v.slot&&v.slot[0]===inc.id){if(v.slot[1]==='r')s=RT_S[v.slot[2]];else if(typeof v.slot[2]==='number'){const st=VSTYLE[v.sty||v.type];s=v.slot[2]+st.L/2+.9}}
     P.push({v,b,s})}
@@ -3178,20 +3181,21 @@ const AMB_ORDS={'SU Ambulans & Prehospital sjukvård':'City','Ambulanscentrum Hi
 const POL_ORD=['Order City','Order Nordost','Order Nordväst','Order Syd','Order Hund','Order Flyg','Order Trafik','Insatskoncept Väst','Bombskyddet'],AMB_ORD=['City','Hisingen','Frölunda','Angered'];
 const stNm=s=>s.orig||s.name;
 function nearOrd(s,MAP){let b=null,bd=1e18;for(const x of G.stations){if(!MAP[stNm(x)])continue;const d=(NX[x.node]-NX[s.node])**2+(NY[x.node]-NY[s.node])**2;if(d<bd){bd=d;b=x}}return b?MAP[stNm(b)]:null}
-function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;
+const outside=s=>!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
+function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;if(!POL_ORDT[v.type]&&outside(s))return null;
   if(o==='pol')return POL_ORDT[v.type]||POL_ORDS[stNm(s)]||nearOrd(s,POL_ORDS);
   if(o==='amb')return AMB_ORDS[stNm(s)]||nearOrd(s,AMB_ORDS);return null}
 const ORD_TAG={4:'hemåt',5:'transport',6:'på sjukhus',7:'hemåt',8:'på sjukhus'};
 function ordSec(){const inInc=v=>v.inc&&(v.status===2||v.status===3)&&incById(v.inc),avail=v=>!inInc(v)&&!v.svc&&!dayOff(v)&&!VEH[v.type].auto;
   const grp=(L,title,o)=>{const M={};for(const c of L)M[c]=[];for(const v of G.vehicles){if(orgOf(v.type)!==o||!myOrg(v)||!avail(v))continue;const c=ordCh(v);if(c&&M[c])M[c].push(v)}
-    return `<section class="rksec"><h4 class="isec">${title}</h4><table class="itbl rktbl"><tr><th>Talgrupp</th><th>Antal</th><th>Anslutna enheter</th></tr>${L.map(c=>`<tr><td class="mono rkch ${o}">${c}</td><td class="mono">${M[c].length}</td><td>${M[c].length?M[c].sort((a,b)=>a.name.localeCompare(b.name)).map(v=>rkChip(v,ORD_TAG[v.status]||'')).join(''):'<span class="muted">Inga lediga enheter</span>'}</td></tr>`).join('')}</table></section>`};
+    return `<section class="rksec"><h4 class="isec">${title}</h4><table class="itbl rktbl"><tr><th>Talgrupp</th><th>Status</th><th>Anslutna enheter</th></tr>${L.map(c=>`<tr><td class="mono rkch ${o}">${c}</td><td class="rkst">${M[c].length?M[c].length+(M[c].length===1?' enhet':' enheter'):'Ledig'}</td><td>${M[c].length?M[c].sort((a,b)=>a.name.localeCompare(b.name)).map(v=>rkChip(v,ORD_TAG[v.status]||'')).join(''):'–'}</td></tr>`).join('')}</table></section>`};
   return (myT('POL')?grp(POL_ORD,'Polisens ordertalgrupper','pol'):'')+(myT('AMB')?grp(AMB_ORD,'Ambulansens stationskanaler','amb'):'')}
 // varje fordon visas med sin RAKEL-benämning (anropssignal), färgad efter verksamhet
 const rkChip=(v,tag)=>`<span class="rku ${orgOf(v.type)}"><b>${v.name}</b>${tag?`<i>${tag}</i>`:''}</span>`;
 function rakelPage(){const L=G.incidents.filter(i=>!i.rep&&i.k!=='standby'&&incMine(i)&&rkUnits(i).length),ch={raps:[],pol:[],amb:[],fire:[],rd:[],ord:[]};
   for(const i of L){const p=rkPlan(i);for(const c of p.order)ch[p.CH[c].kind].push([c,i,p.CH[c].L])}
-  const sec=(k,title)=>{const R=RK[k]||[],rows=ch[k].sort((x,y)=>R.indexOf(x[0])-R.indexOf(y[0])||x[0].localeCompare(y[0])),used=new Set(rows.map(r=>r[0])),free=R.filter(c=>!used.has(c)).map(c=>c.replace(/^\D+/,''));
-    return `<section class="rksec"><h4 class="isec">${title}</h4>${rows.length?`<table class="itbl rktbl"><tr><th>Talgrupp</th><th>Ärende</th><th>Anslutna enheter</th></tr>${rows.map(([c,i,U])=>`<tr><td class="mono rkch ${k}">${c}</td><td><a class="rkinc" data-iinc="${i.id}">${INCK[i.k].name}</a></td><td>${U.map(([v,t])=>rkChip(v,t)).join('')}</td></tr>`).join('')}</table>`:'<div class="rkempty">Inga aktiva talgrupper.</div>'}${free.length?`<div class="rkfree">Lediga: ${free.join(', ')}</div>`:''}</section>`};
+  const sec=(k,title)=>{const R=RK[k]||[],M={};for(const r of ch[k])(M[r[0]]=M[r[0]]||[]).push(r);const names=[...R,...Object.keys(M).filter(c=>!R.includes(c))];
+    return `<section class="rksec"><h4 class="isec">${title}</h4><table class="itbl rktbl"><tr><th>Talgrupp</th><th>Status</th><th>Anslutna enheter</th></tr>${names.map(c=>{const rs=M[c]||[];return `<tr><td class="mono rkch ${k}">${c}</td><td class="rkst">${rs.length?rs.map(([,i])=>`<a class="rkinc" data-iinc="${i.id}">${INCK[i.k].name}</a>`).join('<br>'):'Ledig'}</td><td>${rs.length?rs.flatMap(([,,U])=>U.map(([v,t])=>rkChip(v,t))).join(''):'–'}</td></tr>`}).join('')}</table></section>`};
   return `<h3>RAKEL – talgrupper</h3><p class="ihint">Enheterna visas med sina RAKEL-benämningar. Varje larm får en egen insatskanal per verksamhet. Vid samverkan sitter alla i RAPS under framkörning; på plats sitter en enhet per verksamhet kvar i RAPS (PIC, RL och sjukvårdsledaren) medan övriga går över till sin insatskanal. Lediga enheter sitter i sin ordertalgrupp eller stationskanal.</p>
     <div class="rkleg"><span class="rku pol"><b>Polis</b></span><span class="rku amb"><b>Ambulans</b></span><span class="rku fire"><b>Räddningstjänst</b></span><span class="muted">PIC polisinsatschef · RL räddningsledare · SL sjukvårdsledare · MA medicinskt ansvarig · RDL rökdykarledare</span></div>
     ${sec('raps','RAPS – samverkan')}${sec('pol','Polisens insatskanaler')}${sec('amb','Sjukvårdens insatskanaler')}${sec('fire','Räddningstjänstens insatskanaler')}${sec('rd','Rökdykarkanaler')}${ch.ord.length?sec('ord','Övriga talgrupper'):''}${ordSec()}`}
@@ -3200,14 +3204,13 @@ function rkLine(inc){const rk=inc.rk||{},U=rkUnits(inc);if(!U.length&&!rk.raps)r
   return `<div class="rkline"><span class="rklab">RAKEL</span>${x.length?x.join(''):'<span class="rkt ord">Ordinarie talgrupp</span>'}</div>`}
 
 {const o=arrive;arrive=function(v){const r=o.apply(this,arguments);try{if(v&&v.inc)rkUpd(incById(v.inc))}catch(e){console.error(e)}return r}}
-{const o=dispatch;dispatch=function(inc){const r=o.apply(this,arguments);try{rkUpd(inc)}catch(e){console.error(e)}return r}}
 
 // ===================== Delade stationsplaceringar (admin flyttar, alla får samma) =====================
 // I Claude-versionen sparas placeringarna i artefaktens delade databas. På GitHub sparas de i stations.json i repot,
 // som alla spelare läser in. Admin skriver filen med en egen GitHub-nyckel som bara ligger i admins webbläsare.
 const inArtifact=()=>!!(window.claude&&window.claude.use);
-function authU(){try{return JSON.parse(sessionStorage.getItem('gbg-auth')||'null')}catch(_){return null}}
-const canMoveSt=()=>!window.__GUEST&&(inArtifact()||!!(authU()&&authU().admin));
+function authU(){try{const s=JSON.parse(sessionStorage.getItem('gbg-auth')||'null');if(s)return s}catch(_){}return typeof AUTHMEM!=='undefined'?AUTHMEM:null}
+const canMoveSt=()=>!window.__GUEST&&!!(authU()&&authU().admin);
 const STS={map:null,meta:null,status:'',busy:false};
 const ghRepo=()=>{const m=/^([^.]+)\.github\.io$/.exec(location.hostname),r=location.pathname.split('/').filter(Boolean)[0];return m&&r?{o:m[1],r}:null};
 const ghTok=()=>{try{return localStorage.getItem('gbg-gh-token')||''}catch(_){return ''}};
@@ -3242,6 +3245,41 @@ function stShareHTML(){if(!canMoveSt())return '';const gh=!inArtifact(),tk=gh&&g
   <div class="iactions"><button class="ibtn" data-stpush>Spara alla nuvarande placeringar för alla</button><button class="ibtn" data-streload>Läs in delade placeringar igen</button></div></div>`}
 {const o=syncReal;syncReal=function(){const r=o.apply(this,arguments);try{if(STS.map)stApplyPos(STS.map)}catch(_){}return r}}
 setTimeout(()=>{stLoadShared()},inArtifact()?1500:300);
+
+// ===================== Radio med talgrupper, polisens RLC (5-0) och utlarmning i ordertalgrupp =====================
+// vilken talgrupp en enhet ska koppla upp sig på: RAPS vid samverkan, annars verksamhetens insatskanal
+function rkChFor(v,inc){if(!inc||!inc.rk)return null;const o=orgOf(v.type),orgs=new Set(rkUnits(inc).map(u=>orgOf(u.type)));return orgs.size>1&&inc.rk.raps?inc.rk.raps:inc.rk[o]||null}
+// RLC ropar ut polislarmet i enheternas ordertalgrupp
+function polOrder(inc,L){if(!inc||!L.length||!incMine(inc)||inc.k==='standby')return;const G2={};
+  for(const v of L){const c=ordCh(v)||'';(G2[c]=G2[c]||[]).push(v)}
+  const name=lowF(INCK[inc.k].name),where=String(inc.addr||'').split(',')[0],ch=rkChFor(L[0],inc)||inc.rk&&inc.rk.pol;if(!ch)return;
+  for(const [c,U] of Object.entries(G2)){const who=c||'Från 5-0',names=U.map(v=>cs51(v.name)),nm=names.length>1?names.slice(0,-1).join(', ')+' och '+names[names.length-1]:names[0];
+    const all=inc.prio===1&&(U.length>=3||Math.random()<.3);
+    lcSay(all?RND([`${who}, gällande en ${name} på ${where}, samtliga lediga enheter kan anmäla sig på ${ch}.`,`${who}, gällande en ${name} på ${where}. Samtliga lediga enheter kan anmäla sig på ${ch}, ${nm} är redan larmade.`])
+      :RND([`${who}, vi har fått in ett larm om ${name} på ${where}. Jag vill att ${nm} kopplar över sig på ${ch}.`,`${who}, larm om ${name} på ${where}, prio ${inc.prio||'–'}. ${nm}, koppla över er på ${ch}.`]))}}
+{const o=dispatch;dispatch=function(inc){const before=new Set(inc?G.vehicles.filter(v=>v.inc===inc.id&&(v.status===2||v.status===3)).map(v=>v.id):[]);const r=o.apply(this,arguments);
+  try{rkUpd(inc);if(inc)polOrder(inc,G.vehicles.filter(v=>v.inc===inc.id&&v.status===2&&!before.has(v.id)&&orgOf(v.type)==='pol'&&!VEH[v.type].fly))}catch(e){console.error(e)}return r}}
+
+// ===================== Utzoomat: fordonen på platsen samlas prydligt under larmnålen =====================
+const SPRK=new Map(),CLZ=.9;
+function clusterUp(list,z,out,inc){const k=Math.max(.5,Math.min(1,z/CLZ));for(const v of list)SPRK.set(v.id,k);
+  const P=list.map(v=>({v,b:spriteBox(v,z)})).filter(p=>p.b).sort((a,c)=>(TORDER[a.v.type]-TORDER[c.v.type])||String(a.v.name).localeCompare(String(c.v.name)));if(!P.length)return;
+  const [cx,cy]=inc?toScreen(inc.bx,inc.by):toScreen(P[0].v.x,P[0].v.y),cols=Math.max(1,Math.min(4,Math.ceil(Math.sqrt(P.length*1.3)))),rows=[];
+  for(let i=0;i<P.length;i+=cols)rows.push(P.slice(i,i+cols));
+  let y=cy+12;for(const r of rows){const rh=Math.max(...r.map(p=>p.b.H))+1,w=r.reduce((s,p)=>s+p.b.W,0)+(r.length-1);let x=cx-w/2;
+    for(const p of r){out.set(p.v.id,[x+p.b.W/2-p.b.ox,y+rh/2+p.b.H*.12]);x+=p.b.W+1}y+=rh}}
+
+// ===================== Inloggning i Claude-versionen (samma konton som på GitHub) =====================
+const ART_USERS=/*ARTUSERS*/[];let AUTHMEM=null;
+async function pbkHex(pw,saltHex){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const salt=new Uint8Array(String(saltHex).match(/../g).map(h=>parseInt(h,16)));const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function artLogin(u,pw){const U=ART_USERS.find(x=>x.u.toLowerCase()===String(u||'').trim().toLowerCase());if(!U||!pw)return false;
+  if(await pbkHex(pw,U.salt)!==U.hash)return false;AUTHMEM={u:U.u,admin:!!U.admin};try{sessionStorage.setItem('gbg-auth',JSON.stringify(AUTHMEM))}catch(_){}return true}
+function artLogout(){AUTHMEM=null;try{sessionStorage.removeItem('gbg-auth')}catch(_){}}
+function accHTML(){if(!inArtifact())return '';const a=authU();
+  return `<h4 class="isec">Konto</h4><div class="icard">${a?`<div class="iline">Inloggad som <b>${esc(a.u)}</b>${a.admin?' (admin)':''}</div><div class="iactions"><button class="ibtn" data-alogout>Logga ut</button></div>`
+    :`<p class="ihint" style="margin-top:0">Logga in med ditt konto, till exempel Admin, för att få tillgång till adminfunktionerna (flytta stationer).</p><div class="iafrow" style="max-width:520px"><label class="iaf"><span>Användarnamn</span><input id="aU" autocomplete="username"></label><label class="iaf"><span>Lösenord</span><input id="aP" type="password" autocomplete="current-password"></label></div><div class="iactions"><button class="ibtn pri" data-alogin>Logga in</button><span id="aMsg" class="ihint" style="margin:0 0 0 6px;align-self:center"></span></div>`}</div>`}
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
