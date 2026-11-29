@@ -1392,7 +1392,7 @@ function moveVeh(v,dt){
   if(!v.path.length)return;
   if(v.wait){if(G.t<v.wait)return;v.wait=0;radio(v,'ack')}
   // blåljus bara vid prio 1; annars vanlig trafikrytm
-  const base=vSp(v)*carF(v)*trafficF(v)*(v.res||v.svc?.94:1)*(VEH[v.type].fly?1:v.status===2?(v.prio===1?1.25:v.prio===2?1.12:1):v.status===5?(v.tprio===1?1.2:1.05):v.status===1?.85:1);let d=dt;
+  const base=vSp(v)*carF(v)*cvF(v)*trafficF(v)*((v.res||v.svc)&&!(v.cvy===v.inc&&v.status===2)?.94:1)*(VEH[v.type].fly?1:v.status===2?(v.prio===1?1.25:v.prio===2?1.12:1):v.status===5?(v.tprio===1?1.2:1.05):v.status===1?.85:1);let d=dt;
   // sakta in inför kurvor: jämför riktningen nu med riktningen 30 m fram
   let curve=1;if(!VEH[v.type].fly&&v.path.length>1){const a1=lookAng(v,4),a2=lookAng(v,30),a=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));if(a>.25)curve=Math.max(.32,1-a/Math.PI*1.15)}
   while(d>0&&v.path.length){
@@ -1664,7 +1664,7 @@ function dispatch(inc,ids,who){
   // räddningstjänst: släckbilen rullar alltid först från stationen, därefter höjdfordon (x30), lastväxlare (x40) och övriga
   {const S={};for(const nm of sent){const v=G.vehicles.find(u=>u.name===nm);if(!v||orgOf(v.type)!=='fire'||!(v.wait>G.t))continue;(S[v.st]=S[v.st]||[]).push(v)}
    for(const k in S){const L=S[k],F=L.filter(v=>v.type==='FIRE');if(!F.length||L.length<2)continue;const fw=Math.min(...F.map(v=>v.wait)),rk=v=>v.type==='LADDER'?1:v.type==='TANK'?2:3;
-     const COL=new Set(['FIRE','LADDER','TANK','TRANS','DIVE','ROBOT','CBRN','BOAT']),M=L.filter(v=>COL.has(v.type)).sort((a,c)=>(a.type==='FIRE'?-1:rk(a))-(c.type==='FIRE'?-1:rk(c))||a.wait-c.wait),cs=Math.min(...M.map(v=>VEH[v.type].speed));if(M.length>1)M.forEach((v,i)=>{v.wait=fw+i*2.5;v.cvy=inc.id;v.cvS=cs})}}
+     const COL=new Set(['FIRE','LADDER','TANK','TRANS','DIVE','ROBOT','CBRN','BOAT']),M=L.filter(v=>COL.has(v.type)).sort((a,c)=>(a.type==='FIRE'?-1:rk(a))-(c.type==='FIRE'?-1:rk(c))||a.wait-c.wait),cs=Math.min(...M.map(v=>VEH[v.type].speed));if(M.length>1)M.forEach((v,i)=>{v.wait=fw+i*2.5;v.cvy=inc.id;v.cvS=cs;v.cvPrev=i?M[i-1].id:null})}}
   if(sent.length)log(`${who||'Larmcentralen'}: ${sent.join(', ')} till ${INCK[inc.k].name}, ${inc.addr}${inc.prio===1?' (prio 1, blåljus)':' (prio '+inc.prio+')'}.`);
   if(sent.length&&!who)tone(inc.prio===1?'p1':'p2');
   if(!who)UI.sel.clear();sideDirty=true;return sent.length;
@@ -3210,6 +3210,8 @@ function cityF(v,f){if(!(f<1))return f;if(v.status!==2||!isCarV(v)||!(v.prio<=2)
 // räddningstjänstens kolonn: alla i kolonnen kör i den långsammaste bilens fart så att de håller ihop
 // alla fordon kör fortare (även utan blåljus och utan larm)
 const SPD=1.2;
+// kolonnen håller ihop: den som tappar mot bilen framför kör ikapp lite
+function cvF(v){if(v.status!==2||v.cvy!==v.inc||v.cvPrev==null)return 1;const p=vById(v.cvPrev);if(!p||p.status!==2||p.inc!==v.inc||(p.wait&&G.t<p.wait))return 1;const d=Math.hypot(p.x-v.x,p.y-v.y);return d>45?1.12:d<16?.92:1}
 const vSp=v=>(v.status===2&&v.cvy===v.inc&&v.cvS?v.cvS:VEH[v.type].speed)*SPD;
 // polisbilar som tidigare hette "XC60/V90CC" får sin riktiga modell (samma som bilden)
 function fixLbl(){for(const v of (G&&G.vehicles)||[])if(v.label&&/XC60.V90CC/.test(v.label))v.label=v.label.replace(/XC60.V90CC/,hseed(v.orig||v.name)%2?'V90 Cross Country':'XC60')}
@@ -3555,9 +3557,9 @@ setTimeout(()=>{for(const d of TRAM_INC)if(!INCCAT[d.k])INCCAT[d.k]=d.cat},0);
 // ===================== Sirener: i en kolonn har bara det främsta fordonet sirenen på =====================
 // prio 1: utryckning till larmet eller akut transport till sjukhus (ambulans med patient prio 1)
 const emSiren=v=>(v.status===2&&v.prio===1)||(v.status===5&&v.tprio===1);
-function behindEm(v){const c=Math.cos(v.hd||0),s=Math.sin(v.hd||0);
-  for(const u of G.vehicles){if(u===v||!emSiren(u)||!u.path.length||VEH[u.type].fly||(u.wait&&G.t<u.wait))continue;const dx=u.x-v.x,dy=u.y-v.y;if(Math.abs(dx)>60||Math.abs(dy)>60)continue;
-    const al=dx*c+dy*s,la=Math.abs(-dx*s+dy*c);if(al>2&&al<60&&la<10){const dh=Math.abs(Math.atan2(Math.sin((u.hd||0)-(v.hd||0)),Math.cos((u.hd||0)-(v.hd||0))));if(dh<.9)return true}}return false}
+function behindEm(v){const hv=lookAng(v,8),c=Math.cos(hv),s=Math.sin(hv);
+  for(const u of G.vehicles){if(u===v||!emSiren(u)||!u.path.length||VEH[u.type].fly||(u.wait&&G.t<u.wait))continue;const dx=u.x-v.x,dy=u.y-v.y;if(Math.abs(dx)>80||Math.abs(dy)>80)continue;
+    const al=dx*c+dy*s,la=Math.abs(-dx*s+dy*c);if(al>-1&&al<80&&la<12&&(al>1||u.id<v.id)){const hu=lookAng(u,8),dh=Math.abs(Math.atan2(Math.sin(hu-hv),Math.cos(hu-hv)));if(dh<1)return true}}return false}
 
 // ===================== Fler stadsljud =====================
 function cityEvent2(level){const t=actx.currentTime+.05,r=Math.random(),day=audDay(),h=hourF();
