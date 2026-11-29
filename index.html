@@ -539,6 +539,9 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
 .gmmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.gmmode{text-align:left;background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:8px;padding:10px 12px;cursor:pointer}.gmmode b{display:block;font-size:15px;margin-bottom:3px}.gmmode small{color:#9fb0b5;font-size:12px;line-height:1.4}.gmmode.on{border-color:#f2b134;box-shadow:inset 0 0 0 1px #f2b134}
 .gmchk{display:flex;gap:8px;align-items:center;font-size:14px;color:#dbe6e8;margin:4px 0}
 .gmsum{display:grid;gap:6px;margin:10px 0}.gmsum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #22313a;padding:5px 0;font-size:14px;color:#b5c4c8}.gmsum b{color:#fff;font-family:var(--mono)}
+.cmtr{background:#0b1214;border:1px solid #22313a;border-radius:6px;padding:8px 10px;max-height:220px;overflow:auto;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}
+.cml{font-size:14px;line-height:1.45;color:#dbe6e8;max-width:88%}.cml span{display:block;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7f9298;margin-bottom:1px}
+.cml.op{align-self:flex-end;text-align:right;color:#9fc3e6}.cml.in{border-left:3px solid #f2b134;padding-left:8px;font-style:italic;color:#fff}.cml[hidden]{display:none}.cml.typing{color:#7f9298;font-size:18px;line-height:1}
 .cmcall{background:#0b1214;border-left:3px solid #f2b134;padding:10px 12px;border-radius:4px;font-size:15px;color:#fff;margin:6px 0 8px;font-style:italic}.cmaddr{font-size:13.5px!important}
 .cmf{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:12.5px;color:#9fb0b5;font-weight:600}.cmf input,.cmf textarea,.cmf select{background:#0b1214;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:7px 9px;font:14px var(--body);font-weight:400}
 .cmprio{display:flex;gap:6px}.cmgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -3647,16 +3650,33 @@ function callOpen(id){const c=(G.calls||[]).find(x=>x.id===id);if(!c)return;cons
     m.addEventListener('click',e=>{const t=e.target.closest('[data-cm]');if(!t)return;const a=t.dataset.cm;
       if(a==='p'){m.querySelectorAll('[data-cm=p]').forEach(x=>x.classList.toggle('on',x===t));m.dataset.p=t.dataset.v}
       else if(a==='close'){m.hidden=true}else if(a==='create')callCreate(+m.dataset.id)})}
-  const free=k=>RK[k].filter(ch=>!G.incidents.some(i=>!i.rep&&i.rk&&i.rk[k]===ch)),sel=(k,l)=>`<label class="cmf"><span>${l}</span><select data-ch="${k}"><option value="">Ingen</option>${free(k).map(ch=>`<option>${ch}</option>`).join('')}</select></label>`;
+  const used=k=>new Set(G.incidents.filter(i=>i.rk&&i.rk[k]).map(i=>i.rk[k])),free=k=>{const u=used(k);return RK[k].filter(ch=>!u.has(ch))},sel=(k,l)=>`<label class="cmf"><span>${l}</span><select data-ch="${k}"><option value="">Ingen</option>${free(k).map(ch=>`<option>${ch}</option>`).join('')}</select></label>`;
   m.dataset.id=id;m.dataset.p='';
   m.innerHTML=`<div class="shbox cmbox" role="dialog" aria-modal="true" aria-labelledby="cmT"><h2 id="cmT">112-samtal</h2>
-    <div class="cmcall">”${esc(inc.call)}”</div><p class="cmaddr">Inringaren uppger adress: <b>${esc(inc.addr)}</b>${inc.dist?', '+esc(inc.dist):''}</p>
+    <div class="cmtr" id="cmTr">${callScript(inc).map(([w,t],i)=>`<div class="cml ${w}" data-i="${i}"${i>1?' hidden':''}><span>${w==='op'?'Du':'Inringare'}</span>${esc(t)}</div>`).join('')}<div class="cml typing" id="cmTyp">…</div></div>
     <label class="cmf wide"><span>Händelse</span><input id="cmType" list="cmTypes" placeholder="Skriv eller välj händelsetyp" autocomplete="off"><datalist id="cmTypes">${INC_NAMES().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
     <div class="cmf"><span>Prioritet</span><div class="cmprio">${[1,2,3].map(p=>`<button class="shp" data-cm="p" data-v="${p}">Prio ${p}</button>`).join('')}</div></div>
     <label class="cmf wide"><span>Beskrivning</span><textarea id="cmDesc" rows="2" placeholder="Kort beskrivning av vad som hänt"></textarea></label>
     <div class="cmgrid">${sel('raps','RAPS (samverkan)')}${sel('pol','Polisens insatskanal')}${sel('amb','Sjukvårdens insatskanal')}${sel('fire','Räddningstjänstens insatskanal')}</div>
     <p id="cmMsg" class="shsmall"></p><div class="shact"><button class="shb" data-cm="close">Senare</button><button class="shb go" data-cm="create">Skapa ärende</button></div></div>`;
-  m.hidden=false;try{m.querySelector('#cmType').focus()}catch(_){}}
+  m.hidden=false;m.dataset.t0=Date.now();try{m.querySelector('#cmType').focus()}catch(_){}}
+// samtalsförloppet visas rad för rad medan rutan är öppen
+setInterval(()=>{const m=document.getElementById('callModal');if(!m||m.hidden)return;const L=m.querySelectorAll('.cml[data-i]'),n=2+Math.floor((Date.now()-(+m.dataset.t0||0))/1800);let last=null;L.forEach(e=>{const show=+e.dataset.i<n;if(show&&e.hidden){e.hidden=false;last=e}});const ty=m.querySelector('#cmTyp');if(ty)ty.hidden=n>=L.length;if(last){const tr=m.querySelector('#cmTr');if(tr)tr.scrollTop=tr.scrollHeight}},400);
+// manus för samtalet: frågor beroende på typ av händelse, svaren slumpas men är samma varje gång samtalet öppnas
+function callScript(inc){if(inc.tr)return inc.tr;const R=prng(hseed('tr'+inc.id)),pick=a=>a[Math.floor(R()*a.length)],cat=INCCAT[inc.k]||'',pat=inc.pat>0;
+  const L=[['op','112, vad har hänt?'],['in',inc.call],['op','Vilken adress gäller det?'],['in',pick([`Det är ${inc.addr}`,`Vi är på ${inc.addr}`,(String(inc.addr).includes(',')?inc.addr:`${inc.addr}, ${inc.dist||'Göteborg'}`)])+(R()<.5&&inc.dist&&!String(inc.addr).includes(',')?`, i ${inc.dist}.`:'.')]];
+  const Q={fire:[['Ser du rök eller lågor? Finns det någon kvar inne?',['Det kommer mycket svart rök, jag vet inte om alla har kommit ut.','Jag ser lågor genom fönstret. Alla har gått ut tror jag.','Det ryker kraftigt men jag ser ingen eld.']]],
+    alarm:[['Är det ett automatlarm eller ser du något själv?',['Det är larmet som tjuter, jag ser ingen rök.','Larmet går, det luktar lite bränt i trapphuset.']]],
+    med:[['Är personen vaken och andas normalt?',['Hen är vaken men andas tungt och är blek.','Hen svarar knappt men andas.','Ja, vaken, men har väldigt ont.']],['Hur gammal är personen ungefär?',['Runt 70 år.','Kanske 30.','Hon är 84.','Han är i 50-årsåldern.']]],
+    car:[['Hur många fordon är inblandade? Sitter någon fast?',['Två bilar. En person sitter kvar och kommer inte ut.','Det är en bil, föraren har tagit sig ut själv.','Tre bilar, det läcker något på vägen.']]],
+    pol:[['Har någon vapen eller är någon hotfull just nu?',['Jag såg ingen kniv men han är väldigt aggressiv.','Jag tror att en av dem har en kniv.','Nej, men de skriker och bråkar fortfarande.']],['Kan du beskriva personen?',['Mörk jacka och keps, ungefär 25 år.','Lång man i grå hoodie.','Kvinna i röd jacka, ganska ung.']]],
+    hazard:[['Känner du någon lukt eller ser du något läcka?',['Det luktar väldigt starkt, det svider i ögonen.','Det läcker en vätska ut på marken.']]],
+    water:[['Ser du personen eller båten just nu?',['Jag ser honom i vattnet ungefär 20 meter ut!','Jag ser inte personen längre.']]],
+    tree:[['Hindrar det trafiken eller har det skadat någon?',['Det blockerar hela vägen, ingen skadad vad jag ser.','Bilarna kör runt, ingen verkar skadad.']]]};
+  for(const [q,a] of (Q[cat]||[]))L.push(['op',q],['in',pick(a)]);
+  if(cat!=='med'&&cat!=='alarm')L.push(['op','Är någon skadad?'],['in',pat?pick(['Ja, en person är skadad.','En person blöder och sitter ner.','Ja, någon ligger på marken.']):pick(['Nej, inte vad jag ser.','Jag tror inte det.'])]);
+  L.push(['op','Vad heter du och vilket nummer ringer du från?'],['in',`${pick(R()<.5?FNM:FNF)} ${pick(LNM)}, 07${Math.floor(R()*10)}-${100+Math.floor(R()*900)} ${10+Math.floor(R()*89)} ${10+Math.floor(R()*89)}.`],['op','Hjälp är på väg. Stanna i närheten och ring igen om något förändras.']);
+  inc.tr=L;return L}
 function callCreate(id){const c=(G.calls||[]).find(x=>x.id===id),m=document.getElementById('callModal');if(!c||!m)return;const inc=c.inc,ty=m.querySelector('#cmType').value.trim(),p=+m.dataset.p,msg=m.querySelector('#cmMsg');
   if(!ty){msg.textContent='Välj vilken händelse det gäller.';return}if(!p){msg.textContent='Sätt en prioritet.';return}
   const rk={};m.querySelectorAll('[data-ch]').forEach(s=>{if(s.value)rk[s.dataset.ch]=s.value});callMake(c,ty,p,m.querySelector('#cmDesc').value.trim(),rk);m.hidden=true;callUI();openInc(inc);sideDirty=true}
