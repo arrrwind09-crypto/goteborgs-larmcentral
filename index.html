@@ -4022,7 +4022,7 @@ function dqHTML(inc){const q=inc&&inc.dq;if(!q)return'';const v=G.vehicles.find(
 const VOX={q:[],busy:false,voice:null,hiss:null};
 function voxVoice(){if(VOX.voice)return VOX.voice;try{const L=speechSynthesis.getVoices();VOX.voice=L.find(v=>/^sv/i.test(v.lang))||null}catch(_){}return VOX.voice}
 try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{VOX.voice=null;voxVoice()}}catch(_){}
-const voxText=t=>String(t).replace(/<[^>]+>/g,'').replace(/\b(\d) (\d\d)-(\d\d)(\d\d)\b/g,'$1 $2, $3 $4').replace(/\b(\d\d)-(\d\d)(\d\d)\b/g,'$1, $2 $3').replace(/\b5-0\b/g,'fem noll').replace(/[–—]/g,',').replace(/\bSVLC\b/g,'S V L C').replace(/\bRLC\b/g,'R L C').replace(/\bLC\b/g,'L C').replace(/\bPIC\b/g,'pick');
+const voxText=t=>String(t).replace(/<[^>]+>/g,'').replace(/\b(\d) (\d\d)-(\d\d)(\d\d)\b/g,'$1 $2, $3 $4').replace(/\b(\d\d)-(\d\d)(\d\d)\b/g,'$1, $2 $3').replace(/\b5-0\b/g,'fem noll').replace(/(^|[^\d:.,])(\d\d)-(\d\d)\b/g,'$1$2 $3').replace(/(^|[^\d:.,\s]|[^\d]\s)(\d\d)(\d\d)(?![\d:])/g,'$1$2 $3').replace(/[–—]/g,',').replace(/\bSVLC\b/g,'S V L C').replace(/\bRLC\b/g,'R L C').replace(/\bLC\b/g,'L C').replace(/\bPIC\b/g,'pick');
 function voxStatic(on){if(!AU.ready||!actx)return;const t=actx.currentTime+.01;try{nBurst(t,.16,2600,1400,.05*AUD.vol,'bandpass',1.4);if(on&&!VOX.hiss){const A=actx,s=A.createBufferSource();s.buffer=AU.noise;s.loop=true;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.8;const g=A.createGain();g.gain.value=.012*AUD.vol;s.connect(f).connect(g).connect(AU.fx);s.start();VOX.hiss=s}else if(!on&&VOX.hiss){VOX.hiss.stop();VOX.hiss=null}}catch(_){}}
 function voxNext(){if(VOX.busy||!VOX.q.length)return;const it=VOX.q.shift();let u;try{u=new SpeechSynthesisUtterance(voxText(it.t))}catch(_){return}const vc=voxVoice();if(vc)u.voice=vc;u.lang='sv-SE';u.rate=it.lc?1.08:1.15;u.pitch=it.lc?1.05:.85;u.volume=Math.min(1,.4+AUD.vol*.6);
   VOX.busy=true;voxStatic(true);const done=()=>{VOX.busy=false;voxStatic(false);setTimeout(voxNext,250)};u.onend=done;u.onerror=done;try{speechSynthesis.speak(u)}catch(_){done()}}
@@ -4034,29 +4034,55 @@ setInterval(()=>{try{if((speed===0||!AUD.on||!AUD.voice)&&(VOX.busy||VOX.q.lengt
 // ===================== Levande stad: civil trafik som väjer för utryckningsfordon =====================
 const CIV={L:[],col:['#d9dde0','#2b2f33','#8b949c','#5a6670','#b8bec3','#1f3550','#7a1f22','#e8e6df','#3d4a3a','#2f3f63']};
 const civOK=e=>ECL[e]<20&&(ECL[e]%10)<=3;
+const civWrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function civTarget(){const h=hourF(),wk=isWeekend();const f=h<5?.12:h<6.5?.3:h<7?.6:h<9?(wk?.6:1):h<15.5?.75:h<18.5?(wk?.7:1):h<22?.55:.3;return Math.round(70*f)}
-function civEdge(c,e,from){c.e=e;c.from=from;const P=[[NX[from],NY[from]]].concat(edgePts(e,from)),cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));c.P=P;c.cum=cum;c.len=Math.max(.5,cum[cum.length-1]);c.s=0}
+// ruttplanering: A* över vägnätet (enkelriktat respekteras, större vägar föredras)
+const CA={stamp:0};
+function civAstar(s,t,ban){if(!CA.g){CA.g=new Float32Array(NN);CA.st=new Int32Array(NN);CA.cl=new Int32Array(NN);CA.pe=new Int32Array(NN)}const st=++CA.stamp,g=CA.g,S=CA.st,C=CA.cl,pe=CA.pe,H=[],tx=NX[t],ty=NY[t];
+  const push=(f,n)=>{H.push([f,n]);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+  g[s]=0;S[s]=st;push(0,s);let exp=0;
+  while(H.length){const [,u]=pop();if(C[u]===st)continue;C[u]=st;if(u===t)break;if(++exp>9000)return null;
+    for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k];if(!civOK(e)||u===s&&e===ban)continue;const fw=EA[e]===u,w=fw?EB[e]:EA[e];if(w===u||EDIR[e]===1&&!fw||EDIR[e]===2&&fw)continue;
+      const ng=g[u]+EW[e];if(S[w]!==st||ng<g[w]){g[w]=ng;S[w]=st;pe[w]=e;push(ng+Math.hypot(NX[w]-tx,NY[w]-ty)/2,w)}}}
+  if(C[t]!==st)return null;const out=[];let u=t,guard=0;while(u!==s&&guard++<5000){const e=pe[u],p=EA[e]===u?EB[e]:EA[e];out.push([e,p]);u=p}return out.reverse()}
+function civDest(from,box){for(let k=0;k<200;k++){const e=Math.floor(Math.random()*EC);if(!civOK(e))continue;const n=Math.random()<.5?EA[e]:EB[e],d=Math.hypot(NX[n]-NX[from],NY[n]-NY[from]);if(d<350||d>2200)continue;
+    if(box&&k<120&&(NX[n]<box[0]||NX[n]>box[2]||NY[n]<box[1]||NY[n]>box[3]))continue;return n}return -1}
+function civPlan(c,from,box,tail,ban){for(let k=0;k<4;k++){const t=civDest(from,box);if(t<0)continue;const R=civAstar(from,t,ban);if(!R||!R.length)continue;
+    const P=tail&&tail.length?tail.slice():[[NX[from],NY[from]]],cum=[0];for(let j=1;j<P.length;j++)cum.push(cum[j-1]+Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));const lim=[];for(const [e,n] of R){lim.push([cum[cum.length-1],[17,13,11,8.5][ECL[e]%10],P.length-1]);for(const p of edgePts(e,n)){const q=P[P.length-1];P.push(p);cum.push(cum[cum.length-1]+Math.hypot(p[0]-q[0],p[1]-q[1]))}}
+    if(tail&&tail.length&&lim.length)lim[0][0]=0;c.P=P;c.cum=cum;c.len=cum[cum.length-1];c.lim=lim;c.li=0;c.end=t;c.lastE=R[R.length-1][0];c.t0=tail&&tail.length?cum[tail.length-1]:0;c.first=lim.length>1?lim[1][0]:c.len;return true}return false}
+function civAt(c,s){const cum=c.cum;s=Math.max(0,Math.min(c.len,s));let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const a=c.P[lo],b=c.P[hi],sl=Math.max(.001,cum[hi]-cum[lo]),u=(s-cum[lo])/sl;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+const civAng=(c,s0,s1)=>{const a=civAt(c,s0),b=civAt(c,s1);return Math.atan2(b[1]-a[1],b[0]-a[0])};
 function civSpawn(x0,y0,x1,y1){for(let k=0;k<60;k++){const e=Math.floor(Math.random()*EC);if(!civOK(e))continue;const mx=(NX[EA[e]]+NX[EB[e]])/2,my=(NY[EA[e]]+NY[EB[e]])/2;if(mx<x0||mx>x1||my<y0||my>y1)continue;
-    const fw=EDIR[e]===1?true:EDIR[e]===2?false:Math.random()<.5,cl=ECL[e]%10,c={v:[22,15,12,10][cl]*(0.8+Math.random()*.35),col:RND(CIV.col),L:4.2+Math.random()*.9,yl:0,sp:0};
-    civEdge(c,e,fw?EA[e]:EB[e]);c.s=Math.random()*c.len;c.sp=c.v;CIV.L.push(c);return}}
-function civNext(c){const n=c.from===EA[c.e]?EB[c.e]:EA[c.e],opts=[];for(let k=deg[n];k<deg[n+1];k++){const e=ADJ[k];if(e===c.e||!civOK(e))continue;const fw=EA[e]===n;if(EDIR[e]===1&&!fw||EDIR[e]===2&&fw)continue;opts.push(e)}
-  if(!opts.length)return false;civEdge(c,RND(opts),n);return true}
-function civPos(c){let k=1;while(k<c.cum.length-1&&c.cum[k]<c.s)k++;const a=c.P[k-1],b=c.P[k],sl=Math.max(.01,c.cum[k]-c.cum[k-1]),u=Math.max(0,Math.min(1,(c.s-c.cum[k-1])/sl));
-  const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),off=1.8+(c.yl||0)*2.2,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;return[x-Math.sin(ang)*off,y+Math.cos(ang)*off,ang]}
-function civTick(dt,x0,y0,x1,y1){if(dt<=0)return;const emg=G.vehicles.filter(v=>v.path&&v.path.length&&!VEH[v.type].fly&&((v.status===2&&v.prio===1)||(v.status===5&&v.tprio===1)));
-  for(let i=CIV.L.length-1;i>=0;i--){const c=CIV.L[i],[px,py]=civPos(c);let yt=false;for(const v of emg)if(Math.abs(v.x-px)<45&&Math.abs(v.y-py)<45){yt=true;break}
-    c.yl+=((yt?1:0)-c.yl)*Math.min(1,dt*3);const want=c.v*(yt?.15:1);c.sp+=(want-c.sp)*Math.min(1,dt*1.5);c.s+=c.sp*dt;
-    let g=0;while(c.s>=c.len&&g++<6){const over=c.s-c.len;if(!civNext(c)){c.dead=1;break}c.s=over}
-    if(c.dead||px<x0-300||px>x1+300||py<y0-300||py>y1+300)CIV.L.splice(i,1)}}
+    const from=EDIR[e]===1?EA[e]:EDIR[e]===2?EB[e]:(Math.random()<.5?EA[e]:EB[e]),c={v:.85+Math.random()*.3,col:RND(CIV.col),L:4.2+Math.random()*.9,yl:0,sp:0};
+    if(!civPlan(c,from,[x0-400,y0-400,x1+400,y1+400]))return;c.s=Math.random()*c.first*.9;c.sp=c.v*10;const p=civAt(c,c.s);c.x=p[0];c.y=p[1];c.hd=civAng(c,c.s-4,c.s+4);CIV.L.push(c);return}}
+function civTick(dt,x0,y0,x1,y1){if(dt<=0)return;dt=Math.min(dt,1);const emg=G.vehicles.filter(v=>v.path&&v.path.length&&!VEH[v.type].fly&&((v.status===2&&v.prio===1)||(v.status===5&&v.tprio===1)));
+  for(let i=CIV.L.length-1;i>=0;i--){const c=CIV.L[i];
+    // hastighetsgräns för vägen bilen är på just nu
+    while(c.li<c.lim.length-1&&c.s>=c.lim[c.li+1][0])c.li++;let want=c.lim[c.li][1]*c.v;
+    // saktar in före svängar: jämför riktningen nu med riktningen en bit fram
+    const a0=civAng(c,c.s,c.s+6),a1=civAng(c,c.s+12,c.s+22),turn=Math.abs(civWrap(a1-a0));c.blk=c.s+12<c.len&&turn>.6?Math.sign(civWrap(a1-a0)):0;if(c.s+12<c.len)want=Math.min(want,Math.max(3.5,want*(1-.75*Math.min(1,turn/1.4))));
+    // väjer för utryckningsfordon
+    let yt=false;for(const v of emg)if(Math.abs(v.x-c.x)<45&&Math.abs(v.y-c.y)<45){yt=true;break}if(yt)want=Math.min(want,2);
+    // håller avstånd till bilen framför
+    const ch=Math.cos(c.hd),sh=Math.sin(c.hd);for(const o of CIV.L){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y;if(Math.abs(dx)>14||Math.abs(dy)>14)continue;const al=dx*ch+dy*sh,la=Math.abs(-dx*sh+dy*ch);
+      if(al>0&&al<12&&la<2.4&&Math.abs(civWrap(o.hd-c.hd))<1.2)want=Math.min(want,al<6.5?0:o.sp*.9)}
+    c.brk=want<c.sp-.8;c.yl+=((yt?1:0)-c.yl)*Math.min(1,dt*3);const acc=want>c.sp?2.5:5;c.sp+=Math.max(-acc*dt,Math.min(acc*dt,want-c.sp));c.s+=c.sp*dt;
+    if(c.s>=c.len-12){const a=Math.max(0,c.len-30),tail=[civAt(c,a)];for(let j=0;j<c.P.length;j++)if(c.cum[j]>a)tail.push(c.P[j]);const s0=c.s;if(!civPlan(c,c.end,[x0-400,y0-400,x1+400,y1+400],tail,c.lastE)){if(c.s>=c.len-.5){CIV.L.splice(i,1);continue}}else c.s=s0-a}
+    // mjuk sväng: position som medel av punkter före och efter (rundar hörn) och riktning som vrids gradvis
+    const p=civAt(c,c.s-3.5),q=civAt(c,c.s+3.5),ang=Math.atan2(q[1]-p[1],q[0]-p[0]);c.hd+=civWrap(ang-c.hd)*Math.min(1,dt*5);
+    const off=1.8+c.yl*2.2;c.x=(p[0]+q[0])/2-Math.sin(c.hd)*off;c.y=(p[1]+q[1])/2+Math.cos(c.hd)*off;
+    if(c.x<x0-300||c.x>x1+300||c.y<y0-300||c.y>y1+300)CIV.L.splice(i,1)}}
 function drawCiv(fdt){if(!G||G.shiftOff)return;const z=cam.z;if(z<.35||speed>8){if(z<.35)CIV.L.length=0;return}
   const hw=cw/2/z,hh=ch/2/z,x0=cam.x-hw,x1=cam.x+hw,y0=cam.y-hh,y1=cam.y+hh,tgt=Math.min(civTarget(),Math.round(hw*hh/1800));
-  if(CIV.L.length<tgt)for(let k=0;k<3;k++)civSpawn(x0,y0,x1,y1);while(CIV.L.length>tgt+15)CIV.L.shift();
+  if(CIV.L.length<tgt)civSpawn(x0,y0,x1,y1);while(CIV.L.length>tgt+15)CIV.L.shift();
   civTick(fdt*Math.max(0,speed),x0,y0,x1,y1);const night=hourF()<6||hourF()>21;
-  for(const c of CIV.L){const [x,y,a]=civPos(c),[sx,sy]=toScreen(x,y);if(sx<-20||sx>cw+20||sy<-20||sy>ch+20)continue;const l=Math.max(5,c.L*z*1.15),w=Math.max(2.2,1.85*z*1.15);
+  for(const c of CIV.L){const [sx,sy]=toScreen(c.x,c.y),a=c.hd;if(sx<-20||sx>cw+20||sy<-20||sy>ch+20)continue;const l=Math.max(5,c.L*z*1.15),w=Math.max(2.2,1.85*z*1.15);
     ctx.save();ctx.translate(sx,sy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-l/2+1,-w/2+1,l,w);ctx.fillStyle=c.col;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-l/2,-w/2,l,w,Math.min(2.5,w*.3));else ctx.rect(-l/2,-w/2,l,w);ctx.fill();
     ctx.fillStyle='rgba(20,30,40,.75)';ctx.fillRect(l*.05,-w*.38,l*.18,w*.76);ctx.fillRect(-l*.38,-w*.36,l*.12,w*.72);
     if(night){ctx.fillStyle='rgba(255,244,200,.9)';ctx.fillRect(l/2-1.2,-w*.42,1.2,w*.22);ctx.fillRect(l/2-1.2,w*.2,1.2,w*.22)}
-    if(c.sp<1.2||c.yl>.5){ctx.fillStyle='rgba(255,40,30,.9)';ctx.fillRect(-l/2,-w*.42,1,w*.22);ctx.fillRect(-l/2,w*.2,1,w*.22)}ctx.restore()}}
+    if(c.sp<1.2||c.yl>.5||c.brk){ctx.fillStyle='rgba(255,40,30,.9)';ctx.fillRect(-l/2,-w*.42,1,w*.22);ctx.fillRect(-l/2,w*.2,1,w*.22)}
+    if(c.blk&&Math.floor(performance.now()/380)%2){ctx.fillStyle='rgba(255,170,30,.95)';const yy=c.blk>0?w/2-1.2:-w/2;ctx.fillRect(l/2-1.6,yy,1.6,1.2);ctx.fillRect(-l/2,yy,1.6,1.2)}ctx.restore()}}
 // fler evenemang
 EVDEF.push({k:'lisesommar',n:'Sommarsäsong på Liseberg',la:57.6953,lo:11.9917,m:[4,5,6,7,8],d:[0,1,2,3,4,5,6],h:[11,23],p:.6,v:'ca 25 000 besökare'},
   {k:'kalas',n:'Kulturkalaset i centrala Göteborg',la:57.6969,lo:11.9799,m:[7],d:[3,4,5,6],h:[12,24],p:.7,v:'ca 50 000 besökare'},
