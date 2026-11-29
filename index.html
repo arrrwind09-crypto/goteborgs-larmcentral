@@ -2269,8 +2269,8 @@ function makeReq(inc,v,type){const R=G.reqs||(G.reqs=[]);const q={id:G.id++,inc:
 // sannolikheten styrs av hur många enheter som är på plats: ensam patrull ber oftast larmcentralen, flera enheter slår själva
 function reqChance(inc,types){const n=G.vehicles.filter(v=>v.inc===inc.id&&types.includes(v.type)).length;return n<=1?.65:n===2?.38:n===3?.2:.08}
 function reqOnArrive(v,inc){if(!inc||inc.reqd||inc.rep||inc.falsk||!myOrg(v))return;const cat=INCCAT[inc.k];
-  if(['POL','YB','BUSS','DOG'].includes(v.type)&&(cat==='pol'||cat==='car')&&inc.k!=='eventcover'){const p=reqChance(inc,['POL','YB','BUSS','DOG','INS']);inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+20+Math.random()*90,inc:inc.id,v:v.id,type:cat==='car'||['pursuit','dogdrugs'].includes(inc.k)?'trafik':'person'})}
-  else if(['AMB','LVA','NEO','PIV'].includes(v.type)&&cat==='med'){const p=reqChance(inc,['AMB','LVA','NEO','PIV','DOC','DIM','HKP','PLE'])*.85;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+30+Math.random()*120,inc:inc.id,v:v.id,type:'journal'})}}
+  if(['POL','YB','BUSS','DOG'].includes(v.type)&&(cat==='pol'||cat==='car')&&inc.k!=='eventcover'){const p=reqChance(inc,['POL','YB','BUSS','DOG','INS'])*.25;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+20+Math.random()*90,inc:inc.id,v:v.id,type:cat==='car'||['pursuit','dogdrugs'].includes(inc.k)?'trafik':'person'})}
+  else if(['AMB','LVA','NEO','PIV'].includes(v.type)&&cat==='med'){const p=reqChance(inc,['AMB','LVA','NEO','PIV','DOC','DIM','HKP','PLE'])*.3;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+30+Math.random()*120,inc:inc.id,v:v.id,type:'journal'})}}
 // patrullen stoppar själv ett fordon (trafikkontroll)
 function stopTick(){if(G.t<(G.stopT||0))return;G.stopT=G.t+60;if(!myT('POL'))return;if(Math.random()>.05*G.rate)return;
   const c=G.vehicles.filter(v=>v.type==='POL'&&v.status===1&&!v.inc&&v.path.length&&patrolling(v)&&free(v)&&NAMEOF[v.node]>=0&&OK[v.node]);if(!c.length)return;const v=RND(c),def=INCK.stop,n=v.node,g=nodeGeom(n);
@@ -3391,7 +3391,7 @@ function audTick(){if(!AU.ready||!G)return;const A=actx,t=A.currentTime,on=AUD.o
   if(AUD.train&&zf>.5&&t>AU.nextTrain){let best=1e9;for(const s of TRAIN_ST)best=Math.min(best,Math.hypot(s.x-cam.x,s.y-cam.y));if(best<900){trainEvent(Math.pow(zf,1.3)*(1-best/900)*.9);AU.nextTrain=t+25+Math.random()*35}else AU.nextTrain=t+4}
   // sirener: bara prio 1 under dagtid, starkast nära skärmens mitt och inzoomat
   const want=new Map();
-  if(AUD.siren&&day){const diag=Math.hypot(cw/2,ch/2)||1,C=[];
+  if(AUD.siren&&day&&speed>0&&!G.shiftOff){const diag=Math.hypot(cw/2,ch/2)||1,C=[];
     for(const v of G.vehicles){if(v.status!==2||v.prio!==1||VEH[v.type].fly||!v.path.length||(v.wait&&G.t<v.wait)||!myOrg(v))continue;const [sx,sy]=toScreen(v.x,v.y);if(sx<-150||sy<-150||sx>cw+150||sy>ch+150)continue;
       const prox=Math.max(0,1-Math.hypot(sx-cw/2,sy-ch/2)/diag*.9);C.push({v,sx,prox,lv:Math.pow(zf,1.7)*prox})}
     C.sort((a,b)=>b.lv-a.lv);for(const c of C.slice(0,4))if(c.lv>.003)want.set(c.v.id,c)}
