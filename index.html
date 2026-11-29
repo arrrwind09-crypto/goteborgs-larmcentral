@@ -3338,7 +3338,7 @@ function trainEvent(level){const A=actx,t=A.currentTime+.05,dur=13,s=A.createBuf
   if(Math.random()<.7){[[659,0],[523,.45],[784,.9]].forEach(([f,d])=>note(t+dur+.4+d,f,.8,.06*level,'sine'))}}
 // ---- sirener: polisen yelp, ambulansen wail, räddningstjänsten tvåton ----
 // ---- inspelade sirener ----
-const SIRDATA=/*SIRENS*/null;
+const SIRDATA={"pol":"ljud/pol.mp3","amb":"ljud/amb.mp3","doc":"ljud/doc.mp3"};
 // vilken siren: polisen = polis, vårdambulans och lättvårdsambulans = ambulans, övriga ambulansfordon och räddningstjänsten = akutläkare
 const sirKind=v=>{const o=orgOf(v.type);return o==='pol'?'pol':o==='amb'&&(v.type==='AMB'||v.type==='LVA')?'amb':'doc'};
 // putsning: mono, tydligaste avsnittet (högst jämn ljudnivå), normaliserad nivå och mjuk övergång så att den loopar utan klick
