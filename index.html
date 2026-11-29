@@ -1538,8 +1538,8 @@ function spawn(){if(evSpawn())return;
   const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.2:sz(d)>=4?.55:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
-  const inc=Object.assign(buildInc(def),{id:G.id++,k:def.k,created:G.t,prio:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
-  inc.trueP=def.prio;if(G.selfPrio)inc.prio=0;
+  const inc=Object.assign(buildInc(def),{id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
+  inc.trueP=isFireK(def.k)?1:def.prio;if(G.selfPrio)inc.prio=0;
   initVis(inc);G.incidents.push(inc);if(def.k==='pursuit')startChase(inc);afterSpawn(inc,def);
   log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}, ${inc.dist}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}, ${inc.dist}.`);
   beep();sideDirty=true;
@@ -1899,7 +1899,7 @@ function outcome(inc){if(inc.falsk)return null;const k=inc.k,amb=firstOf(inc,['A
   if(inc.underP)txt=(txt?txt+' ':'')+`Ärendet hade prioriterats som prio ${inc.setP} men var prio ${inc.trueP}.`;
   if(!txt)return null;const st=G.st||(G.st=newStats());st.out[good?'good':'bad']++;if(k==='heart')st.ca[good?0:1]++;return{txt,good}}
 // ---- egen prioritering ----
-function setPrio(inc,p){if(!inc||inc.prio)return;inc.prio=p;inc.setP=p;if(p>inc.trueP)inc.underP=true;else if(p<inc.trueP)inc.overP=true;
+function setPrio(inc,p){if(!inc||inc.prio)return;if(p>1&&isFireK(inc.k)){p=1;log('Larmcentralen: Bränder larmas alltid som prio 1.')}inc.prio=p;inc.setP=p;if(p>inc.trueP)inc.underP=true;else if(p<inc.trueP)inc.overP=true;
   const st=G.st||(G.st=newStats());st.pr[inc.underP?'under':inc.overP?'over':'ok']++;log(`Larmcentralen: ${INCK[inc.k].name}, ${inc.addr} prioriteras som prio ${p}.`);sideDirty=true}
 function prioUpgrade(inc){if(inc.underP&&inc.prio!==inc.trueP){inc.prio=inc.trueP;for(const v of G.vehicles)if(v.inc===inc.id&&v.status===2)v.prio=inc.trueP;log(`${inc.fa||'Första enhet'}: Läget är allvarligare än larmet angav, uppgraderar till prio ${inc.trueP}.`)}}
 // ---- radiotrafik: enhet som inte kvitterar larmet ----
@@ -2069,8 +2069,8 @@ function evTick(){const day=Math.floor((G.t0+G.t-5*3600)/86400);if(G.evDay!==day
 function evSpawn(){const a=evActive().filter(e=>G.t>=e.from&&G.t<=e.to+1800);if(!a.length||Math.random()>.35)return false;const e=RND(a);if(!evBig(e)&&Math.random()>.25)return false;
   const pool=EVTYPES.map(k=>INCK[k]).filter(d=>d&&unlocked(d)&&timeW(d)>0);if(!pool.length)return false;const def=RND(pool);
   let n=-1;for(let k=0;k<40;k++){const c=POOL.any[Math.floor(Math.random()*POOL.any.length)];if(Math.hypot(NX[c]-e.x,NY[c]-e.y)<650){n=c;break}}if(n<0)n=nearestNode(e.x,e.y);
-  const g=nodeGeom(n),inc=Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:addrOf(n)+' (vid '+e.n.replace(/^(Konsert|Fotbollsmatch|Hockeymatch|Mässa) (på|i) /,'')+')',dist:districtOf(NX[n],NY[n]),onRoad:false,id:G.id++,k:def.k,created:G.t,prio:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
-  inc.trueP=def.prio;if(G.selfPrio)inc.prio=0;initVis(inc);G.incidents.push(inc);log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}.`);afterSpawn(inc,def);beep();sideDirty=true;return true}
+  const g=nodeGeom(n),inc=Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:addrOf(n)+' (vid '+e.n.replace(/^(Konsert|Fotbollsmatch|Hockeymatch|Mässa) (på|i) /,'')+')',dist:districtOf(NX[n],NY[n]),onRoad:false,id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
+  inc.trueP=isFireK(def.k)?1:def.prio;if(G.selfPrio)inc.prio=0;initVis(inc);G.incidents.push(inc);log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}.`);afterSpawn(inc,def);beep();sideDirty=true;return true}
 function evHTML(){const L=(G.ev||[]).filter(e=>G.t<=e.to);if(!L.length)return '';return `<h3>Evenemang i dag</h3>`+L.map(e=>`<div class="card"><div class="hd"><b>${e.n}</b><span class="spacer"></span><span class="price">${tod(e.from)}–${tod(e.to)}</span></div><div class="muted">${e.v}. ${G.t>=e.from?'Pågår nu – fler larm i området och trängre vägar.':'Polisen begär förstärkt bevakning en timme innan.'}</div><div class="row"><button class="btn sm" data-sbev="${G.ev.indexOf(e)}">Upprätta beredskapsplats</button></div></div>`).join('')}
 // ---- skiftbyte, personalbrist och övertid ----
 function shiftTick(){const idx=Math.floor((G.t0+G.t-7*3600)/43200);if(G.shIdx===undefined){G.shIdx=idx;return}if(idx===G.shIdx)return;G.shIdx=idx;const day=hourF()<12;
@@ -2890,6 +2890,20 @@ function visHTML(){const m=vMode(),opt=(k,t,d)=>`<button class="ivopt${m===k?' o
   return `<h4 class="isec">Fordonsvisning</h4><p class="ihint">Hur fordonen ser ut på kartan, i larmfönstrets fordonslista, på stationssidorna och i fordonsinfon.</p>
   <div class="ivopts">${opt('icons','Ikoner','Fordonen ovanifrån i tjänstens färger')}${opt('boxes','Rutor','Anropssignal i ruta – grön ledig, röd upptagen')}${opt('real','Bilder','Riktiga fordonsbilder med blåljus')}</div>
   <label class="ivchk"><input type="checkbox" data-isigns ${showSigns?'checked':''}> Visa anropssignaler under fordonen på kartan när man zoomat in</label>`}
+// ===================== Bränder är alltid prio 1 =====================
+const isFireK=k=>INCCAT[k]==='fire'||/brand|rök/i.test((INCK[k]||{}).name||'');
+// ===================== Bilder: prydliga uppställningar på skadeplatsen =====================
+// sidobilderna är breda, så i stället för att tryckas isär som cirklar ställs de upp i rader bredvid varandra
+function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_trans':null),S=key&&VIMG[key];if(!S)return null;
+  const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1);const H=W*S.h/S.w;let ox=0;
+  if(v.type==='BOAT'){const Wt=Math.max(34,Math.min(80,len*2.3))*.85;W=Wt*2.1;ox=-W/2+Wt/2}return{W,H,ox}}
+function lineUp(list,z,out){const P=list.map(v=>{const [sx,sy]=toScreen(v.x,v.y);return{v,sx,sy,b:spriteBox(v,z)}}).filter(p=>p.b);if(!P.length)return;
+  P.sort((a,c)=>(TORDER[a.v.type]-TORDER[c.v.type])||String(a.v.name).localeCompare(String(c.v.name)));
+  const cx=P.reduce((s,p)=>s+p.sx,0)/P.length,cy=P.reduce((s,p)=>s+p.sy,0)/P.length,gap=4,cols=Math.max(1,Math.min(5,Math.ceil(Math.sqrt(P.length*1.6))));
+  const rows=[];for(let i=0;i<P.length;i+=cols)rows.push(P.slice(i,i+cols));
+  const rh=rows.map(r=>Math.max(...r.map(p=>p.b.H))+gap),tot=rh.reduce((s,h)=>s+h,0);let y=cy-tot/2;
+  rows.forEach((r,ri)=>{const w=r.reduce((s,p)=>s+p.b.W,0)+gap*(r.length-1);let x=cx-w/2;y+=rh[ri];
+    for(const p of r){out.set(p.v.id,[x+p.b.W/2+p.b.ox,y-rh[ri]*.38]);x+=p.b.W+gap}})}
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
@@ -3033,6 +3047,7 @@ function drawStationIcon(c,x,y,type,sel,sc){
   c.restore()}
 // ärendeikoner: en kartnål med symbol för typen av ärende; kanten visar läget (vit = ingen larmad, gul = enheter på väg, grön = arbete pågår)
 const INCCAT={stop:'pol',standby:'alarm',eventcover:'pol',ammonia:'hazard',powder:'hazard',treeroad:'tree',fireworks:'med',heatstroke:'med',hypo:'med',bin:'fire',alarm:'alarm',car:'fire',villa:'fire',apt:'fire',bigfire:'fire',forest:'tree',grass:'tree',explo:'fire',ware:'fire',gas:'hazard',chem:'hazard',chest:'med',breath:'med',stroke:'med',fall:'med',sick:'med',heart:'med',child:'med',shop:'pol',burg:'pol',drunk:'pol',indburg:'pol',fight:'pol',riot:'pol',shoot:'pol',armed:'pol',hostage:'pol',pursuit:'pol',flee:'pol',traffic:'car',severe:'car',multi:'car',water:'water',boat:'water',oil:'water',lift:'alarm',leak:'water',smoke:'fire',domestic:'pol',noise:'pol',fender:'car',deer:'car',seizure:'med',uncon:'med',psych:'med',elderly:'med',collapse:'hazard',tanker:'hazard',indfire:'fire',alarmres:'alarm',alarmind:'alarm',terrain:'med',heightfall:'med',lakedrown:'water',mc:'car',manhunt:'pol',lostchild:'pol',cashrob:'pol',shoresearch:'water',schoolfight:'pol',schoolthreat:'pol',schoolalarm:'alarm',schoolinj:'med',sqfight:'pol',drugdeal:'pol',suspect:'pol',pickpocket:'pol',crowdill:'med',crowdfight:'pol',lostkid:'pol',parkride:'med',dizzy:'med',fever:'med',backpain:'med',cut:'med',uti:'med',anxiety:'med',neonate:'med',homebirth:'med',lstheft:'pol',lsfight:'pol',lslob:'pol',lspdv:'pol',pdvschool:'pol',pdvcrowd:'pol',violent:'pol',lsshot:'pol',lob:'pol',nightfight:'pol',nightdrunk:'med',dogtrack:'pol',dogdrugs:'pol',barricade:'pol',raid:'pol',demo:'pol',carwater:'water',smokesearch:'tree',bomb:'hazard'};
+for(const k in INCK)if(INCCAT[k]==='fire'||/brand|rök/i.test(INCK[k].name||''))INCK[k].prio=1; // bränder är alltid prio 1
 Object.assign(INCCAT,{pdvschoolfalse:'pol',schoolbomb:'hazard',schoolfirealarm:'alarm',schoolknife:'pol',schoolallergy:'med',schoolchem:'hazard',schooltheft:'pol',schoolthreatsoc:'pol',carbomb:'hazard',ammo:'hazard',railpackage:'hazard',mallbomb:'hazard',blastdoor:'hazard',bikecrash:'med',graffiti:'pol',burglaralarm:'pol',harass:'pol',shopthreat:'pol',looseanimal:'pol',binroom:'fire',oilspill:'hazard',cattree:'tree',restalarm:'alarm',balcony:'fire',diabetic:'med',headinj:'med',abdominal:'med',childfever:'med',grenade:'hazard',detonation:'hazard',carburg:'pol',drunkdrive:'pol',trafhaz:'pol',trainhit:'med',trackperson:'pol',trainfire:'fire',stationthreat:'pol',stationill:'med',tramhit:'med',tramfight:'pol',busfire:'fire',aircraft:'hazard',airportthreat:'pol',ferryfight:'pol',quayfall:'water',ferrycar:'fire',portleak:'hazard',portinjury:'med',factory:'med',refinery:'hazard',tunnelcrash:'car',tunnelfire:'fire',bridgejump:'pol',parkassault:'pol',dogbite:'med',museumalarm:'alarm'});
 const ICOL={fire:'#d8392b',alarm:'#c8352a',tree:'#c9531f',hazard:'#d18f0f',med:'#178a49',pol:'#1f55b3',car:'#dd7413',water:'#1d78b3'};
 function drawIncIcon(c,x,y,cat,ring,pulse,prog,sel,unseen,prio,now){
@@ -3105,7 +3120,7 @@ function draw(now){
   const turn=10*Math.max(1,speed)*fdt,ADJ2=new Map();
   // fordon på plats står på sina riktiga platser vid byggnaden; på skärmen trycks de isär lite så att de inte ligger ovanpå varandra
   {const groups={};for(const v of G.vehicles)if(v.status===3&&v.inc&&v.park)(groups[v.inc]=groups[v.inc]||[]).push(v);
-   for(const id in groups){const P=groups[id].map(v=>{const [sx,sy]=toScreen(v.x,v.y),st=VSTYLE[v.sty||v.type];return{v,x:sx,y:sy,r:BOXV?25:vlenS(st,z)*.36}});
+   if(REALV&&!BOXV){for(const id in groups)lineUp(groups[id],z,ADJ2)}else for(const id in groups){const P=groups[id].map(v=>{const [sx,sy]=toScreen(v.x,v.y),st=VSTYLE[v.sty||v.type];return{v,x:sx,y:sy,r:BOXV?25:vlenS(st,z)*.36}});
      for(let it=0;it<14;it++)for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],q=P[j];let dx=q.x-a.x,dy=q.y-a.y,d=Math.hypot(dx,dy);const m=a.r+q.r;if(d<m){if(d<.01){dx=Math.cos(i*2.3+j);dy=Math.sin(i*2.3+j);d=1}const p=(m-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;q.x+=dx/d*p;q.y+=dy/d*p}}
      for(const p of P)ADJ2.set(p.v.id,[p.x,p.y])}}
   for(const v of G.vehicles){if(v.job||!(v.status===5||v.status===7)||!v.path.length||!myOrg(v))continue;
