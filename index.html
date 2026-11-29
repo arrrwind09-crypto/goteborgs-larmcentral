@@ -2987,25 +2987,66 @@ function drawSprite(c,v,x,y,key,len,lit,now,sel){const S=VIMG[key];if(!S)return 
  if(bb)bb.addEventListener('click',()=>{if(BOXV&&REALV&&rb)rb.click()})}
 // ===================== Räddningsbåt i läget Bilder (egenritad sidovy) =====================
 // aluminiumbåt med orange rand, rostfri båge och utombordare; för åt vänster som övriga bilder
-function drawBoatSide(c,x,y,W,hull,trailer){const H=W*.42;c.save();c.translate(x,y);
-  if(trailer){c.strokeStyle='#22282b';c.lineWidth=Math.max(1.2,H*.07);c.beginPath();c.moveTo(-W*.62,H*.2);c.lineTo(W*.42,H*.2);c.stroke();
-    c.fillStyle='#111';c.beginPath();c.arc(W*.02,H*.33,H*.17,0,7);c.fill();c.fillStyle='#9aa3a8';c.beginPath();c.arc(W*.02,H*.33,H*.07,0,7);c.fill();
-    c.fillStyle='#c0392b';c.fillRect(W*.4,H*.1,W*.04,H*.1)}
-  if(hull){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,H*.2,W*.48,H*.08,0,0,7);c.fill();
-    c.beginPath();c.moveTo(-W*.5,-H*.16);c.lineTo(W*.42,-H*.14);c.lineTo(W*.42,H*.12);c.lineTo(-W*.26,H*.12);c.quadraticCurveTo(-W*.45,H*.08,-W*.5,-H*.16);c.closePath();
-    const g=c.createLinearGradient(0,-H*.16,0,H*.12);g.addColorStop(0,'#eef1f3');g.addColorStop(.55,'#b8c0c5');g.addColorStop(1,'#7d868c');c.fillStyle=g;c.fill();c.strokeStyle='#4b5357';c.lineWidth=.8;c.stroke();
-    c.fillStyle='#e8601c';c.fillRect(-W*.45,-H*.03,W*.87,H*.05);c.fillStyle='#2f363a';c.fillRect(-W*.28,H*.07,W*.7,H*.05);
-    c.fillStyle='#d4dade';c.fillRect(-W*.04,-H*.36,W*.12,H*.22);c.fillStyle='rgba(150,195,230,.85)';c.fillRect(-W*.06,-H*.46,W*.09,H*.12);
-    c.strokeStyle='#e3e7ea';c.lineWidth=Math.max(1,H*.055);c.beginPath();c.moveTo(W*.18,-H*.14);c.lineTo(W*.22,-H*.62);c.lineTo(W*.33,-H*.62);c.lineTo(W*.36,-H*.14);c.stroke();
-    c.fillStyle='#3d4448';c.fillRect(W*.41,-H*.34,W*.11,H*.24);c.fillStyle='#2a2f32';c.fillRect(W*.44,-H*.1,W*.045,H*.34);c.fillStyle='#1e3a8a';c.fillRect(W*.43,H*.2,W*.07,H*.05)}
+// fören åt vänster (mot bilen), W = båtens längd i pixlar. hull = rita båten, trailer = rita släpet, water = båten ligger i vattnet
+function drawBoatSide(c,x,y,W,hull,trailer,lit,now,water,tilt){const H=W*.42,lw=v=>Math.max(.8,v);c.save();c.translate(x,y);if(tilt)c.rotate(tilt);
+  if(trailer){const fy=H*.2;
+    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(W*.02,H*.47,W*.52,H*.07,0,0,7);c.fill();
+    // dragstång och kopplingshuvud mot bilen
+    c.strokeStyle='#8f989d';c.lineWidth=lw(H*.07);c.lineCap='round';c.beginPath();c.moveTo(-W*.8,fy+H*.04);c.lineTo(-W*.42,fy);c.stroke();
+    c.fillStyle='#22282b';c.beginPath();c.arc(-W*.8,fy+H*.04,lw(H*.06),0,7);c.fill();c.fillStyle='#3a4246';c.fillRect(-W*.62,fy-H*.07,W*.06,H*.12);// stödhjul i upplyft läge
+    // galvad huvudbalk med ljus kant
+    const g=c.createLinearGradient(0,fy-H*.05,0,fy+H*.05);g.addColorStop(0,'#cfd6da');g.addColorStop(1,'#7c868b');c.fillStyle=g;c.fillRect(-W*.44,fy-H*.04,W*.9,H*.08);
+    // båtstöd och rullar
+    c.strokeStyle='#6e777c';c.lineWidth=lw(H*.045);for(const px of [-.32,-.12,.1,.3]){c.beginPath();c.moveTo(W*px,fy-H*.03);c.lineTo(W*(px+.03),fy-H*.13);c.stroke()}
+    c.fillStyle='#202628';for(const px of [-.3,-.1,.12,.32]){c.beginPath();c.arc(W*(px+.03),fy-H*.14,lw(H*.035),0,7);c.fill()}
+    // vinschpelare i fören
+    c.fillStyle='#8f989d';c.fillRect(-W*.45,fy-H*.32,W*.025,H*.3);c.fillStyle='#2a3033';c.beginPath();c.arc(-W*.437,fy-H*.32,lw(H*.04),0,7);c.fill();
+    // tandemhjul och stänkskärmar
+    for(const wx of [W*.02,W*.17]){c.fillStyle='#0f1213';c.beginPath();c.arc(wx,H*.36,H*.135,0,7);c.fill();c.fillStyle='#b9c1c5';c.beginPath();c.arc(wx,H*.36,H*.06,0,7);c.fill();c.fillStyle='#596267';c.beginPath();c.arc(wx,H*.36,H*.025,0,7);c.fill()}
+    c.fillStyle='#454d51';c.beginPath();c.moveTo(-W*.06,fy+H*.04);c.quadraticCurveTo(W*.095,H*.08,W*.25,fy+H*.04);c.lineTo(W*.25,fy+H*.07);c.quadraticCurveTo(W*.095,H*.12,-W*.06,fy+H*.07);c.closePath();c.fill();
+    // ljusbalk bak med röda och gula lyktor
+    c.fillStyle='#1d2224';c.fillRect(W*.42,fy-H*.1,W*.07,H*.12);c.fillStyle='#d0322a';c.fillRect(W*.425,fy-H*.085,W*.03,H*.05);c.fillStyle='#f2a516';c.fillRect(W*.457,fy-H*.085,W*.025,H*.05)}
+  if(hull){const top=-H*.1;
+    // skuggan av båten när den ligger på släpet
+    if(!water){c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(0,H*.06,W*.46,H*.05,0,0,7);c.fill()}
+    // skrov: djup V-botten, röd med mörkare underdel
+    const hp=()=>{c.beginPath();c.moveTo(-W*.5,top-H*.02);c.quadraticCurveTo(-W*.47,H*.07,-W*.3,H*.13);c.lineTo(W*.34,H*.12);c.lineTo(W*.4,H*.02);c.lineTo(W*.4,top);c.closePath()};hp();
+    const hg=c.createLinearGradient(0,top,0,H*.14);hg.addColorStop(0,'#e0442a');hg.addColorStop(.55,'#b72d1a');hg.addColorStop(1,'#5a1a12');c.fillStyle=hg;c.fill();c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=.7;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=lw(H*.02);c.beginPath();c.moveTo(-W*.42,H*.04);c.lineTo(W*.36,H*.05);c.stroke();// vattenlinje
+    // gummituber
+    c.lineCap='round';c.strokeStyle='#2c3336';c.lineWidth=H*.2;c.beginPath();c.moveTo(-W*.44,top-H*.04);c.quadraticCurveTo(-W*.36,top-H*.1,-W*.22,top-H*.08);c.lineTo(W*.36,top-H*.06);c.stroke();
+    c.strokeStyle='#5f696d';c.lineWidth=lw(H*.05);c.beginPath();c.moveTo(-W*.4,top-H*.12);c.quadraticCurveTo(-W*.33,top-H*.16,-W*.22,top-H*.14);c.lineTo(W*.34,top-H*.12);c.stroke();
+    // gul reflexrand och text på tuben
+    c.strokeStyle='#f2c014';c.lineWidth=lw(H*.035);c.beginPath();c.moveTo(-W*.3,top-H*.01);c.lineTo(W*.33,top);c.stroke();
+    if(W>60){c.fillStyle='#fff';c.font=`700 ${Math.max(5,H*.13)}px "IBM Plex Mono", monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText('RÄDDNING',W*.05,top-H*.075)}
+    // styrkonsol med vindruta
+    c.fillStyle='#d8dde0';c.beginPath();c.moveTo(-W*.08,top-H*.14);c.lineTo(-W*.06,top-H*.42);c.lineTo(W*.1,top-H*.42);c.lineTo(W*.12,top-H*.14);c.closePath();c.fill();c.strokeStyle='#8b9599';c.lineWidth=.6;c.stroke();
+    c.fillStyle='rgba(120,180,220,.85)';c.beginPath();c.moveTo(-W*.09,top-H*.42);c.lineTo(-W*.04,top-H*.62);c.lineTo(W*.06,top-H*.62);c.lineTo(W*.07,top-H*.42);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(-W*.06,top-H*.45);c.lineTo(-W*.03,top-H*.58);c.lineTo(-W*.01,top-H*.58);c.lineTo(-W*.04,top-H*.45);c.closePath();c.fill();
+    c.fillStyle='#20272a';c.fillRect(W*.13,top-H*.3,W*.06,H*.16);// säte
+    // rostfri A-båge med blåljus och antenn
+    c.strokeStyle='#e5e9eb';c.lineWidth=lw(H*.045);c.lineCap='round';c.beginPath();c.moveTo(W*.2,top-H*.14);c.lineTo(W*.23,top-H*.86);c.lineTo(W*.33,top-H*.86);c.lineTo(W*.35,top-H*.14);c.stroke();
+    c.strokeStyle='#d7dcde';c.lineWidth=.7;c.beginPath();c.moveTo(W*.31,top-H*.86);c.lineTo(W*.3,top-H*1.35);c.stroke();
+    c.fillStyle='#1a2a6e';c.fillRect(W*.235,top-H*.95,W*.085,H*.09);
+    if(lit){const on=Math.floor((now||0)/180)%2===0;c.fillStyle=on?'#6ea8ff':'#2649c9';c.fillRect(W*.24,top-H*.94,W*.075,H*.07);
+      if(on){c.save();c.globalCompositeOperation='lighter';const gx=W*.277,gy=top-H*.9,R=W*.45,rg=c.createRadialGradient(gx,gy,0,gx,gy,R);rg.addColorStop(0,'rgba(170,205,255,.95)');rg.addColorStop(.2,'rgba(70,130,255,.55)');rg.addColorStop(1,'rgba(30,90,255,0)');c.fillStyle=rg;c.fillRect(gx-R,gy-R,2*R,2*R);c.restore()}}
+    // utombordsmotor
+    const mx=W*.4;c.fillStyle='#14181a';c.beginPath();c.moveTo(mx,top-H*.02);c.lineTo(mx+W*.02,top-H*.36);c.quadraticCurveTo(mx+W*.07,top-H*.42,mx+W*.12,top-H*.34);c.lineTo(mx+W*.1,top-H*.02);c.closePath();c.fill();
+    c.fillStyle='#e5e9eb';c.fillRect(mx+W*.025,top-H*.25,W*.07,H*.035);c.fillStyle='#22282b';c.fillRect(mx+W*.035,top-H*.02,W*.035,H*.3);c.fillStyle='#3a4246';c.fillRect(mx+W*.025,H*.24,W*.055,H*.04);
+    // i vattnet: undre delen under ytan
+    if(water){c.save();hp();c.clip();c.fillStyle='rgba(18,55,80,.6)';c.fillRect(-W*.55,H*.05,W*1.2,H*.3);c.restore()}}
   c.restore()}
 function drawBoatReal(c,v,x,y,len,lit,now,sel){const T=VIMG.f_trans;if(!T||!T.n.complete||!T.n.naturalWidth)return false;
-  const Wt=Math.max(34,Math.min(80,len*2.3))*.85,Ht=Wt*T.h/T.w,Wb=Wt*1.05,bx=x+Wt*.5+Wb*.48,by=y+Ht*.08,BL=boatLaunch(v);
-  drawBoatSide(c,bx,by,Wb,!BL,true);
+  const Wt=Math.max(34,Math.min(80,len*2.3))*.85,Ht=Wt*T.h/T.w,Wb=Wt*1.05,bx=x+Wt*.5+Wb*.55,by=y+Ht*.1,BL=boatLaunch(v);
+  drawBoatSide(c,bx,by,Wb,!BL,true,lit,now,false,0);
   drawSprite(c,v,x,y,'f_trans',len,lit,now,sel);
-  if(BL){const [wx,wy]=toScreen(BL.wp[0],BL.wp[1]),f=BL.f,e=f*f*(3-2*f),bob=f>=1?Math.sin(now/700+BL.k)*2:0;
-    const px=bx+(wx-bx)*e,py=by+(wy-by)*e+bob;if(f>.4){c.save();c.globalAlpha=.35;c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.ellipse(px,py+Wb*.08,Wb*.55,Wb*.12,0,0,7);c.stroke();c.restore()}
-    drawBoatSide(c,px,py,Wb,true,false)}
+  if(BL){const [wx,wy]=toScreen(BL.wp[0],BL.wp[1]),f=BL.f,e=f*f*(3-2*f),inW=f>.55,bob=inW?Math.sin(now/650+BL.k)*1.6:0,tilt=inW?Math.sin(now/900+BL.k)*.035:0;
+    const px=bx+(wx-bx)*e,py=by+(wy-by)*e+bob;
+    if(inW){c.save();// svallvatten och bogvåg
+      c.globalAlpha=.5;c.fillStyle='#e8f2f6';c.beginPath();c.moveTo(px+Wb*.45,py+Wb*.06);c.lineTo(px+Wb*1.1,py+Wb*.02);c.lineTo(px+Wb*1.1,py+Wb*.12);c.closePath();c.fill();
+      c.globalAlpha=.35;c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();c.ellipse(px,py+Wb*.07,Wb*.58,Wb*.1,0,0,7);c.stroke();
+      c.globalAlpha=.6;c.beginPath();c.moveTo(px-Wb*.5,py+Wb*.04);c.quadraticCurveTo(px-Wb*.58,py+Wb*.08,px-Wb*.46,py+Wb*.1);c.stroke();c.restore()}
+    drawBoatSide(c,px,py,Wb,true,false,lit,now,inW,tilt)}
   return true}
 
 // ===================== Fordonsvisning (inställning) =====================
@@ -3430,7 +3471,7 @@ function audTick(){if(!AU.ready||!G)return;const A=actx,t=A.currentTime,on=AUD.o
   // sirener: bara prio 1 under dagtid, starkast nära skärmens mitt och inzoomat
   const want=new Map();
   if(AUD.siren&&day&&speed>0&&!G.shiftOff){const diag=Math.hypot(cw/2,ch/2)||1,C=[];
-    for(const v of G.vehicles){if(v.status!==2||v.prio!==1||VEH[v.type].fly||!v.path.length||(v.wait&&G.t<v.wait)||!myOrg(v)||behindEm(v))continue;const [sx,sy]=toScreen(v.x,v.y);if(sx<-150||sy<-150||sx>cw+150||sy>ch+150)continue;
+    for(const v of G.vehicles){if(!emSiren(v)||VEH[v.type].fly||!v.path.length||(v.wait&&G.t<v.wait)||!myOrg(v)||behindEm(v))continue;const [sx,sy]=toScreen(v.x,v.y);if(sx<-150||sy<-150||sx>cw+150||sy>ch+150)continue;
       const prox=Math.max(0,1-Math.hypot(sx-cw/2,sy-ch/2)/diag*.9);C.push({v,sx,prox,lv:Math.pow(zf,1.7)*prox})}
     C.sort((a,b)=>b.lv-a.lv);for(const c of C.slice(0,4))if(c.lv>.003)want.set(c.v.id,c)}
   for(const [id,vc] of AU.voices)if(!want.has(id)){killSiren(vc);AU.voices.delete(id)}
@@ -3508,8 +3549,10 @@ try{ARR.trampax=[.45,'grip',1]}catch(_){}
 setTimeout(()=>{for(const d of TRAM_INC)if(!INCCAT[d.k])INCCAT[d.k]=d.cat},0);
 
 // ===================== Sirener: i en kolonn har bara det främsta fordonet sirenen på =====================
+// prio 1: utryckning till larmet eller akut transport till sjukhus (ambulans med patient prio 1)
+const emSiren=v=>(v.status===2&&v.prio===1)||(v.status===5&&v.tprio===1);
 function behindEm(v){const c=Math.cos(v.hd||0),s=Math.sin(v.hd||0);
-  for(const u of G.vehicles){if(u===v||u.status!==2||u.prio!==1||!u.path.length||VEH[u.type].fly||(u.wait&&G.t<u.wait))continue;const dx=u.x-v.x,dy=u.y-v.y;if(Math.abs(dx)>60||Math.abs(dy)>60)continue;
+  for(const u of G.vehicles){if(u===v||!emSiren(u)||!u.path.length||VEH[u.type].fly||(u.wait&&G.t<u.wait))continue;const dx=u.x-v.x,dy=u.y-v.y;if(Math.abs(dx)>60||Math.abs(dy)>60)continue;
     const al=dx*c+dy*s,la=Math.abs(-dx*s+dy*c);if(al>2&&al<60&&la<10){const dh=Math.abs(Math.atan2(Math.sin((u.hd||0)-(v.hd||0)),Math.cos((u.hd||0)-(v.hd||0))));if(dh<.9)return true}}return false}
 
 // ===================== Fler stadsljud =====================
