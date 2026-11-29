@@ -2826,8 +2826,10 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
   if(t==='TRANS')return /Depå/i.test(lb)?'f_depa':'f_trans';if(t==='CMD')return'f_xc90';if(t==='ROBOT')return'f_leo';if(t==='CBRN')return'f_mcb';
   return null}
 // sned sidovy; spegelvänds så att fronten pekar åt färdriktningen. Blåljus: GIF-rutorna plus ett kraftigt blinkande sken.
+// stora fordon (brandbilar, lastväxlare, stegbilar) har längre ikonlängd – krymps så de passar ihop med bilarna
+const SPRSC={f_sl:.72,f_steg:.68,f_hav:.68,f_lv:.7,f_lvi:.7,f_mcb:.74,f_dyk:.85,f_trans:.85,f_leo:.85,f_depa:.85};
 function drawSprite(c,v,x,y,key,len,lit,now,sel){const S=VIMG[key];if(!S)return false;const im=lit&&S.b.length?S.b[Math.floor(now/S.ms)%S.b.length]:S.n;if(!im.complete||!im.naturalWidth)return false;
-  const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'||key==='p_hkp'?1.25:1),H=W*S.h/S.w,cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=S.fr?!v._flip:v._flip;
+  const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'||key==='p_hkp'?1.25:SPRSC[key]||1),H=W*S.h/S.w,cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=S.fr?!v._flip:v._flip;
   c.save();if(key!=='a_hkp'&&key!=='p_hkp'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+H*.32,W*.42,H*.12,0,0,7);c.fill()}
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;c.beginPath();c.ellipse(x,y+H*.3,W*.5,H*.2,0,0,7);c.stroke()}
   c.translate(x,y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,-W/2,-H*.62,W,H);c.restore();
