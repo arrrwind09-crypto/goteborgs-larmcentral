@@ -3407,7 +3407,7 @@ const zoomF=()=>Math.max(0,Math.min(1,(Math.log(cam.z)-Math.log(.03))/(Math.log(
 const TRAIN_ST=[[57.7089,11.9733,'Göteborg C'],[57.7287,12.0035,'Gamlestaden'],[57.6947,11.9935,'Liseberg station'],[57.6553,12.0158,'Mölndal C']].map(([la,lo,n])=>{const p=proj(la,lo);return{x:p[0],y:p[1],n}});
 function audInit(){if(AU.ready)return true;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(_){return false}
   const A=actx,mk=g=>{const n=A.createGain();n.gain.value=g;return n};
-  AU.master=mk(AUD.vol);AU.master.connect(A.destination);AU.city=mk(0);AU.sir=mk(1);AU.fx=mk(1);[AU.city,AU.sir,AU.fx].forEach(n=>n.connect(AU.master));
+  AU.master=mk(AUD.vol);AU.master.connect(A.destination);AU.city=mk(0);AU.sir=mk(.4);AU.fx=mk(1);[AU.city,AU.sir,AU.fx].forEach(n=>n.connect(AU.master));
   const len=A.sampleRate*3,wb=A.createBuffer(1,len,A.sampleRate),bb=A.createBuffer(1,len,A.sampleRate),w=wb.getChannelData(0),br=bb.getChannelData(0);let last=0;
   for(let i=0;i<len;i++){w[i]=Math.random()*2-1;last=(last+.02*w[i])/1.02;br[i]=last*3.5}
   AU.noise=wb;AU.brown=bb;
