@@ -2892,18 +2892,25 @@ function visHTML(){const m=vMode(),opt=(k,t,d)=>`<button class="ivopt${m===k?' o
   <label class="ivchk"><input type="checkbox" data-isigns ${showSigns?'checked':''}> Visa anropssignaler under fordonen på kartan när man zoomat in</label>`}
 // ===================== Bränder är alltid prio 1 =====================
 const isFireK=k=>INCCAT[k]==='fire'||/brand|rök/i.test((INCK[k]||{}).name||'');
-// ===================== Bilder: prydliga uppställningar på skadeplatsen =====================
-// sidobilderna är breda, så i stället för att tryckas isär som cirklar ställs de upp i rader bredvid varandra
+// ===================== Bilder: fordonen står där de parkerat längs vägen =====================
+// varje fordon ritas på sin riktiga parkeringsplats (vägkanten); krockar två bilder skjuts de isär
+// bara längs vägens riktning, så att de står kvar på vägen som en kolonn i stället för att spridas ut
 function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_trans':null),S=key&&VIMG[key];if(!S)return null;
   const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1);const H=W*S.h/S.w;let ox=0;
   if(v.type==='BOAT'){const Wt=Math.max(34,Math.min(80,len*2.3))*.85;W=Wt*2.1;ox=-W/2+Wt/2}return{W,H,ox}}
-function lineUp(list,z,out){const P=list.map(v=>{const [sx,sy]=toScreen(v.x,v.y);return{v,sx,sy,b:spriteBox(v,z)}}).filter(p=>p.b);if(!P.length)return;
-  P.sort((a,c)=>(TORDER[a.v.type]-TORDER[c.v.type])||String(a.v.name).localeCompare(String(c.v.name)));
-  const cx=P.reduce((s,p)=>s+p.sx,0)/P.length,cy=P.reduce((s,p)=>s+p.sy,0)/P.length,gap=4,cols=Math.max(1,Math.min(5,Math.ceil(Math.sqrt(P.length*1.6))));
-  const rows=[];for(let i=0;i<P.length;i+=cols)rows.push(P.slice(i,i+cols));
-  const rh=rows.map(r=>Math.max(...r.map(p=>p.b.H))+gap),tot=rh.reduce((s,h)=>s+h,0);let y=cy-tot/2;
-  rows.forEach((r,ri)=>{const w=r.reduce((s,p)=>s+p.b.W,0)+gap*(r.length-1);let x=cx-w/2;y+=rh[ri];
-    for(const p of r){out.set(p.v.id,[x+p.b.W/2+p.b.ox,y-rh[ri]*.38]);x+=p.b.W+gap}})}
+function lineUp(list,z,out){const P=list.map(v=>{const [sx,sy]=toScreen(v.x,v.y),bx=spriteBox(v,z),h=v.park?v.park[2]:(v.hd||0);return{v,x:sx+(bx?bx.ox:0),y:sy-(bx?bx.H*.12:0),b:bx,h}}).filter(p=>p.b);if(P.length<2){for(const p of P)out.set(p.v.id,[p.x-p.b.ox,p.y+p.b.H*.12]);return}
+  // gemensam vägriktning (medel av dubbla vinkeln, så att fram/bak inte spelar roll)
+  let sx=0,sy=0;for(const p of P){sx+=Math.cos(2*p.h);sy+=Math.sin(2*p.h)}const ang=Math.atan2(sy,sx)/2,dx=Math.cos(ang),dy=Math.sin(ang),nx=-dy,ny=dx;
+  for(const p of P){p.t=p.x*dx+p.y*dy;p.u=p.x*nx+p.y*ny;p.t0=p.t}
+  P.sort((A,B)=>A.t-B.t||String(A.v.name).localeCompare(String(B.v.name)));
+  // placera i tur och ordning längs vägen; flytta bara framåt så mycket som behövs för att inte krocka
+  for(let i=1;i<P.length;i++){const B=P[i];for(let j=0;j<i;j++){const A=P[j],gw=(A.b.W+B.b.W)/2+2,gh=(A.b.H+B.b.H)/2+1,du=B.u-A.u,ex=du*nx,ey=du*ny;
+      if(Math.abs(ex+(B.t-A.t)*dx)>=gw||Math.abs(ey+(B.t-A.t)*dy)>=gh)continue;
+      let need=1e9;if(Math.abs(dx)>.02)need=Math.min(need,(gw+Math.abs(ex))/Math.abs(dx));if(Math.abs(dy)>.02)need=Math.min(need,(gh+Math.abs(ey))/Math.abs(dy));
+      if(B.t<A.t+need)B.t=A.t+need}}
+  // behåll gruppens mittpunkt där fordonen faktiskt står
+  const sh=P.reduce((s,p)=>s+p.t0-p.t,0)/P.length;
+  for(const p of P){const t=p.t+sh,x=t*dx+p.u*nx,y=t*dy+p.u*ny;out.set(p.v.id,[x-p.b.ox,y+p.b.H*.12])}}
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
