@@ -450,7 +450,7 @@ html,body{margin:0;height:100%}
 .ipane>*{flex:1;min-height:0}.ipane>.itop{flex:none}.ipane .itop{padding:6px 10px}.ipane .itop .ititle small,.ipane .iuser{display:none}.ipane .iside{width:150px;font-size:12px}
 .bbar .isplitb{border-radius:6px!important;width:auto!important;padding:0 10px;font:600 12px var(--body)!important;background:#eef1f3}.bbar .isplitb.on{background:#1d4468;color:#fff}
 /* gästläge */
-body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp="10"],body.guest .ratesel,body.guest [data-float],body.guest #guideBtn~.intrabtn{display:none!important}
+body.guest #intraBtn,body.guest #gameBtn,body.guest #shiftBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp="10"],body.guest .ratesel,body.guest [data-float],body.guest #guideBtn~.intrabtn{display:none!important}
 /* ===== intranätet: myndighetsutseende ===== */
 .ipage{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:#f2f3f5}
 .iclass{flex:none;background:#7d1c1c;color:#fff;font:600 10.5px/1.3 Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 14px;text-align:center}
@@ -554,6 +554,7 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
 #rq{border-bottom:1px solid #2a3a40;background:rgba(242,177,52,.08)}#rq[hidden]{display:none}
 .rqrow{padding:6px 10px;border-top:1px solid #22313a}.rqh{font-size:12.5px;color:#dbe6e8}.rqh small{font-family:var(--mono);color:#f2b134;margin-left:4px}.rqb{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .rqb button{background:#1b2629;border:1px solid #f2b134;color:#f2d38a;border-radius:4px;padding:3px 8px;font-size:12px;cursor:pointer}.rqb button:hover{background:#2a2412}
+.pnb{background:#c2392f;color:#fff;border-radius:8px;padding:0 5px;margin-left:5px;font:700 10px var(--mono)}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn,#snd{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -1643,9 +1644,9 @@ function buildInc(def){
 // stort larm = kräver sex enheter eller fler från början
 const isBig=d=>Object.values(d.req).reduce((a,n)=>a+n,0)>=6;
 function spawn(){if(evSpawn())return;
-  const nBig=G.incidents.filter(i=>isBig(INCK[i.k])).length,maxBig=(G.rate>=4?3:G.rate>=2?2:1)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
+  const nBig=G.incidents.filter(i=>!i.rep&&isBig(INCK[i.k])).length,maxBig=(G.rate>=4?4:G.rate>=2?3:2)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
   const pool=INC.filter(d=>unlocked(d)&&(!isBig(d)||nBig<maxBig)&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
-  const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.2:sz(d)>=4?.55:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
+  const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.7:sz(d)>=4?.6:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   const inc=Object.assign(buildInc(def),{id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
@@ -2886,8 +2887,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!
 // ===================== Larm efter läget: lediga resurser och belastning =====================
 // många pågående larm => bara mindre larm; lugnt och gott om lediga enheter => större larm kan komma; larm som inte går att bemanna blir sällsynta
 function capFactor(d){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length,s=Object.values(d.req).reduce((a,n)=>a+n,0),big=isBig(d);
-  let ok=1;for(const r of reqList(d)){const n=G.vehicles.filter(v=>r.types.includes(v.type)&&free(v)&&!homeOf(v).off).length;if(n<r.n){ok=Math.min(ok,.12)}else if(n<r.n*2)ok=Math.min(ok,.6)}
-  const fsh=freeShare(),load=act>=9||fsh<.35?(big?0:s>=4?.2:1.3):fsh<.5?(big?.3:s>=4?.6:1.15):fsh>.75?(big?5:s>=4?2.4:1):fsh>.6?(big?2.5:s>=4?1.6:1):1;return ok*load}
+  let ok=1;for(const r of reqList(d)){const n=G.vehicles.filter(v=>r.types.includes(v.type)&&free(v)&&!homeOf(v).off).length;if(n<r.n){ok=Math.min(ok,.12)}else if(n<r.n*2)ok=Math.min(ok,.85)}
+  const fsh=freeShare(),load=act>=14||fsh<.35?(big?0:s>=4?.2:1.3):fsh<.5?(big?.3:s>=4?.6:1.15):fsh>.75?(big?7:s>=4?2.6:1):fsh>.6?(big?3.5:s>=4?1.8:1):(big?1.3:1);return ok*load}
 // andel lediga släckbilar, ambulanser och radiobilar (räknas om högst en gång per speltimme-minut)
 let FSH={t:-1,v:1};function freeShare(){if(G.t-FSH.t<60&&FSH.t>=0)return FSH.v;const L=G.vehicles.filter(v=>['FIRE','AMB','POL'].includes(v.type)&&!homeOf(v).off&&!dayOff(v));FSH={t:G.t,v:L.length?L.filter(free).length/L.length:1};return FSH.v}
 
@@ -3759,6 +3760,50 @@ function gameUI(show,sum){let m=document.getElementById('gameModal');if(!m){m=do
     <div class="shact"><button class="shb" data-gm="close">Avbryt</button><button class="shb go" data-gm="go">Starta</button></div></div>`;m.hidden=false}
 setTimeout(()=>{const b=document.getElementById('gameBtn');if(b)b.onclick=()=>gameUI(true)},0);
 
+// ===================== Fler larmtyper: större olyckor och fler vardagslarm =====================
+const INC2=[
+  // större händelser (minst 6 enheter)
+  {k:'busscrash',name:'Bussolycka med många skadade',where:'road',prio:1,req:{FIRE:2,AMB:4,PLE:1,'DOC|DIM|HKP':1,POL:2,CMD:1},see:['DOC|DIM|HKP'],dur:110*MIN,pat:3,w:.5,cat:'car',calls:['En buss har kört av vägen och vält, det är massor av skadade människor!','Bussen har krockat med en lastbil, folk ligger på marken och flera sitter fast.']},
+  {k:'tunnelcrash',name:'Trafikolycka i tunnel',where:'road',prio:1,req:{FIRE:2,CMD:1,RIL:1,AMB:2,POL:2},dur:90*MIN,pat:2,w:.5,cat:'car',calls:['Det har varit en krock inne i tunneln, det ryker och trafiken står still.','Flera bilar har kört ihop i tunneln, en bil har börjat brinna!']},
+  {k:'schoolfire',name:'Brand i skola',where:'school',prio:1,req:{FIRE:3,LADDER:1,CMD:1,AMB:1,POL:1},dur:120*MIN,w:.5,cat:'fire',calls:['Det brinner i skolans matsal, vi utrymmer hela skolan!','Det kommer svart rök ur taket på skolan, alla elever är inte ute.']},
+  {k:'nursingfire',name:'Brand på äldreboende',where:'apt',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:3,PLE:1},dur:140*MIN,pat:2,w:.35,cat:'fire',calls:['Det brinner på äldreboendet, många boende kan inte gå själva!','Brandlarmet går och det ryker kraftigt i korridoren på avdelning 3.']},
+  {k:'gasexpl',name:'Gasexplosion i flerbostadshus',where:'apt',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:3,PLE:1,POL:2},dur:180*MIN,pat:3,w:.2,cat:'fire',calls:['Det small jättehögt, en hel vägg har rasat ut och det brinner!','Det har exploderat i trapphuset, fönster har blåst ut och folk skriker.']},
+  {k:'shipfire',name:'Brand ombord på fartyg',where:'water',prio:1,req:{FIRE:3,BOAT:1,CMD:1,RIL:1,AMB:1},dur:180*MIN,w:.25,cat:'fire',calls:['Det brinner ombord på ett fartyg vid kajen, besättningen har gått i land.','Det kommer rök ur maskinrummet på en färja vid terminalen.']},
+  {k:'indexpl',name:'Explosion i industrilokal',where:'indb',prio:1,req:{FIRE:3,CMD:1,RIL:1,AMB:3,PLE:1,POL:2},dur:180*MIN,pat:3,w:.2,cat:'fire',calls:['Det har exploderat i fabriken, flera arbetare är skadade!','En kraftig smäll i verkstaden, taket har delvis rasat och det brinner.']},
+  {k:'knifecrowd',name:'Knivattack i folkmassa',where:'crowd',prio:1,req:{POL:4,YB:1,AMB:3,PLE:1,'DOC|DIM|HKP':1},see:['DOC|DIM|HKP'],dur:120*MIN,pat:3,w:.2,cat:'pol',calls:['En man springer runt med en kniv och har huggit flera personer!','Det har varit en knivattack, tre personer ligger och blöder!']},
+  {k:'riot',name:'Upplopp med stenkastning',where:'night',prio:1,req:{POL:5,BUSS:2,YB:1,FIRE:1},dur:150*MIN,w:.3,cat:'pol',calls:['Ett stort gäng kastar sten mot bilar och har satt eld på en container.','Det är upplopp, ungdomar kastar sten mot bussarna och det brinner i soptunnor.']},
+  {k:'chemtruck',name:'Tankbil med farligt gods har vält',where:'road',prio:1,req:{FIRE:3,'C:KEM':1,CBRN:1,CMD:1,RIL:1,AMB:1,POL:2},dur:200*MIN,w:.2,cat:'hazard',calls:['En tankbil har vält på motorvägen, det läcker och luktar starkt kemiskt!','En lastbil med orangea skyltar har kört av vägen och det läcker vätska.']},
+  {k:'mallfire',name:'Brand i köpcentrum',where:'crowd',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:1,POL:2},dur:150*MIN,w:.25,cat:'fire',calls:['Det brinner i en butik i köpcentret, hela gallerian fylls med rök!','Brandlarmet går i köpcentret och det ryker ur ventilationen, massor av folk.']},
+  {k:'ferryground',name:'Passagerarfartyg på grund',where:'water',prio:1,req:{BOAT:1,DIVE:1,FIRE:2,CMD:1,AMB:2,POL:1},dur:160*MIN,pat:1,w:.15,cat:'water',calls:['Skärgårdsbåten har gått på grund, den lutar och det är många passagerare ombord.']},
+  {k:'massfood',name:'Matförgiftning, många sjuka',where:'school',prio:1,req:{AMB:4,PLE:1,'DOC|DIM|HKP':1,POL:1},see:['DOC|DIM|HKP'],dur:100*MIN,pat:3,w:.25,cat:'med',calls:['Ett tjugotal elever har kräkts och mår väldigt dåligt efter lunchen.','Många barn på förskolan har plötsligt blivit sjuka med kramper och kräkningar.']},
+  {k:'scaffold',name:'Byggnadsställning har rasat',where:'bld',prio:1,req:{FIRE:3,CMD:1,RIL:1,AMB:3,PLE:1,POL:1},dur:150*MIN,pat:2,w:.2,cat:'hazard',calls:['En byggnadsställning har rasat över trottoaren, folk ligger under den!']},
+  {k:'stormdamage',name:'Stormskador, träd över vägar och ledningar',where:'forest',prio:2,req:{FIRE:3,CMD:1,POL:2},dur:180*MIN,w:.3,cat:'tree',calls:['Flera träd har blåst ner över vägen och en elledning ligger på marken.']},
+  // vardagslarm
+  {k:'chimney',name:'Soteld i skorsten',where:'house',prio:1,req:{FIRE:2},dur:45*MIN,w:1.2,cat:'fire',calls:['Det sprakar och brinner i skorstenen, det kommer gnistor ur den!']},
+  {k:'garagefire',name:'Brand i garage',where:'res',prio:1,req:{FIRE:2,CMD:1},dur:60*MIN,w:.8,cat:'fire',calls:['Det brinner i ett garage, det står bilar där inne.']},
+  {k:'robbery',name:'Rån mot butik',where:'biz',prio:1,req:{POL:3,YB:1,DOG:1},dur:70*MIN,w:1,cat:'pol',calls:['Vi har precis blivit rånade, han hade en kniv och sprang mot parkeringen!','Två maskerade personer har rånat kiosken och flytt på moped.']},
+  {k:'cartheft',name:'Pågående bilstöld',where:'res',prio:2,req:{POL:2,DOG:1},dur:40*MIN,w:1.2,cat:'pol',calls:['Någon håller på att bryta upp en bil på parkeringen just nu.']},
+  {k:'overdose',name:'Misstänkt överdos',where:'res',prio:1,req:{AMB:1,POL:1},dur:45*MIN,pat:1,w:1.5,cat:'med',calls:['Min kompis har tagit något och andas jättekonstigt, han svarar inte!']},
+  {k:'dementia',name:'Försvunnen person med demens',where:'res',prio:2,req:{POL:2,DOG:1},dur:90*MIN,w:.8,cat:'pol',calls:['Min pappa som har demens har gått hemifrån, han har bara tofflor på sig.']},
+  {k:'bikeped',name:'Cyklist har kört på fotgängare',where:'road',prio:2,req:{AMB:1,POL:1},dur:40*MIN,pat:1,w:1.5,cat:'med',calls:['En cyklist körde rakt på en äldre dam, hon har slagit i huvudet.']},
+  {k:'dogbitechild',name:'Hund har bitit ett barn',where:'res',prio:1,req:{AMB:1,POL:1},dur:45*MIN,pat:1,w:.8,cat:'med',calls:['En lös hund har bitit min dotter i armen, det blöder mycket!']},
+  {k:'workacc',name:'Arbetsplatsolycka',where:'indb',prio:1,req:{AMB:1,FIRE:1,POL:1},dur:60*MIN,pat:1,w:1,cat:'med',calls:['En arbetare har fått handen i en maskin och sitter fast!','En man har fallit från en lastkaj och slagit i huvudet.']},
+  {k:'roadrage',name:'Bråk mellan bilförare',where:'road',prio:2,req:{POL:2},dur:35*MIN,w:1.4,cat:'pol',calls:['Två bilförare har stannat och slåss mitt på vägen.']},
+  {k:'liftfull',name:'Hiss har fastnat med många personer',where:'apt',prio:2,req:{FIRE:1},dur:40*MIN,w:1,cat:'hazard',calls:['Hissen har stannat mellan våningarna med åtta personer i, en börjar få panik.']},
+  {k:'icefall',name:'Person genom isen',where:'water',prio:1,req:{FIRE:1,DIVE:1,AMB:1,'HKP|DIM':1},see:['HKP|DIM'],dur:70*MIN,pat:1,w:.4,cat:'water',calls:['En skridskoåkare har gått genom isen och kommer inte upp!']},
+  {k:'balconyfall',name:'Barn har fallit från balkong',where:'apt',prio:1,req:{AMB:2,'DOC|DIM|HKP':1,POL:1},see:['DOC|DIM|HKP'],dur:60*MIN,pat:1,w:.3,cat:'med',calls:['Ett barn har ramlat från en balkong på tredje våningen, hon rör sig inte!']},
+  {k:'fleecar',name:'Bil som flyr polisen',where:'road',prio:1,req:{POL:3,TRAF:1},dur:50*MIN,w:.4,cat:'pol',calls:['En bil kör i över hundra genom stan med en polisbil efter, nästan körde på folk!']},
+  {k:'smokebasement',name:'Rök i källare',where:'apt',prio:1,req:{FIRE:2,LADDER:1},dur:50*MIN,w:1,cat:'fire',calls:['Det kommer rök från källaren i vårt hus, det luktar bränd plast.']},
+];
+for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
+setTimeout(()=>{for(const d of INC2)if(!INCCAT[d.k])INCCAT[d.k]=d.cat;
+  // finns inga drönare i fordonsparken blir drönaren valfri, annars kan larmen som kräver en aldrig komma
+  if(G&&!G.vehicles.some(v=>v.type==='UAS'))for(const d of INC)if(d.req&&d.req.UAS){delete d.req.UAS;if(d.see)d.see=d.see.filter(x=>x!=='UAS')}},0);
+try{Object.assign(ARR,{robbery:[.5,'grip',2],cartheft:[.5,'grip',1],roadrage:[.4,'grip',1],fleecar:[.7,'grip',1],riot:[.8,'grip',4],knifecrowd:[.9,'grip',1]})}catch(_){}
+
+// räknare på knapparna Larmkö och Radio när samtal eller radioanrop väntar (syns även om panelen är dold)
+function panBadge(p,n){const b=document.querySelector('[data-pan="'+p+'"]');if(!b)return;let s=b.querySelector('.pnb');if(n){if(!s){s=document.createElement('span');s.className='pnb';b.appendChild(s)}s.textContent=n}else if(s)s.remove()}
+setInterval(()=>{try{panBadge('q',(G&&G.calls||[]).length);panBadge('r',(G&&G.rq||[]).length)}catch(_){}},1000);
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
