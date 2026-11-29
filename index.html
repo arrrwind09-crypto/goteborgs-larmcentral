@@ -525,6 +525,14 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
 .rkt{font:600 11.5px var(--mono);padding:2px 7px;border:1px solid rgba(255,255,255,.16);border-left:3px solid #8b979d;color:#e6eef0;background:rgba(255,255,255,.04)}
 .rkt.raps{border-left-color:#d9b23a}.rkt.pol{border-left-color:#4c8dff}.rkt.amb{border-left-color:#2fbf83}.rkt.fire{border-left-color:#e5484d}.rkt.rd{border-left-color:#a36ad1}
 .rkst{font-size:12.5px;color:#3b4855;white-space:nowrap}
+/* pass */
+#shiftModal{position:fixed;inset:0;z-index:200;background:rgba(4,8,10,.72);display:grid;place-items:center;padding:16px}#shiftModal[hidden]{display:none}
+.shbox{background:#11191c;border:1px solid #2a3a40;border-radius:10px;max-width:440px;width:100%;padding:22px 24px;color:#dbe6e8;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.shbox h2{margin:0 0 8px;font-size:20px}.shbox p{margin:0 0 12px;line-height:1.5;color:#b5c4c8;font-size:14px}.shl{font-weight:600;color:#dbe6e8!important;margin:14px 0 6px!important}
+.shrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.shp{background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:7px 12px;font:600 14px var(--mono);cursor:pointer}.shp.on{border-color:#f2b134;color:#f2b134}
+#shTime{background:#0b1214;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:6px 8px;font:600 14px var(--mono)}
+.shb{background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}.shb.go{background:#c2392f;border-color:#c2392f;color:#fff}.shb:hover{filter:brightness(1.15)}
+.shact{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.shsmall{font-size:12px!important;color:#8a9a9f!important;margin-top:10px!important}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn,#snd{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -564,6 +572,7 @@ body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp=
     </div>
     <div class="seg hmap" id="mapSeg" aria-label="Karta"><span class="segl">Karta</span><button id="signBtn" class="on" title="Visa eller dölj anropssignalerna på kartan">Anropssignaler</button><button id="boxBtn" title="Visa fordonen som rutor med anropssignal: grön = ledig, röd = upptagen">Rutor</button><button id="realBtn" title="Visa riktiga fordonsbilder i stället för ikonerna">Bilder</button><button id="covBtn" title="Visa beräknad tid till närmaste lediga enhet. Klicka för att växla mellan ambulans, släckbil och polis.">Täckning</button><button id="zin" title="Zooma in" aria-label="Zooma in">+</button><button id="zout" title="Zooma ut" aria-label="Zooma ut">−</button><button id="attrBtn" title="Visa källor för kartan och flygfotot" aria-label="Källor">©</button></div>
     <div class="seg" id="panSeg" aria-label="Paneler"><span class="segl">Visa</span><button data-pan="q" class="on" title="Visa eller dölj larmkön">Larmkö</button><button data-pan="r" class="on" title="Visa eller dölj radion">Radio</button></div>
+    <button class="guidebtn" id="shiftBtn" title="Avsluta passet: larmen försvinner och du väljer när nästa pass börjar">Avsluta pass</button>
     <button class="guidebtn" id="guideBtn" title="Visa startguiden igen">Guide</button>
     <button class="intrabtn" id="intraBtn" title="Öppna intranätet: fordons-, person- och patientregister">Intranät <span class="n" id="ireq" hidden></span></button>
     <button id="snd" hidden>Ljud av</button>
@@ -2382,7 +2391,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='schema')body=crumb('Schema och planering')+'<h3>Schema och planering</h3>'+schedPage();
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
-  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${accHTML()}${audHTML()}${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
+  else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${shiftHTML()}${accHTML()}${audHTML()}${visHTML()}${stShareHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
   return top+`<div class="iwrap">${side}<div class="icontent">${body}${IFOOT()}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
@@ -2402,8 +2411,9 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-audtest],[data-alogin],[data-alogout],[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-ishift],[data-audtest],[data-alogin],[data-alogout],[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if('ishift' in d){shiftUI(!G.shiftOff);return}
     if(d.audtest){audTest(d.audtest);return}
     if('alogin' in d){const u=inRoot(t,'#aU'),p=inRoot(t,'#aP'),m=inRoot(t,'#aMsg');if(m)m.textContent='Kontrollerar…';artLogin(u&&u.value,p&&p.value).then(ok=>{if(ok){itoast('Inloggad som '+authU().u+'.');renderIntra()}else if(m)m.textContent='Fel användarnamn eller lösenord.'});return}
     if('alogout' in d){artLogout();renderIntra();return}
@@ -3404,6 +3414,44 @@ function audHTML(){const c=(k,t,d)=>`<label class="ivchk"><input type="checkbox"
 function audTest(k){audWake();if(!AU.ready)return;const t=actx.currentTime;
   if(k==='alarm')return alarmSound(true);if(k==='notif')return notifSound();if(k==='train')return trainEvent(.8);
   const go=()=>{const vc=mkSiren(k);vc.g.gain.setTargetAtTime(vc.rec?.45:.08,actx.currentTime,.05);vc.lp.frequency.value=vc.rec?4000:2400;setTimeout(()=>killSiren(vc),4500)};if(SIRDATA&&!AU.sbuf)sirLoad().then(go);else go()}
+
+// ===================== Pass: avsluta passet och välj när nästa pass börjar =====================
+// När passet avslutas försvinner alla larm, enheterna står på sina stationer och spelklockan står still.
+// Nästa pass startar på det klockslag man väljer (nästa gång klockan är det).
+const hhmm=s=>{const x=Math.floor(s)%86400,p=n=>String(n).padStart(2,'0');return p(Math.floor(x/3600))+':'+p(Math.floor(x/60)%60)};
+function shiftEnd(next){if(!G||G.shiftOff)return;const now=G.t0+G.t,start=G.shiftStart!=null?G.shiftStart:0;
+  const done=(G.reports||[]).filter(r=>r.closed>=start).length,open=G.incidents.filter(i=>!i.rep&&i.k!=='standby').length;
+  for(const v of G.vehicles){const h=homeOf(v);v.status=1;v.path=[];v.inc=null;v.park=null;v.slot=null;v.exitPts=null;v.wait=0;v.exWait=0;v.job=null;v.hand=0;v.writing=null;v.exer=null;v.cvy=null;v.arr=null;v.inneT=0;v.inneWhy=null;v.ovtT=0;v.yieldT=0;
+    if(h){v.x=NX[h.node];v.y=NY[h.node];v.node=h.node}}
+  G.incidents=[];G.reqs=[];G.pre=[];G.ex=[];G.exNext=undefined;G.exTry=undefined;
+  try{UI.inc=null;UI.sel.clear()}catch(_){}
+  G.shiftOff={at:now,next:next||'07:00',done,open,len:G.t-(G.shiftT||0)};
+  log(`Larmcentralen: Passet avslutat ${hhmm(now)}. ${done} ärenden avslutade under passet${open?`, ${open} pågående ärenden lämnades över`:''}.`);
+  sideDirty=true;intraDirty=true;try{shiftUI()}catch(_){}}
+function shiftStart(hm){if(!G||!G.shiftOff)return;const [hh,mm]=String(hm||G.shiftOff.next||'07:00').split(':').map(Number),tgt=((hh||0)*3600+(mm||0)*60)%86400,cur=Math.floor(G.t0+G.t)%86400;
+  const d=(tgt-cur+86400)%86400;G.t+=d;G.shiftOff=null;G.shiftStart=G.t;G.shiftT=G.t;
+  log(`Larmcentralen: Nytt pass startat ${hhmm(G.t0+G.t)}${d>0?` (${Math.floor(d/3600)} h ${Math.round(d%3600/60)} min senare)`:''}. Alla enheter är i tjänst.`);
+  sideDirty=true;intraDirty=true;try{shiftUI()}catch(_){}}
+{const o=step;step=function(dt){if(G&&G.shiftOff)return;return o.apply(this,arguments)}}
+// ---- dialogen ----
+function shiftUI(ask){let m=document.getElementById('shiftModal');if(!m){m=document.createElement('div');m.id='shiftModal';document.body.appendChild(m);
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-sh]');if(!t)return;const a=t.dataset.sh,inp=m.querySelector('#shTime');
+      if(a==='pick'&&inp){inp.value=t.dataset.v;m.querySelectorAll('[data-sh=pick]').forEach(b=>b.classList.toggle('on',b===t))}
+      else if(a==='end')shiftEnd(inp?inp.value:'07:00');else if(a==='start')shiftStart(inp?inp.value:null);else if(a==='cancel'){m.hidden=true}})}
+  const off=G&&G.shiftOff;if(!off&&!ask){m.hidden=true;return}
+  const nowS=G?G.t0+G.t:0,def=off?off.next:(()=>{const h=Math.floor(nowS%86400/3600);return h<7?'07:00':h<15?'15:00':h<23?'23:00':'07:00'})();
+  const picks=['07:00','15:00','23:00'].map(v=>`<button class="shp${v===def?' on':''}" data-sh="pick" data-v="${v}">${v}</button>`).join('');
+  m.innerHTML=`<div class="shbox" role="dialog" aria-modal="true" aria-labelledby="shT">${off?
+    `<h2 id="shT">Passet är avslutat</h2><p>Passet avslutades ${hhmm(off.at)}. ${off.done} ärenden avslutades under passet${off.open?`, ${off.open} pågående ärenden lämnades över`:''}. Larmen är borta och alla enheter står på sina stationer.</p>
+     <p class="shl">Nästa pass börjar</p><div class="shrow">${picks}<input id="shTime" type="time" value="${off.next}" aria-label="Starttid för nästa pass"></div>
+     <div class="shact"><button class="shb go" data-sh="start">Starta passet</button></div><p class="shsmall">Klockan hoppar fram till vald tid. Väljer du en tid som redan passerat i dag startar passet i morgon.</p>`
+   :`<h2 id="shT">Avsluta passet?</h2><p>Alla pågående larm försvinner och enheterna åker hem till sina stationer. Spelet står still tills du startar nästa pass.</p>
+     <p class="shl">Nästa pass börjar</p><div class="shrow">${picks}<input id="shTime" type="time" value="${def}" aria-label="Starttid för nästa pass"></div>
+     <div class="shact"><button class="shb" data-sh="cancel">Avbryt</button><button class="shb go" data-sh="end">Avsluta passet</button></div>`}</div>`;
+  m.hidden=false;const f=m.querySelector('[data-sh=start],[data-sh=end]');if(f)try{f.focus()}catch(_){}}
+setTimeout(()=>{const b=document.getElementById('shiftBtn');if(b)b.onclick=()=>{if(G&&G.shiftOff)shiftUI();else shiftUI(true)}},0);
+setInterval(()=>{try{const m=document.getElementById('shiftModal');if(G&&G.shiftOff&&(!m||m.hidden))shiftUI();const b=document.getElementById('shiftBtn');if(b)b.textContent=G&&G.shiftOff?'Starta pass':'Avsluta pass'}catch(_){}},1000);
+function shiftHTML(){const off=G&&G.shiftOff;return `<h4 class="isec">Pass</h4><div class="icard"><div class="iline">${off?`Passet är avslutat sedan ${hhmm(off.at)}. Nästa pass: ${off.next}.`:`Passet pågår sedan ${hhmm(G.t0+(G.shiftStart||0))}.`}</div><div class="iactions"><button class="ibtn${off?' pri':''}" data-ishift>${off?'Starta passet…':'Avsluta passet…'}</button></div></div>`}
 
 // ---------- Ljud ----------
 let actx=null,sound=false;
