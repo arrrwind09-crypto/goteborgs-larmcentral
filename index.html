@@ -1346,7 +1346,7 @@ function routeInc(v,inc){
   planRoute(v,inc.node,(inc.pp||[]).map(p=>[p[0],p[1],-1,.6]));
 }
 function eta(v,target){
-  const sp=VEH[v.type].speed;
+  const sp=VEH[v.type].speed*SPD;
   if(VEH[v.type].fly)return Math.hypot(NX[target]-v.x,NY[target]-v.y)/sp;
   const k=nextJunction(v);let t=0,from=v.node,px=v.x,py=v.y;
   if(k>=0){for(let i=0;i<=k;i++){const p=v.path[i];t+=Math.hypot(p[0]-px,p[1]-py)/(sp*p[3]);px=p[0];py=p[1]}from=v.path[k][2]}
@@ -1356,7 +1356,7 @@ function moveVeh(v,dt){
   if(!v.path.length)return;
   if(v.wait){if(G.t<v.wait)return;v.wait=0;radio(v,'ack')}
   // blåljus bara vid prio 1; annars vanlig trafikrytm
-  const base=vSp(v)*carF(v)*trafficF(v)*(v.res||v.svc?.94:1)*(VEH[v.type].fly?1:v.status===2?(v.prio===1?1.18:v.prio===2?.98:.75):v.status===5?(v.tprio===1?1.12:.88):v.status===1?.55:.7);let d=dt;
+  const base=vSp(v)*carF(v)*trafficF(v)*(v.res||v.svc?.94:1)*(VEH[v.type].fly?1:v.status===2?(v.prio===1?1.25:v.prio===2?1.12:1):v.status===5?(v.tprio===1?1.2:1.05):v.status===1?.85:1);let d=dt;
   // sakta in inför kurvor: jämför riktningen nu med riktningen 30 m fram
   let curve=1;if(!VEH[v.type].fly&&v.path.length>1){const a1=lookAng(v,4),a2=lookAng(v,30),a=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));if(a>.25)curve=Math.max(.32,1-a/Math.PI*1.15)}
   while(d>0&&v.path.length){
@@ -1635,7 +1635,7 @@ function dispatch(inc,ids,who){
 }
 function etaInc(v,inc){const d=VEH[v.type];if(d.fly){const h=d.heli&&inc.land>=0,tx=h?SPX[inc.land]:inc.bx,ty=h?SPY[inc.land]:inc.by;return Math.hypot(tx-v.x,ty-v.y)/d.speed}
   // utan blåljus (prio 2–3) kör fordonen långsammare, rusning och väglag påverkar, reservbilar är något långsammare
-  const p=inc.prio||inc.trueP||1,vv={type:v.type,sty:v.sty,name:v.name,orig:v.orig,status:2,prio:p},mod=trafficF({type:v.type,status:2,prio:p})*(p===1?1.18:p===2?.98:.75)*(v.res||v.svc?.94:1)*carF(vv)*(p<=2&&isCarV(vv)?(p===1&&docV(vv)?1.25:1.08):1);
+  const p=inc.prio||inc.trueP||1,vv={type:v.type,sty:v.sty,name:v.name,orig:v.orig,status:2,prio:p},mod=trafficF({type:v.type,status:2,prio:p})*(p===1?1.25:p===2?1.12:1)*(v.res||v.svc?.94:1)*carF(vv)*(p<=2&&isCarV(vv)?(p===1&&docV(vv)?1.25:1.08):1);
   return eta(v,inc.node)/mod+(v.wait&&G.t<v.wait?v.wait-G.t:0)}
 // tid tills fordonet är framme (utryckning + körning). Auto-val undviker obemannade reserver om andra finns.
 const timeTo=(v,inc)=>etaInc(v,inc)+(atBase(v)?turnout(v):0)+(exOf(v)&&v.status===1&&!v.path.length?exDelay(v):0);
@@ -1670,7 +1670,7 @@ const durSv=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60),r=s%60;retu
 const totSv=s=>{const m=Math.round(s/60);return m<60?m+' minuter':Math.floor(m/60)+' tim '+(m%60)+' min'};
 const fillT=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]!==undefined?o[k]:'');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function remain(v){let d=0,px=v.x,py=v.y;for(const p of v.path){d+=Math.hypot(p[0]-px,p[1]-py);px=p[0];py=p[1]}return d/(VEH[v.type].speed*(VEH[v.type].fly?1:.78))}
+function remain(v){let d=0,px=v.x,py=v.y;for(const p of v.path){d+=Math.hypot(p[0]-px,p[1]-py);px=p[0];py=p[1]}return d/(VEH[v.type].speed*SPD*(VEH[v.type].fly?1:.9))}
 // gripna: [sannolikhet, sort, max antal]. grip = gripen misstänkt, lob = omhändertagen enligt LOB, omh = omhändertagen enligt polislagen
 const ARR={stop:[0,'grip',1],traffic:[0,'grip',1],fender:[0,'grip',1],shop:[.85,'grip',1],burg:[.35,'grip',2],indburg:[.4,'grip',2],drunk:[.6,'lob',1],fight:[.6,'grip',2],riot:[.8,'grip',4],shoot:[.4,'grip',2],armed:[.75,'grip',1],hostage:[.9,'grip',1],pursuit:[.7,'grip',1],flee:[.6,'grip',1],domestic:[.55,'grip',1],noise:[.05,'grip',1],manhunt:[.6,'grip',1],cashrob:[.5,'grip',2],schoolfight:[.3,'grip',1],schoolthreat:[.3,'grip',1],sqfight:[.6,'grip',2],drugdeal:[.7,'grip',2],suspect:[.4,'grip',1],pickpocket:[.5,'grip',1],crowdfight:[.6,'grip',2],lstheft:[.9,'grip',1],lsfight:[.5,'grip',2],lslob:[1,'lob',1],lspdv:[.9,'grip',1],pdvschool:[.9,'grip',1],pdvcrowd:[.9,'grip',1],violent:[.8,'omh',1],lsshot:[.5,'grip',1],lob:[1,'lob',1],nightfight:[.6,'grip',2],dogtrack:[.5,'grip',1],dogdrugs:[.7,'grip',1],barricade:[.9,'grip',1],raid:[.9,'grip',3],demo:[.3,'grip',2]};
 const CRIME={shop:['snatteri','ringa stöld'],burg:['inbrott','stöld'],indburg:['inbrott','grov stöld'],fight:['misshandel'],riot:['våldsamt upplopp','våld mot tjänsteman'],shoot:['försök till mord','grovt vapenbrott'],armed:['olaga hot','vapenbrott'],hostage:['olaga frihetsberövande'],pursuit:['rattfylleri','olovlig körning'],flee:['grov olovlig körning','rattfylleri'],domestic:['misshandel','olaga hot'],noise:['ofredande'],manhunt:['grovt rån'],cashrob:['grovt rån'],schoolfight:['misshandel'],schoolthreat:['olaga hot'],sqfight:['misshandel','grov misshandel'],drugdeal:['narkotikabrott','överlåtelse av narkotika'],suspect:['stöld','förberedelse till stöld'],pickpocket:['stöld (ficktjuv)'],crowdfight:['misshandel'],lstheft:['stöld'],lsfight:['misshandel'],lspdv:['mord','försök till mord'],pdvschool:['mord','försök till mord'],pdvcrowd:['mord','försök till mord'],lsshot:['grovt vapenbrott'],nightfight:['misshandel'],dogtrack:['inbrott'],dogdrugs:['narkotikabrott','ringa narkotikabrott'],barricade:['olaga hot'],raid:['grovt narkotikabrott'],demo:['våldsamt motstånd']};
@@ -1883,7 +1883,7 @@ const CELL=500,CELLS=[];
   for(const [k,w] of m){if(w<4)continue;const cx=Math.floor(k/10000),cy=k%10000;CELLS.push({x:(cx+.5)*CELL,y:(cy+.5)*CELL,w,e:0})}}
 let covAt=-1,covWarnT=0;
 function covETA(x,y,types){let best=Infinity;for(const v of G.vehicles){if(!types.includes(v.type)||!free(v)||v.res&&!v.lent)continue;const p=v.path.length?[v.x,v.y]:[v.x,v.y];
-  const e=Math.hypot(p[0]-x,p[1]-y)*1.38/(VEH[v.type].speed*.9*trafficF(v,true))+(atBase(v)?turnout(v):0);if(e<best)best=e}return best}
+  const e=Math.hypot(p[0]-x,p[1]-y)*1.38/(VEH[v.type].speed*SPD*.9*trafficF(v,true))+(atBase(v)?turnout(v):0);if(e<best)best=e}return best}
 function calcCov(k){const T=COVT[k];for(const c of CELLS)c.e=covETA(c.x,c.y,T);covAt=G.t}
 function covShare(k,lim){calcCov(k);let a=0,t=0;for(const c of CELLS){t+=c.w;if(c.e>lim)a+=c.w}return t?a/t:0}
 function drawCov(ctx,z){if(!UI.cov)return;if(Math.abs(G.t-covAt)>1.5||UI.covK!==UI.cov){calcCov(UI.cov);UI.covK=UI.cov}
@@ -3116,9 +3116,11 @@ const CAR_T=new Set(['DOC','DIM','PLE','CMD','RIL','YB','POL','TRAF','PRIL','DOG
 const isCarV=v=>CAR_T.has(v.type)&&v.sty!=='TRAFV'&&!(v.type==='YB'&&/[0-9]400$/.test(v.orig||v.name||''));
 const docV=v=>v.type==='DOC'||v.type==='DIM';
 function carF(v){if(v.status!==2||!isCarV(v))return 1;return v.prio===1?(docV(v)?1.42:1.16):v.prio===2?1.16:1}
-function cityF(v,f){if(!(f<1)||v.status!==2||!isCarV(v)||!(v.prio<=2))return f;const k=v.prio===1?(docV(v)?.25:.65):.85;return 1-(1-f)*k}
+function cityF(v,f){if(!(f<1))return f;if(v.status!==2||!isCarV(v)||!(v.prio<=2))return 1-(1-f)*.8;const k=v.prio===1?(docV(v)?.25:.65):.85;return 1-(1-f)*k}
 // räddningstjänstens kolonn: alla i kolonnen kör i den långsammaste bilens fart så att de håller ihop
-const vSp=v=>v.status===2&&v.cvy===v.inc&&v.cvS?v.cvS:VEH[v.type].speed;
+// alla fordon kör fortare (även utan blåljus och utan larm)
+const SPD=1.2;
+const vSp=v=>(v.status===2&&v.cvy===v.inc&&v.cvS?v.cvS:VEH[v.type].speed)*SPD;
 // polisbilar som tidigare hette "XC60/V90CC" får sin riktiga modell (samma som bilden)
 function fixLbl(){for(const v of (G&&G.vehicles)||[])if(v.label&&/XC60.V90CC/.test(v.label))v.label=v.label.replace(/XC60.V90CC/,hseed(v.orig||v.name)%2?'V90 Cross Country':'XC60')}
 
