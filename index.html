@@ -451,6 +451,50 @@ html,body{margin:0;height:100%}
 .bbar .isplitb{border-radius:6px!important;width:auto!important;padding:0 10px;font:600 12px var(--body)!important;background:#eef1f3}.bbar .isplitb.on{background:#1d4468;color:#fff}
 /* gästläge */
 body.guest #intraBtn,body.guest #speed [data-sp="3"],body.guest #speed [data-sp="10"],body.guest .ratesel,body.guest [data-float],body.guest #guideBtn~.intrabtn{display:none!important}
+/* ===== intranätet: myndighetsutseende ===== */
+.ipage{font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:#f2f3f5}
+.iclass{flex:none;background:#7d1c1c;color:#fff;font:600 10.5px/1.3 Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 14px;text-align:center}
+.iclass b{background:#fff;color:#7d1c1c;padding:1px 6px;margin-right:6px}
+.itop{background:#0b2545;border-bottom:4px solid #c9a227;padding:10px 16px}
+.iemb{width:32px;height:38px;flex:none}
+.ilogo{display:none}
+.ititle b{font:700 18px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.02em}
+.ititle small{color:#c9d6e6;font-size:11.5px;letter-spacing:.02em}
+.iqs input{border-radius:0}.iqs button{border-radius:0;background:#c9a227;color:#0b2545}
+.iuser small{color:#c9d6e6}
+.iside{background:#f7f8fa;border-right:1px solid #cfd5dc}
+.iside .ig{color:#0b2545;border-bottom:1px solid #dfe3e8;margin:0 10px 4px;padding:10px 4px 4px}
+.iside a{border-left-width:4px}
+.iside a.on{background:#e6ecf3;border-left-color:#c9a227;color:#0b2545}
+.icontent h3{font:700 19px Georgia,"Times New Roman",serif!important;color:#0b2545!important;border-bottom:2px solid #0b2545;padding-bottom:6px;margin-bottom:12px!important}
+.icontent h4{color:#0b2545}
+.icrumb{color:#4d5b68}
+.icard,.itile,.iempty,.ireq,.ivopt{border-radius:0!important}
+.icard{border:1px solid #cfd5dc;box-shadow:none}
+.itile{border-top:3px solid #0b2545}
+.ibdg{border-radius:2px;text-transform:uppercase;font-size:10px;letter-spacing:.03em;padding:2px 6px}
+.ibtn,.isearch input,.isearch button{border-radius:0}.ibtn.pri,.isearch button{background:#0b2545;border-color:#0b2545}
+.itbl{border-color:#cfd5dc}.itbl th{background:#e9edf2;color:#0b2545;text-transform:uppercase;font-size:10.5px;letter-spacing:.05em}
+.ikv dt{background:#f3f5f8;color:#3b4855}
+.iav{border-radius:0}
+.iextr{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;background:#0b2545;color:#fff;padding:6px 12px;font-size:12px}
+.iextr span{color:#c9d6e6}
+.iextr+.icard{border-top:0}
+.ifoot{margin-top:28px;padding-top:10px;border-top:1px solid #cfd5dc;font-size:11px;color:#6b7782;line-height:1.6}
+.iadvbar{display:flex;align-items:center;gap:12px;margin:-4px 0 10px;font-size:12.5px}
+.iadvf{background:#fff;border:1px solid #cfd5dc;border-top:3px solid #0b2545;padding:10px 12px;margin-bottom:12px}
+.iafrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;margin-bottom:8px}
+.iaf{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:#3b4855;font-weight:600}
+.iaf input,.iaf select{font:13px "Segoe UI",Arial,sans-serif;padding:6px 8px;border:1px solid #b9c2c9;border-radius:0;background:#fff;color:#111;font-weight:400;min-width:0}
+.iafchk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;padding:8px 0;border-top:1px solid #e3e7ec;border-bottom:1px solid #e3e7ec;margin-bottom:4px}
+.iafchk>span{font-weight:600;color:#0b2545;width:100%}
+.iafchk label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.ires{font-size:12.5px;color:#3b4855;margin:6px 0}
+.itbl .ibdg{margin:1px 2px 1px 0}
+.iplate.sm{white-space:nowrap;font-size:12px;padding:0 6px 0 0;border-width:1.5px}.iplate.sm i{padding:3px;font-size:8px;margin-right:5px}
+.ichips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#4d5b68;margin:-4px 0 12px}
+.ipage .itbl,.ipage .itbl td{color:#1d2325}.ipage .itbl td .muted{color:#8a949c}
+.ichips a{background:#e9edf2;padding:2px 8px;text-decoration:none!important;color:#0b2545!important}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -2133,9 +2177,9 @@ function drawEx(ctx,z){for(const ex of G.ex||[]){const [x,y]=toScreen(ex.x,ex.y)
   const t=(ex.tk?'TRAFIKKONTROLL · ':'ÖVNING · ')+ex.name.replace(/ \(.*\)/,''),tw=ctx.measureText(t).width;ctx.fillStyle='#111';ctx.fillRect(x-tw/2-7,y-30,tw+14,17);ctx.fillStyle='#f2c014';ctx.fillRect(x-tw/2-5,y-28,tw+10,13);ctx.fillStyle='#111';ctx.fillText(t,x,y-21.5);ctx.restore()}}
 
 // ===================== Intranät: register, förfrågningar från enheter, beredskap =====================
-const FNM=['Lars','Anders','Johan','Erik','Karl','Per','Mikael','Ali','Mohammed','Ahmed','Oscar','William','Lucas','Hugo','Nils','Mattias','Daniel','Omar','Hassan','Jonas','Kristian','Leo','Elias','Adam','Ibrahim','Stefan','Peter','Mehmet'];
-const FNF=['Anna','Maria','Eva','Karin','Sara','Emma','Linnéa','Fatima','Amina','Elin','Johanna','Lena','Ingrid','Margareta','Sofia','Hanna','Ida','Nour','Leila','Maja','Birgitta','Agnes','Ebba','Zainab','Malin','Therese'];
-const LNM=['Andersson','Johansson','Karlsson','Nilsson','Eriksson','Larsson','Olsson','Persson','Svensson','Gustafsson','Pettersson','Jonsson','Hassan','Ali','Mohammed','Lindberg','Berg','Lindqvist','Ahmadi','Yilmaz','Nguyen','Kovač','Holm','Sandberg','Ek','Jakobsson','Axelsson','Hosseini','Abdi','Bergström'];
+const FNM=['Lars','Anders','Johan','Erik','Karl','Per','Mikael','Oskar','Gustav','Axel','Hugo','Nils','Mattias','Jonas','Kristian','Viktor','Emil','Filip','Olof','Stefan','Peter','Magnus','Fredrik','Henrik','Björn','Gunnar','Sven','Bengt','Göran','Lennart','Ingvar','Arvid','Albin','Ture','Vilgot','Sixten','Måns','Hampus','Linus','Jesper','Tobias','Rasmus','Ludvig','Melker','Folke','Torbjörn','Ulf','Kjell','Håkan','Leif'];
+const FNF=['Anna','Maria','Eva','Karin','Sara','Emma','Linnéa','Elin','Johanna','Lena','Ingrid','Margareta','Sofia','Hanna','Ida','Maja','Birgitta','Agnes','Ebba','Malin','Therese','Kristina','Ulla','Gunilla','Astrid','Signe','Frida','Moa','Matilda','Elsa','Saga','Klara','Tove','Linda','Annika','Helena','Cecilia','Britt','Märta','Siv','Alva','Vera','Stina','Ylva','Åsa','Gun','Inger','Kerstin','Solveig','Wilma'];
+const LNM=['Andersson','Johansson','Karlsson','Nilsson','Eriksson','Larsson','Olsson','Persson','Svensson','Gustafsson','Pettersson','Jonsson','Jansson','Hansson','Bengtsson','Jönsson','Lindberg','Berg','Lindqvist','Holm','Sandberg','Ek','Jakobsson','Axelsson','Bergström','Lundberg','Lindström','Lundgren','Lundqvist','Mattsson','Berglund','Fredriksson','Henriksson','Forsberg','Sjöberg','Wallin','Engström','Danielsson','Håkansson','Lind','Strand','Hedlund','Åberg','Öberg','Sundberg','Nyström','Holmberg','Björk','Dahl','Ström','Falk','Blom','Sjögren','Wikström','Isaksson','Nordström','Hermansson','Ekström','Lundin','Söderberg'];
 const CARS=[['Volvo','V70'],['Volvo','V60'],['Volvo','XC60'],['Volkswagen','Golf'],['Volkswagen','Passat'],['Toyota','Corolla'],['Toyota','RAV4'],['Audi','A4'],['BMW','320d'],['Kia','Ceed'],['Tesla','Model 3'],['Skoda','Octavia'],['Ford','Focus'],['Mercedes-Benz','C 220'],['Renault','Clio'],['Peugeot','308']];
 const COLS=['Svart','Vit','Grå','Silver','Blå','Röd','Mörkblå','Grön'];
 const RLET='ABCDEFGHJKLMNOPRSTUWXYZ';
@@ -2146,7 +2190,7 @@ function mkPnr(year,sex){const m=1+Math.floor(Math.random()*12),d=1+Math.floor(M
 const normP=s=>(s||'').replace(/\D/g,'');
 const pnrKey=s=>{const d=normP(s);return d.length===12?d:d.length===10?((+d.slice(0,2)>(new Date().getFullYear()%100)?'19':'20')+d):d};
 const normR=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function db(){return G.db||(G.db={p:{},v:{}})}
+function db(){const D=G.db||(G.db={p:{},v:{}});if(G.svN!==1)svNames(D);return D}
 function homeAddr(){const n=POOL.home[Math.floor(Math.random()*POOL.home.length)];return (GR.names[NAMEOF[n]]||'Okänd gata')+' '+(1+Math.floor(Math.random()*80))+', '+districtOf(NX[n],NY[n])}
 const ALLERG=['Penicillin','NSAID (t.ex. ibuprofen)','Morfin','Latex','Jod/kontrastmedel'];
 const HIST=['Diabetes','Hjärtsvikt','Förmaksflimmer','Blodförtunnande läkemedel','KOL/astma','Epilepsi','Demens','Tidigare stroke'];
@@ -2259,11 +2303,11 @@ function ringContact(i){const [nm,tel,re]=CONTACTS[i];const m=pendingAsks().find
   if(m){answerAsk(m,true);itoast(`${nm} kontaktad – ${m.ask?'':'svar skickat till enheten'}`)}else itoast(`${nm} kontaktad`);intraDirty=true}
 function pageOk(k){if(k==='fordon'||k==='person')return myT('POL');if(k==='journal')return myT('AMB');return true}
 function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks().length;
-  const top=`<div class="itop"><span class="ilogo">RLC</span><div class="ititle"><b>Intranät</b><small>Regional larmcentral Göteborg · fiktivt system</small></div>
-    <div class="iqs"><input id="iqs" placeholder="Snabbsök: personnummer, regnr, namn eller anropssignal" autocomplete="off"><button data-iqs>Sök</button></div><div class="iuser">Operatör 4<br><small>Inloggad ${tod(G.t)}</small></div></div>`;
+  const top=`<div class="iclass"><b>Begränsad åtkomst</b> Innehåller uppgifter som omfattas av sekretess · Endast för tjänstebruk · All registeråtkomst loggas</div><div class="itop">${IEMB}<div class="ititle"><b>LC-portalen</b><small>${orgFull()} · Göteborg</small></div>
+    <div class="iqs"><input id="iqs" placeholder="Snabbsök: personnummer, regnr, namn eller anropssignal" autocomplete="off"><button data-iqs>Sök</button></div><div class="iuser"><b>Operatör 4</b> · ${mode().n}<br><small>Inloggad med e-tjänstekort ${tod(G.t)}</small></div></div>`;
   const side=`<nav class="iside">${IMENU.map(([g,L])=>`<div class="ig">${g}</div>`+L.filter(([k])=>pageOk(k)).map(([k,t,ic])=>`<a data-ipage="${k}" class="${P.page===k?'on':''}"><i>${ic}</i>${t}${k==='sjukhus'&&prePending().length?`<span class="icnt">${prePending().length}</span>`:''}${k==='req'&&n?`<span class="icnt">${n}</span>`:''}${k==='kontakt'&&na?`<span class="icnt">${na}</span>`:''}</a>`).join('')).join('')}</nav>`;
   const search=(ph,hint)=>`<div class="isearch"><input id="iq" value="${esc(P.q)}" placeholder="${ph}" autocomplete="off"><button data-isearch>Sök</button><button data-ipaste title="Klistra in det du senast kopierade och sök">Klistra in</button></div><div class="ihint">${hint}</div>`;
-  const crumb=t=>`<div class="icrumb">Intranät <span>›</span> ${t} <span class="imodeb">${mode().n}</span></div>`;let body='';
+  const crumb=t=>`<div class="icrumb">Du är här: LC-portalen <span>›</span> ${t} <span class="imodeb">${mode().n}</span></div>`;let body='';
   if(!pageOk(P.page)){P.page='start';P.q='';P.sel=null}
   if(P.page==='start'){const act=G.incidents.filter(i=>!i.rep&&i.k!=='standby'&&incMine(i)),out=G.vehicles.filter(v=>v.status>=2&&v.status<=8&&myOrg(v)).length,ev=(G.ev||[]).filter(e=>G.t<=e.to),zn=(G.zones||[]);
     const tile=(pg,num,lbl,c)=>`<a class="itile ${c||''}" data-ipage="${pg}"><b>${num}</b><span>${lbl}</span></a>`;
@@ -2276,8 +2320,8 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
       return `<div class="ireq" data-reqid="${q.id}"><div class="ihd">${badge(q.type==='journal'?'Journal':q.type==='trafik'?'Fordon och förare':'Person',q.type==='journal'?'green':'blue')}<b>${q.who}</b><span class="muted">${inc?INCK[inc.k].name+', '+inc.addr:''}</span><span class="spacer"></span><span class="itime ${q.due-G.t<60?'late':''}">${mmss(Math.max(0,q.due-G.t))} kvar</span></div><p class="itext">${reqHTML(q)}</p>
         <div class="iform">${q.sec.map(([nm,kind],i)=>`<fieldset><legend>${nm}</legend>${OPT[kind].map(o=>`<label><input type="checkbox" data-sec="${i}" value="${o}"> ${o}</label>`).join('')}</fieldset>`).join('')}</div>
         <div class="iactions"><button class="ibtn pri" data-isend="${q.id}">Skicka svar till ${q.who}</button></div></div>`}).join(''):'<div class="iempty">Inga väntande förfrågningar just nu.</div>')}
-  else if(P.page==='fordon'){body=crumb('Fordonsregister')+`<h3>Fordonsregister</h3>`+search('Registreringsnummer, t.ex. ABC 123','Ange hela registreringsnumret. Mellanslag spelar ingen roll.');if(P.q){const v=D.v[normR(P.q)];body+=v?recV(v):'<div class="inohit">Ingen träff i fordonsregistret.</div>'}}
-  else if(P.page==='person'||P.page==='journal'){const kind=P.page;body=crumb(kind==='person'?'Personregister':'Patientjournal')+`<h3>${kind==='person'?'Personregister':'Patientjournal'}</h3>`+search('Personnummer (ÅÅÅÅMMDD-XXXX) eller namn','Personnummer ger exakt träff. Namnsökning kan ge flera personer med samma namn – kontrollera födelseår och adress.');
+  else if(P.page==='fordon'){seedReg();body=crumb('Fordonsregister')+`<h3>Fordonsregister</h3>`+search('Registreringsnummer, t.ex. ABC 123 – hela eller del','Hela numret ger exakt träff. Del av numret eller jokertecken (* och ?) ger en träfflista. Mellanslag spelar ingen roll.')+advBlock(P,'fordon');if(P.q){const v=D.v[normR(P.q)];body+=v?recV(v):regPartialV(P.q)}}
+  else if(P.page==='person'||P.page==='journal'){seedReg();const kind=P.page;body=crumb(kind==='person'?'Personregister':'Patientjournal')+`<h3>${kind==='person'?'Personregister':'Patientjournal'}</h3>`+search('Personnummer (ÅÅÅÅMMDD-XXXX) eller namn','Personnummer ger exakt träff. Namnsökning kan ge flera personer med samma namn – kontrollera födelseår och adress.');if(kind==='person')body+=advBlock(P,'person');
     if(P.sel){const p=D.p[pnrKey(P.sel)];body+=p?recP(p,kind):''}
     else if(P.q){const d=normP(P.q);let hits=[];if(d.length>=10){const p=D.p[pnrKey(P.q)];if(p)hits=[p]}else{const q=P.q.trim().toLowerCase();hits=Object.values(D.p).filter(p=>(p.first+' '+p.last).toLowerCase().includes(q)).slice(0,15)}
       body+=!hits.length?'<div class="inohit">Ingen träff.</div>':hits.length===1?recP(hits[0],kind):`<p>${hits.length} träffar:</p><table class="itbl"><tr><th>Namn</th><th>Personnummer</th><th>Folkbokförd</th></tr>${hits.map(p=>`<tr data-ipsel="${p.pnr}" class="iclick"><td>${p.first} ${p.last}</td><td class="mono">${p.pnr}</td><td>${p.addr}</td></tr>`).join('')}</table>`}}
@@ -2302,18 +2346,18 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='stationer')body=crumb('Stationer och fordon')+`<h3>Stationer och fordon</h3><p class="ihint">Byt container, flytta fordon i beredskap, ändra anropssignaler, lägg till fordon och flytta stationer.</p><div class="iembed">${renderUnits()}</div>`;
   else if(P.page==='rapporter')body=crumb('Händelserapporter')+`<h3>Händelserapporter och passöversikt</h3><div class="iembed">${renderReports()}</div>`;
   else if(P.page==='install')body=crumb('Inställningar')+`<h3>Inställningar</h3>${visHTML()}${SAVEHTML()}${modePage()}<p class="ihint">Larmtakt, prioritering, nya stationer och larmtyper.</p><div class="iembed">${renderBuild()}</div>`;
-  return top+`<div class="iwrap">${side}<div class="icontent">${body}</div></div>`}
+  return top+`<div class="iwrap">${side}<div class="icontent">${body}${IFOOT()}</div></div>`}
 
 function toggleIMax(on){const e=intraEl();if(!e)return;const m=on===undefined?!e.classList.contains('imax'):on;e.classList.toggle('imax',m);const bt=e.querySelector('[data-imax]');if(bt)bt.textContent=m?'Återställ':'Maximera';try{localStorage.setItem('gbg-intra-max',m?'1':'0')}catch(_){}}
 function splitOn(){const T=ITABS();if(T.L==null||T.R==null)return false;if(!T.tabs[T.L]||!T.tabs[T.R]||T.L===T.R){T.L=T.R=null;return false}return true}
 function bodyFor(i){const T=ITABS(),a=T.a;T.a=i;let s='';try{s=intraBody()}finally{T.a=a}return s}
 function toggleSplit(){const T=ITABS();if(splitOn()){T.L=T.R=null}else{if(T.tabs.length<2){T.tabs.push({page:'person',q:'',sel:null,hist:[]})}T.L=T.a;T.R=T.a===T.tabs.length-1?Math.max(0,T.a-1):T.tabs.length-1;if(T.R===T.L)T.R=(T.L+1)%T.tabs.length}renderIntra()}
-function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();const u=document.getElementById('iurl');if(u)u.value='https://intranat.rlc.local/'+URLS[P.page]+(P.q?'?q='+encodeURIComponent(P.q):'')+(P.sel?'&id='+P.sel:'');
+function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();const u=document.getElementById('iurl');if(u)u.value='https://lcportalen.ledningscentral.local/'+URLS[P.page]+(P.q?'?q='+encodeURIComponent(P.q):'')+(P.sel?'&id='+P.sel:'');
   const tb=document.getElementById('itabs');if(tb)tb.innerHTML=tabsHTML();
-  const pg=document.getElementById('ipage');const keep={};pg.querySelectorAll('input[type=checkbox]:checked').forEach(c=>{const r=c.closest('[data-reqid]');keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value]=1});const ic0=pg.querySelector('.icontent'),sc=ic0?ic0.scrollTop:0,is0=pg.querySelector('.iside'),ss=is0?is0.scrollTop:0;
+  const pg=document.getElementById('ipage');const keep={};pg.querySelectorAll('input[type=checkbox]:checked').forEach(c=>{const r=c.closest('[data-reqid]');if(!r)return;keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value]=1});const ic0=pg.querySelector('.icontent'),sc=ic0?ic0.scrollTop:0,is0=pg.querySelector('.iside'),ss=is0?is0.scrollTop:0;
   {const sb=e.querySelector('[data-isplit]');if(sb)sb.classList.toggle('on',splitOn())}
   if(splitOn()){const T=ITABS();pg.innerHTML=`<div class="isplit"><div class="ipane${T.a===T.L?' act':''}" data-pane="${T.L}">${bodyFor(T.L)}</div><div class="ipane${T.a===T.R?' act':''}" data-pane="${T.R}">${bodyFor(T.R)}</div></div>`}else
-  pg.innerHTML=intraBody();pg.querySelectorAll('input[type=checkbox]').forEach(c=>{const r=c.closest('[data-reqid]');if(keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value])c.checked=true});{const ic1=pg.querySelector('.icontent');if(ic1)ic1.scrollTop=sc;const is1=pg.querySelector('.iside');if(is1)is1.scrollTop=ss}intraDirty=false}
+  pg.innerHTML=intraBody();pg.querySelectorAll('input[type=checkbox]').forEach(c=>{const r=c.closest('[data-reqid]');if(!r)return;if(keep[r.dataset.reqid+'|'+c.dataset.sec+'|'+c.value])c.checked=true});{const ic1=pg.querySelector('.icontent');if(ic1)ic1.scrollTop=sc;const is1=pg.querySelector('.iside');if(is1)is1.scrollTop=ss}intraDirty=false}
 {const e=intraEl();if(e){
   const nt=ev=>ev.ctrlKey||ev.metaKey||ev.button===1;
   e.addEventListener('change',ev=>{if(ev.target.closest('.iembed')){onPanelChange(ev);setTimeout(renderIntra,0)}});
@@ -2321,8 +2365,12 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
+    if('iadv' in d){const r=t.closest('.iadvf');if(!r)return;const a={_run:1};r.querySelectorAll('[data-f]').forEach(i=>{if(i.value.trim())a[i.dataset.f]=i.value.trim()});a.fl=[...r.querySelectorAll('[data-fl]:checked')].map(c=>c.dataset.fl);(P.advs||(P.advs={}))[P.page]=a;P.q='';P.sel=null;renderIntra();return}
+    if('iadvc' in d){(P.advs||(P.advs={}))[P.page]={};P.sel=null;P.q='';renderIntra();return}
+    if('iadvt' in d){P.advOn=P.advOn===false;if(P.advOn){P.sel=null;P.q=''}renderIntra();return}
+    if('iunsel' in d){P.sel=null;P.q='';renderIntra();return}
     if(d.ivis){setVMode(d.ivis);renderIntra();return}
     if('isplit' in d){toggleSplit();return}
     if(d.isave){if(d.isave!=='file')saveAction(d.isave);return}
@@ -2354,7 +2402,7 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('input[data-isave="file"]'))saveFile(ev.target);if(ev.target.matches&&ev.target.matches('input[data-isigns]'))setSigns(ev.target.checked)});
   e.addEventListener('dblclick',ev=>{if(ev.target.closest('.winbar')&&!ev.target.closest('button'))toggleIMax()});
   try{if(localStorage.getItem('gbg-intra-max')==='1')toggleIMax(true)}catch(_){}e.addEventListener('mousedown',ev=>{if(ev.button===1&&ev.target.closest('a,[data-itab]'))ev.preventDefault()});
-  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('.iadvf')){const bt=ev.target.closest('.iadvf').querySelector('[data-iadv]');if(bt)bt.click();ev.preventDefault();return}if(ev.key==='Enter'&&ev.target.id==='iq'){IPS().q=ev.target.value;IPS().sel=null;pushHist(IPS().page,ev.target.value);renderIntra();ev.preventDefault()}else if(ev.key==='Enter'&&ev.target.id==='iqs'){quickSearch(ev.target.value);ev.preventDefault()}ev.stopPropagation()});
   const b=document.getElementById('intraBtn');if(b)b.onclick=()=>{if(intraOpen())intraEl().hidden=true;else openIntra(null)}}}
 function reqCard(inc){const L=(G.reqs||[]).filter(q=>q.inc===inc.id);return L.map(q=>`<div class="note ask"><b>Förfrågan från ${q.who}:</b> ${q.text} <div class="row"><button class="btn sm" data-openreq>Öppna intranätet</button><span class="muted">${mmss(Math.max(0,q.due-G.t))} kvar</span></div></div>`).join('')}
 // ---- beredskap vid evenemang och större händelser ----
@@ -2911,6 +2959,111 @@ function lineUp(list,z,out){const P=list.map(v=>{const [sx,sy]=toScreen(v.x,v.y)
   // behåll gruppens mittpunkt där fordonen faktiskt står
   const sh=P.reduce((s,p)=>s+p.t0-p.t,0)/P.length;
   for(const p of P){const t=p.t+sh,x=t*dx+p.u*nx,y=t*dy+p.u*ny;out.set(p.v.id,[x-p.b.ox,y+p.b.H*.12])}}
+// ===================== Register: svenska namn, fler uppgifter och utökad sökning =====================
+const SV_ORTER=['Göteborg','Mölndal','Kungälv','Partille','Lerum','Borås','Alingsås','Kungsbacka','Uddevalla','Trollhättan','Stenungsund','Härryda','Ale','Varberg','Skövde','Stockholm','Jönköping','Halmstad','Karlstad','Lidköping'];
+// gamla sparade spel: byt ut namn som inte finns i de svenska listorna (samma efternamn byts likadant så att familjer hänger ihop)
+function svNames(D){G.svN=1;const sM=new Set(FNM),sK=new Set(FNF),sL=new Set(LNM),map={};
+  for(const p of Object.values(D.p)){const of=p.first+' '+p.last;let ch=false;
+    if(!(p.sex==='M'?sM:sK).has(p.first)){const L=p.sex==='M'?FNM:FNF;p.first=L[hseed('f'+p.pnr)%L.length];ch=true}
+    if(!sL.has(p.last)){p.last=LNM[hseed('l'+p.last)%LNM.length];ch=true}
+    if(ch){delete p.x;delete p.x2;map[of]=p.first+' '+p.last}}
+  const ks=Object.keys(map);if(!ks.length)return;
+  const fix=s=>{if(typeof s!=='string')return s;for(const k of ks)s=s.split(k).join(map[k]);return s};
+  for(const q of G.reqs||[]){q.text=fix(q.text);if(q.sec)q.sec.forEach(s=>{s[0]=fix(s[0])})}for(const e of G.log||[])if(Array.isArray(e))e[1]=fix(e[1])}
+// en grundbefolkning i registren så att sökningar ger träffar (skapas första gången registren öppnas)
+function seedReg(){if(G.dbSeed)return;G.dbSeed=1;for(let i=0;i<170;i++){const p=mkPerson();if(Math.random()<.55)mkVehicle(p);if(Math.random()<.12)mkVehicle(p);
+  if(Math.random()<.3){const q=mkPerson({last:p.last,year:Math.max(1940,p.year-3+Math.floor(Math.random()*7))});q.addr=p.addr;if(Math.random()<.4){const c=mkPerson({last:p.last,year:Math.min(gameDate().getFullYear()-1,p.year+22+Math.floor(Math.random()*12))});c.addr=p.addr}}}}
+
+// ---- fler uppgifter om personer ----
+const JOBS=['Undersköterska','Lärare','Snickare','Elektriker','Sjuksköterska','Busschaufför','Lagerarbetare','Ingenjör','Butikssäljare','Kock','Ekonom','Lastbilschaufför','Svetsare','Förskollärare','Systemutvecklare','Vårdbiträde','Montör','Städare','Frisör','Revisor'];
+const EMPL=['Göteborgs Stad','Västra Götalandsregionen','ett verkstadsföretag på Hisingen','ett åkeri i Torslanda','en livsmedelsbutik','ett byggföretag','hamnen','kollektivtrafiken','ett it-företag','ett bemanningsföretag','eget företag','en friskola'];
+function ensureP2(p){if(p.x2)return p.x2;const R=prng(hseed('x2'+p.pnr)),yr=gameDate().getFullYear(),age=yr-p.year,d2=()=>`${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)}`,y2=()=>yr-Math.floor(R()*6);const x={};
+  x.tel=`07${RND2(R,['0','2','3','6'])}-${100+Math.floor(R()*900)} ${10+Math.floor(R()*89)} ${10+Math.floor(R()*89)}`;
+  x.born=R()<.6?'Göteborg':RND2(R,SV_ORTER);
+  x.civ=age<20?'Ogift':RND2(R,age>70?['Gift','Änka/änkling','Gift','Skild']:age>30?['Gift','Ogift','Skild','Gift','Ogift']:['Ogift','Ogift','Gift']);
+  x.job=age<16?'Elev, grundskola':age<19?'Elev, gymnasium':age>=66?'Ålderspensionär':R()<.06?'Arbetssökande, inskriven hos Arbetsförmedlingen':R()<.05?'Sjukskriven':`${RND2(R,JOBS)}, ${RND2(R,EMPL)}`;
+  x.prev=[];const na=age<18?0:Math.floor(R()*3);let ty=yr-1-Math.floor(R()*3);for(let i=0;i<na;i++){const n=POOL.home[Math.floor(R()*POOL.home.length)];x.prev.push(`${GR.names[NAMEOF[n]]||'Okänd gata'} ${1+Math.floor(R()*80)}, ${districtOf(NX[n],NY[n])} (t.o.m. ${ty})`);ty-=2+Math.floor(R()*5)}
+  if(age>=18&&R()<.1)x.debt=`${((2+Math.floor(R()*80))*1000).toLocaleString('sv-SE')} kr (${1+Math.floor(R()*4)} mål)`;
+  if(age>=15&&R()<.05)x.susp=RND2(R,['Skäligen misstänkt för stöld','Skäligen misstänkt för olaga hot','Skäligen misstänkt för narkotikabrott','Skäligen misstänkt för bedrägeri','Skäligen misstänkt för misshandel'])+`, förundersökning pågår sedan ${d2()}`;
+  x.hist=[];const nh=R()<.35?1+Math.floor(R()*3):0;for(let i=0;i<nh;i++)x.hist.push(`${d2()} ${y2()}: ${RND2(R,['Anmälde stöld ur bil','Vittne vid trafikolycka','Omhändertagen enligt LOB','Målsägande, ofredande','Anmälde inbrott i bostad','Kontrollerad vid trafikkontroll','Delgiven misstanke om ringa narkotikabrott','Anmäld saknad, återfunnen samma dag'])}`);
+  if(R()<.08)x.dog=`${RND2(R,['Schäfer','Labrador','Golden retriever','Jämthund','Border collie','Tax','Malinois'])}, ${RND2(R,['tik','hane'])}, född ${yr-1-Math.floor(R()*10)}`;
+  if(age>75&&R()<.15)x.guard='God man förordnad av överförmyndaren';
+  if(age>=18&&R()<.04)x.passlost=`Pass anmält förlorat ${d2()} ${yr}`;
+  p.x2=x;return x}
+function extraP(p){const X=ensureP2(p),yr=gameDate().getFullYear(),hh=Object.values(db().p).filter(o=>o!==p&&o.addr===p.addr);
+  return `<h4 class="isec">Folkbokföring och kontaktuppgifter</h4>`+kv([['Födelseort',X.born],['Civilstånd',X.civ],['Medborgarskap','Svenskt'],['Telefon (mobil)',cp(X.tel)],['Sysselsättning',X.job],['Tidigare adresser',X.prev.length?X.prev.join('<br>'):'Inga registrerade'],
+      ['Folkbokförda på samma adress',hh.length?hh.map(o=>`<a data-ipsel="${o.pnr}">${o.first} ${o.last}</a> (${yr-o.year} år)`).join(', '):'Inga andra personer'],X.guard&&['Ställföreträdare',X.guard]])
+    +`<h4 class="isec">Övriga register</h4>`+kv([['Misstankeregister',X.susp||'Ingen anteckning',X.susp?'bad':''],['Kronofogden',X.debt?'Skulder: '+X.debt:'Inga skulder registrerade',X.debt?'bad':''],['Pass och id-kort',X.passlost||'Inga anmälningar',X.passlost?'bad':''],['Hundregister',X.dog||'Ingen hund registrerad'],['Tidigare händelser',X.hist.length?X.hist.join('<br>'):'Inga registrerade händelser']])}
+
+// ---- fler uppgifter om fordon ----
+const VINC='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const WMI={Volvo:'YV1',Volkswagen:'WVW',Toyota:'JTD',Audi:'WAU',BMW:'WBA',Kia:'U5Y',Tesla:'5YJ',Skoda:'TMB',Ford:'WF0','Mercedes-Benz':'WDD',Renault:'VF1',Peugeot:'VF3'};
+const TOLL=['Tingstadsmotet','Götaälvbron','Lilla Bommen','Kallebäcksmotet','Gårdamotet','Fiskhamnsmotet','Ringömotet','Marieholmsbron','Mölndalsvägen','Örgrytevägen'];
+function ensureV2(v){if(v.x2)return v.x2;const R=prng(hseed('x2'+v.reg)),yr=gameDate().getFullYear(),x={};
+  x.vin=(WMI[v.mk]||'XLR')+Array.from({length:14},()=>VINC[Math.floor(R()*VINC.length)]).join('');
+  x.fuel=v.mk==='Tesla'?'El':RND2(R,['Bensin','Diesel','Diesel','Bensin','Laddhybrid','Elhybrid']);
+  x.kw=x.fuel==='El'?150+Math.floor(R()*200):70+Math.floor(R()*130);x.kg=1200+Math.floor(R()*900);x.seat=/RAV4|XC60|V70|V60/.test(v.md)&&R()<.1?7:5;
+  x.first=`${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)} ${v.year}`;if(R()<.1)x.imp=`Införd från ${RND2(R,['Tyskland','Danmark','Norge','Nederländerna'])} ${Math.min(yr,v.year+1+Math.floor(R()*3))}`;
+  x.prevOwn=[];const n=Math.floor(R()*3);for(let i=0;i<n;i++)x.prevOwn.push(`${RND2(R,R()<.5?FNM:FNF)} ${RND2(R,LNM)}, ${RND2(R,SV_ORTER.slice(0,8))} (t.o.m. ${Math.min(yr-1,v.year+2+i*3)})`);
+  x.toll=[];const nt=R()<.5?1+Math.floor(R()*3):0;for(let i=0;i<nt;i++)x.toll.push(`${RND2(R,TOLL)} ${String(6+Math.floor(R()*13)).padStart(2,'0')}:${String(Math.floor(R()*60)).padStart(2,'0')}`);
+  if(R()<.03)x.hc='Parkeringstillstånd för rörelsehindrad kopplat till fordonet';
+  if(R()<.08)x.dmg=`Skadeanmält ${1+Math.floor(R()*27)}/${1+Math.floor(R()*12)} (${RND2(R,['parkeringsskada','viltolycka','glasskada','kollision'])})`;
+  if(R()<.05)x.spec=RND2(R,['Dragkrok','Taxi – yrkestrafik','Skolskjuts','Ombyggd för gasdrift']);
+  v.x2=x;return x}
+function extraV(v){const X=ensureV2(v);
+  return `<h4 class="isec">Tekniska uppgifter</h4>`+kv([['Fordonsslag','Personbil'],['Chassinummer (VIN)',cp(X.vin)],['Drivmedel',X.fuel],['Motoreffekt',X.kw+' kW'],['Tjänstevikt',X.kg.toLocaleString('sv-SE')+' kg'],['Antal sittplatser',X.seat],['Först registrerad',X.first],X.imp&&['Import',X.imp],X.spec&&['Särskild användning',X.spec]])
+    +`<h4 class="isec">Historik och övervakning</h4>`+kv([['Tidigare ägare',X.prevOwn.length?X.prevOwn.join('<br>'):'Inga – första ägaren'],['Trängselskatt idag',X.toll.length?X.toll.join(', '):'Inga passager'],['Försäkringsskador',X.dmg||'Inga anmälda'],['Parkeringstillstånd',X.hc||'Inget'],['SIS (Schengen)',v.stolen?'Efterlyst – anmäld stulen':'Ingen efterlysning',v.stolen?'bad':'']])}
+const regHead=k=>`<div class="iextr"><b>Registerutdrag – ${k}</b><span>Utdrag ${tod(G.t)} · Operatör 4 · Slagningen loggas</span></div>`;
+{const o=recP;recP=function(p,full){const h=o(p,full);if(full!=='person')return h;return regHead('personregistret')+h.replace(/<\/div>$/,extraP(p)+'</div>')}}
+{const o=recV;recV=function(v){return regHead('fordonsregistret')+o(v).replace(/<\/div>$/,extraV(v)+'</div>')}}
+
+// ---- utökad sökning ----
+const reEsc=s=>s.replace(/[.+^${}()|[\]\\]/g,'\\$&');
+const wc=s=>{s=(s||'').trim();if(!s)return null;const w=/[*?]/.test(s),r=reEsc(s).replace(/\*/g,'.*').replace(/\?/g,'.');return new RegExp(w?'^'+r+'$':r,'i')};
+const wcReg=s=>{const t=(s||'').toUpperCase().replace(/[^A-Z0-9*?ÅÄÖ]/g,'');if(!t)return null;const w=/[*?]/.test(t),r=t.replace(/\*/g,'.*').replace(/\?/g,'.');return new RegExp(w?'^'+r+'$':r)};
+const PFLAG=[['wanted','Efterlyst',p=>!!p.wanted],['contact','Kontaktförbud',p=>!!p.contact],['record','Belastningsregister',p=>!!p.record],['lic','Körkort återkallat eller saknas',p=>p.license!=='Gäller (B)'],['weapon','Vapenlicens',p=>!!ensureP(p).weapon],
+  ['violent','Våldsvarning',p=>!!ensureP(p).violent],['drugs','Narkotika',p=>!!ensureP(p).drugs],['prob','Kriminalvård',p=>!!ensureP(p).prob],['prot','Skyddad identitet',p=>!!ensureP(p).prot],['susp','Pågående förundersökning',p=>!!ensureP2(p).susp],['debt','Skulder hos Kronofogden',p=>!!ensureP2(p).debt],['veh','Äger fordon',null]];
+const VFLAG=[['stolen','Anmäld stulen',v=>!!v.stolen],['kf','Körförbud',v=>!!v.kf],['ins','Oförsäkrad',v=>v.ins!=='Försäkrad'],['tax','Obetald skatt',v=>v.tax!=='Betald'],['off','Avställd',v=>v.status!=='I trafik'],['plates','Stulna skyltar',v=>!!ensureV(v).plates],
+  ['fines','Obetalda avgifter',v=>!!ensureV(v).fines],['lease','Leasad',v=>!!ensureV(v).lease],['anpr','ANPR-träff senaste dygnet',v=>ensureV(v).anpr.length>0],['toll','Trängselskattpassage idag',v=>ensureV2(v).toll.length>0],['dmg','Skadeanmäld',v=>!!ensureV2(v).dmg]];
+const PBAD={wanted:'red',violent:'red',contact:'orange',weapon:'orange',drugs:'orange',prob:'orange',susp:'orange',lic:'orange',prot:'blue',record:'grey',debt:'grey'};
+const VBAD={stolen:'red',plates:'red',kf:'red',ins:'orange',tax:'orange',off:'grey',fines:'grey',lease:'blue',anpr:'blue',toll:'blue',dmg:'grey'};
+function runP(a){const D=db(),rf=wc(a.fn),rl=wc(a.ln),ra=(a.addr||'').toLowerCase(),pd=(a.pnr||'').replace(/\D/g,''),yf=+a.yf||0,yt=+a.yt||9999,own=new Set(Object.values(D.v).map(v=>v.owner));
+  const fl=(a.fl||[]).map(k=>PFLAG.find(f=>f[0]===k)).filter(Boolean);
+  return Object.values(D.p).filter(p=>(!rf||rf.test(p.first))&&(!rl||rl.test(p.last))&&(!pd||p.pnr.replace(/\D/g,'').includes(pd))&&(!a.sex||p.sex===a.sex)&&p.year>=yf&&p.year<=yt&&(!ra||p.addr.toLowerCase().includes(ra))&&(!a.dist||p.addr.endsWith(', '+a.dist))
+    &&fl.every(f=>f[0]==='veh'?own.has(p.pnr):f[2](p))).sort((x,y)=>x.last.localeCompare(y.last,'sv')||x.first.localeCompare(y.first,'sv')||x.year-y.year)}
+function runV(a){const D=db(),rr=wcReg(a.reg),rm=wc(a.md),ow=(a.own||'').trim().toLowerCase(),od=ow.replace(/\D/g,''),yf=+a.yf||0,yt=+a.yt||9999;
+  const fl=(a.fl||[]).map(k=>VFLAG.find(f=>f[0]===k)).filter(Boolean);
+  const okOwn=v=>{if(!ow)return true;const o=D.p[pnrKey(v.owner)];if(!o)return false;return od.length>=6?o.pnr.replace(/\D/g,'').includes(od):(o.first+' '+o.last).toLowerCase().includes(ow)};
+  const okFuel=v=>{if(!a.fuel)return true;const f=ensureV2(v).fuel;return a.fuel==='El'?f==='El':f.startsWith(a.fuel)};
+  return Object.values(D.v).filter(v=>(!rr||rr.test(normR(v.reg)))&&(!a.mk||v.mk===a.mk)&&(!rm||rm.test(v.md))&&(!a.col||v.col===a.col)&&v.year>=yf&&v.year<=yt&&okFuel(v)&&okOwn(v)&&fl.every(f=>f[2](v))).sort((x,y)=>x.reg.localeCompare(y.reg))}
+const smallBadge=(t,c)=>`<span class="ibdg ${c||''}">${t}</span>`;
+function pTable(hits){const yr=gameDate().getFullYear(),own=new Set(Object.values(db().v).map(v=>v.owner)),L=hits.slice(0,50);
+  return `<p class="ires"><b>${hits.length}</b> ${hits.length===1?'träff':'träffar'}${hits.length>50?' – visar de 50 första, förfina sökningen':''}</p><table class="itbl"><tr><th>Namn</th><th>Personnummer</th><th>Ålder</th><th>Folkbokförd</th><th>Anmärkningar</th></tr>${L.map(p=>{const b=PFLAG.filter(f=>f[2]&&f[2](p)).map(f=>smallBadge(f[1],PBAD[f[0]]));if(own.has(p.pnr))b.push(smallBadge('Fordon','grey'));
+    return `<tr class="iclick" data-ipsel="${p.pnr}"><td><b>${p.last}</b>, ${p.first}</td><td class="mono">${p.pnr}</td><td>${yr-p.year}</td><td>${p.addr}</td><td>${b.join(' ')||'<span class="muted">–</span>'}</td></tr>`}).join('')}</table>`}
+function vTable(hits){const D=db(),L=hits.slice(0,50);
+  return `<p class="ires"><b>${hits.length}</b> ${hits.length===1?'träff':'träffar'}${hits.length>50?' – visar de 50 första, förfina sökningen':''}</p><table class="itbl"><tr><th>Regnr</th><th>Fordon</th><th>Färg</th><th>Årsmodell</th><th>Ägare</th><th>Anmärkningar</th></tr>${L.map(v=>{const o=D.p[pnrKey(v.owner)],b=VFLAG.filter(f=>f[2](v)).map(f=>smallBadge(f[1],VBAD[f[0]]));
+    return `<tr class="iclick" data-ilook="fordon|${v.reg}"><td><span class="iplate sm"><i>S</i>${v.reg}</span></td><td>${v.mk} ${v.md}</td><td>${v.col}</td><td>${v.year}</td><td>${o?o.first+' '+o.last:'–'}</td><td>${b.join(' ')||'<span class="muted">–</span>'}</td></tr>`}).join('')}</table>`}
+function regPartialV(q){const h=runV({reg:q});return !h.length?'<div class="inohit">Ingen träff i fordonsregistret. Prova med jokertecken, t.ex. ABC* eller ?BC 12?.</div>':h.length===1?recV(h[0]):vTable(h)}
+const DSTN=[...new Set(DISTRICTS.map(d=>d.n))].sort((a,b)=>a.localeCompare(b,'sv'));
+function advForm(kind,a){const f=(k,l,ph)=>`<label class="iaf"><span>${l}</span><input data-f="${k}" value="${esc(a[k]||'')}" placeholder="${ph||''}" autocomplete="off"></label>`,
+    sel=(k,l,opts)=>`<label class="iaf"><span>${l}</span><select data-f="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${(a[k]||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`,
+    chk=L=>`<div class="iafchk"><span>Visa endast ${kind==='person'?'personer':'fordon'} med:</span>${L.map(([k,t])=>`<label><input type="checkbox" data-fl="${k}"${(a.fl||[]).includes(k)?' checked':''}> ${t}</label>`).join('')}</div>`;
+  const body=kind==='person'
+    ?`<div class="iafrow">${f('fn','Förnamn','t.ex. Anna eller An*')}${f('ln','Efternamn','t.ex. Karlsson')}${f('pnr','Personnummer/födelsedatum','ÅÅÅÅMMDD eller del av')}${sel('sex','Kön',[['','Alla'],['M','Man'],['K','Kvinna']])}</div>
+      <div class="iafrow">${f('yf','Född tidigast år','t.ex. 1960')}${f('yt','Född senast år','t.ex. 1995')}${f('addr','Gatuadress','t.ex. Linnégatan')}${sel('dist','Stadsdel',[['','Alla stadsdelar'],...DSTN.map(d=>[d,d])])}</div>${chk(PFLAG)}`
+    :`<div class="iafrow">${f('reg','Registreringsnummer','t.ex. ABC 1?? eller *12')}${sel('mk','Märke',[['','Alla märken'],...[...new Set(CARS.map(c=>c[0]))].sort().map(m=>[m,m])])}${f('md','Modell','t.ex. V70')}${sel('col','Färg',[['','Alla färger'],...COLS.map(c=>[c,c])])}</div>
+      <div class="iafrow">${f('yf','Årsmodell från','t.ex. 2012')}${f('yt','Årsmodell till','t.ex. 2020')}${sel('fuel','Drivmedel',[['','Alla'],['Bensin','Bensin'],['Diesel','Diesel'],['El','El'],['Laddhybrid','Laddhybrid'],['Elhybrid','Elhybrid']])}${f('own','Ägare (namn eller personnummer)','t.ex. Karlsson')}</div>${chk(VFLAG)}`;
+  return `<div class="iadvf">${body}<div class="iactions"><button class="ibtn pri" data-iadv>Sök i registret</button><button class="ibtn" data-iadvc>Rensa</button><span class="ihint" style="margin:0 0 0 6px;align-self:center">Jokertecken: * valfritt antal tecken, ? ett tecken. Tomma fält ignoreras.</span></div></div>`}
+function advBlock(P,kind){const A=(P.advs||{})[kind]||{},run=A._run,showF=P.advOn!==false&&!P.sel&&!P.q,H=(G.ihist||[]).filter(h=>h.kind===kind).slice(0,6);
+  let s=`<div class="iadvbar"><button class="ibtn sm" data-iadvt>${showF?'Dölj':'Visa'} utökad sökning</button>${(P.sel||P.q)&&run?'<a data-iunsel>‹ Tillbaka till sökresultatet</a>':''}</div>`;
+  if(!P.sel&&!P.q&&H.length)s+=`<div class="ichips">Senaste slagningar: ${H.map(h=>`<a data-ilook="${kind}|${esc(h.q)}">${esc(h.q)}</a>`).join('')}</div>`;
+  if(showF)s+=advForm(kind,A);
+  if(run&&!P.sel&&!P.q){const hits=kind==='person'?runP(A):runV(A);s+=hits.length?(kind==='person'?pTable(hits):vTable(hits)):'<div class="inohit">Ingen träff på sökvillkoren.</div>'}
+  return s}
+const orgFull=()=>(!G.mode||G.mode==='SOS')?'Samverkande ledningscentraler':mode().l;
+const IEMB=`<svg class="iemb" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1 L32 6 V19 C32 29 25 35 17 39 C9 35 2 29 2 19 V6 Z" fill="#12355f" stroke="#c9a227" stroke-width="2"/><path d="M17 8 L27 11.5 V19 C27 25.5 22.6 29.6 17 32.4 C11.4 29.6 7 25.5 7 19 V11.5 Z" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".6"/><text x="17" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10.5" fill="#f3e3a6">LC</text></svg>`;
+const IFOOT=()=>`<div class="ifoot">LC-portalen 4.2 · Systemägare: Ledningscentralen Göteborg · Support: IT-servicedesk, ankn. 4400<br>Uppgifterna i portalen omfattas av sekretess och får endast användas i tjänsten. Varje slagning i person- och fordonsregistret loggas och kan granskas i efterhand. Fiktivt system för spelet.</div>`;
+
 // ---------- Ljud ----------
 let actx=null,sound=false;
 function beep(){if(!sound||!actx)return;const t=actx.currentTime;[880,660].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+k*.18);g.gain.exponentialRampToValueAtTime(.05,t+k*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.18+.16);o.connect(g).connect(actx.destination);o.start(t+k*.18);o.stop(t+k*.18+.17)})}
