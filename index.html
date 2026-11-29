@@ -1119,7 +1119,7 @@ const REAL=[
     ['TRAF','1 59-5210','Trafikpolis (Volvo V90)',0,'TRAF'],['TRAF','1 59-5220','Trafikpolis civil (Volvo V90 Cross Country)',0,'CV90CC'],['TRAF','1 59-5230','Trafikpolis (Volvo V90)',0,'TRAF'],['TRAF','1 59-5240','Trafikpolis (Volvo V90 Cross Country)',0,'TRAF'],['TRAF','1 59-5250','Trafikpolis civil (Volvo V90)',0,'CV90'],
     ['TRAF','1 59-5410','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],['TRAF','1 59-5420','Trafikpolis civil (VW Caravelle T6)',0,'BUSSC'],['TRAF','1 59-5430','Trafikpolis civil (VW Passat 2,0 4Motion DSG)',0,'CPAS'],['TRAF','1 59-5440','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],
     ['TRAFB','1 59-5450','Trafikpolisens sprinterbuss (Mercedes Sprinter)',0,'TRAFB'],['TRAFB','1 59-5460','Trafikpolisens sprinterbuss (Mercedes Sprinter)',0,'TRAFB'],['TRAFB','1 59-5470','Trafikpolisens sprinterbuss (Mercedes Sprinter)',0,'TRAFB'],
-    ['TRAF','1 59-5480','Trafikpolis (VW Passat 2,0 4Motion DSG)',0,'TRAF'],['TRAF','1 59-5490','Trafikpolis (VW Caravelle T6)',0,'TRAFV']]],
+    ['TRAF','1 59-5480','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],['TRAF','1 59-5490','Trafikpolis (VW Caravelle T6)',0,'TRAFV']]],
   ['pol','Polisflyget Säve',57.7772,11.8700,0,[['PHKP','1 71-5420','Polishelikopter Bell 429'],['PHKP','1 71-5460','Polishelikopter (Polisflyget Stockholm, tillfälligt på Säve)']]],
   ['pol','Polisen Hisingen',57.73190,11.98574,0,[['YB','1 51-4100','Yttre befäl'],...[4110,4120,4130,4140,4150,4160,4170].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4200','Yttre befäl'],...[4210,4220,4230,4240,4250,4260].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4400','Yttre befäl'],...[4410,4420,4430,4440,4450].map(n=>['BUSS','1 51-'+n,'Polisbuss (Caravelle)'])]],
   ['fire','Kungälvs brandstation',57.88008,11.97311,3,[['FIRE','2 51-7010','Släckbil, heltid (1+1+4)'],['FIRE','2 51-7110','Släckbil, deltid (1+4)'],['LADDER','2 51-7030','Stegbil'],['LADDER','2 51-7130','Hävare'],['TANK','2 51-7040','Lastväxlare'],['TRANS','2 51-7050','Transportfordon'],['TRANS','2 51-7070','Transportfordon'],['CMD','2 51-7080','Insatsledare'],['CMD','2 51-7180','Insatsledare']]],
@@ -1183,7 +1183,7 @@ function syncReal(){
   for(const v of G.vehicles)if((v.orig||v.name)==='2 51-1270'){if(v.type==='UAS'){v.type='TRANS';v.label='Transportfordon med UAS (drönare)';v.sty=null}v.uas=1}
   for(const v of G.vehicles){if(v.sty==='CV70'){v.sty='CXC60';v.label='IGV civil (Volvo XC60)'}else if(v.sty==='CXC70'){v.sty='CV90CC';v.label='IGV civil (Volvo V90 Cross Country)'}}
   for(const v of G.vehicles)if((v.type==='TRAF'||v.type==='NBS')&&v.sty&&VSTYLE[v.sty]&&VSTYLE[v.sty].civil)v.civ=true;
-  {const FX={'2 51-1260':['Dykbil (Mercedes Sprinter)'],'2 51-2260':['Reservdykbil (Mercedes Sprinter)'],'2 51-2280':['RIL (Mercedes Sprinter)','RILS'],'2 51-3280':['Reserv-RIL (Mercedes Sprinter)','RILS'],'2 51-6160':['UGV LEO1 brandrobot (Mercedes Sprinter)'],'1 59-7130':['NBS – Mercedes Sprinter med bombrobot (civil)'],'1 59-7140':['NBS – Mercedes Sprinter med bombrobot (civil)']};
+  {const FX={'1 59-5480':['Trafikpolis (VW Caravelle T6)','TRAFV'],'2 51-1260':['Dykbil (Mercedes Sprinter)'],'2 51-2260':['Reservdykbil (Mercedes Sprinter)'],'2 51-2280':['RIL (Mercedes Sprinter)','RILS'],'2 51-3280':['Reserv-RIL (Mercedes Sprinter)','RILS'],'2 51-6160':['UGV LEO1 brandrobot (Mercedes Sprinter)'],'1 59-7130':['NBS – Mercedes Sprinter med bombrobot (civil)'],'1 59-7140':['NBS – Mercedes Sprinter med bombrobot (civil)']};
    for(const v of G.vehicles){const f=FX[v.orig||v.name];if(f&&!v.lent){v.label=f[0];if(f[1])v.sty=f[1]}if(v.type==='NBS')v.civ=true}}
   if(newSt.length)log(`Larmcentralen: nya stationer – ${newSt.join(', ')}.`);
   if(added)log(`Larmcentralen: ${added} nya fordon har lagts till från fordonslistan.`);
@@ -3070,7 +3070,7 @@ function draw(now){
     if(!v._vis){v.hd=rp[2];v._vis=true}
     let df=rp[2]-(v.hd||0);df=Math.atan2(Math.sin(df),Math.cos(df));v.hd=(v.hd||0)+Math.max(-turn,Math.min(turn,df));
     if(x<-60||x>cw+60||y<-60||y>ch+60)continue;
-    const sk=v.sty||v.type,s=VSTYLE[sk],on=Math.floor(now/230)%2===1,lit=((v.status===2||v.status===3)&&v.prio===1)||(v.status===5&&!v.job&&v.tprio===1);
+    const sk=v.sty||v.type,s=VSTYLE[sk],on=Math.floor(now/230)%2===1,lit=(((v.status===2||v.status===3)&&v.prio===1)||(v.status===5&&!v.job&&v.tprio===1))&&!VEH[v.type].fly;
     // inzoomat: riktiga fordon i skala; utzoomat: tydliga brickor
     const len=(v.status===3?vlenS:vlen)(s,z),lo=BOXV?11:len*.35+4;
     {const hk=s.k==='heli';HELIROT=hk&&(v.path.length||v.wait)?now/45:.6;HELISPIN=hk&&!!v.path.length;
