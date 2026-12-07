@@ -752,7 +752,7 @@ function vgMerge(ks,vecs,extra){extra=extra||[];
   const nms=ks.map(k=>k.n),nmJoin=nms.length===1?nms[0]:nms.slice(0,-1).join(', ')+' och '+nms[nms.length-1];
   const cfg=Object.assign({},c0,{name:nmJoin,title:'Ledningscentralen',labels:uniq(cat('labels'),x=>x),kommun:ks.length===1?c0.kommun:nms.join(', ')+' kommuner',key:'vg'+ks.map(k=>k.id).sort().join('-'),
     districts:uniq(cat('districts'),d=>d[0]),pois:cat('pois'),vcl:cat('vcl'),hosp:uniq(cat('hosp'),h=>h[0]),otherh:uniq(cat('otherh'),h=>h[0]),stations:uniq(cat('stations').concat(...extra.map(e=>e.stations||[])),s=>s[1]),conts:Object.assign({},...extra.map(e=>e.conts||{}),obj('conts')),part:cat('part').concat(...extra.map(e=>e.part||[])),events:cat('events'),exloc:cat('exloc'),trainst:cat('trainst'),
-    roads:'^('+ks.map(k=>k.city.roads.replace(/^\^\(|\)$/g,'')).join('|')+')',orter:uniq(cat('orter'),x=>x),toll:[],hinfo:obj('hinfo'),preg:cat('preg'),polords:obj('polords'),ambords:obj('ambords'),
+    roads:'^('+ks.map(k=>k.city.roads.replace(/^\^\(|\)$/g,'')).join('|')+')',orter:uniq(cat('orter'),x=>x),toll:[],hinfo:obj('hinfo'),preg:cat('preg'),polords:obj('polords'),polpo:obj('polpo'),ambords:obj('ambords'),
     hub:ks.map(k=>k.city.hub).filter(h=>h&&h!=='^$').join('|')||'^$',stnote:ks.map(k=>k.city.stnote).join(' '),prelim:cat('prelim'),geo:{border:ks.length===1?ks[0].border:unionRings(ks.map(k=>k.border).reduce((a,b)=>a.concat(b),[]),pj),wspot}});
   // kartlager
   const vec={};for(const v of vecs)for(const key in v){const L=vec[key]||(vec[key]=[]);for(const a of v[key]){const b=a.slice();b[0]-=dx;b[1]-=dy;L.push(b)}}
@@ -3527,18 +3527,26 @@ function rkPlan(inc){rkUpd(inc);const U=rkUnits(inc),rk=inc.rk||{},R=rkRoles(inc
   for(const ch of order)if(!CH[ch].L.length){delete CH[ch]}
   return{CH,order:order.filter(c=>CH[c]),R,rk,multi,orgs,U}}
 // ordertalgrupper: lediga enheter sitter i sin ordinarie kanal
-const ORDC=ALT?(CFG.ordc||'Order Halland'):'Order Göteborg',POL_ORDT={DOG:ORDC+' Hund',PHKP:ORDC+' Flyg',TRAF:ORDC+' Trafik',TRAFB:ORDC+' Trafik',INS:'Insatskoncept Väst',NBS:'Bombskyddet'};
+const ORDC=ALT?(CFG.polpo?'Order Göteborg':(CFG.ordc||'Order Halland')):'Order Göteborg',POL_ORDT={PHKP:ORDC+' Flyg',INS:'Insatskoncept Väst',NBS:'Bombskyddet'},POL_ORDA={DOG:' Hund',TRAF:' Trafik',TRAFB:' Trafik'};
+// polisområdet en station hör till (länskartan: Göteborg, Fyrbodal, Älvsborg, Skaraborg)
+const ordArea=s=>ALT&&CFG.polpo&&s&&CFG.polpo[stNm(s)]?'Order '+CFG.polpo[stNm(s)]:ORDC;
 const POL_ORDS=ALT?CFG.polords:{'Polisen Göteborg City':'Order Göteborg City','Polisen Rättscentrum':'Order Göteborg City','Polisen Nordost':'Order Göteborg Nordost','Polisen Hisingen':'Order Göteborg Nordväst','Polisen Mölndal':'Order Göteborg Syd'};
-const AMB_ORDS=ALT?CFG.ambords:{'SU Ambulans & Prehospital sjukvård':'City','Ambulanscentrum Hisingen':'Hisingen','Ambulans Frölunda':'Frölunda','Ambulans Angered':'Angered'};
-const POL_ORD=['Order Göteborg City','Order Göteborg Nordost','Order Göteborg Nordväst','Order Göteborg Syd','Order Göteborg Hund','Order Göteborg Flyg','Order Göteborg Trafik','Insatskoncept Väst','Bombskyddet'],AMB_ORD=['City','Hisingen','Frölunda','Angered'];
+const AMB_ORDS=ALT?CFG.ambords:{'SU Ambulans & Prehospital sjukvård':'SU City','Ambulanscentrum Hisingen':'SU Hisingen','Ambulans Frölunda':'SU Frölunda','Ambulans Angered':'SU Angered'};
+const ORD_AO=['Order Göteborg','Order Fyrbodal','Order Älvsborg','Order Skaraborg'],ordAk=c=>{const i=ORD_AO.findIndex(a=>c.startsWith(a+' '));return i<0?9:i};
+const POL_ORD=ALT&&CFG.polpo?(()=>{const st=[...new Set(Object.values(CFG.polords))],ar=[...new Set(Object.values(CFG.polpo))].map(a=>'Order '+a);
+    const L=st.concat(...ar.map(a=>[a+' Hund',a+' Trafik'])).filter((c,i,A)=>A.indexOf(c)===i).sort((a,b)=>ordAk(a)-ordAk(b)||(/ (Hund|Trafik)$/.test(a)-/ (Hund|Trafik)$/.test(b))||a.localeCompare(b,'sv'));
+    return L.concat(['Order Göteborg Flyg','Insatskoncept Väst','Bombskyddet'])})()
+  :ALT?[...new Set(Object.values(CFG.polords||{}))].concat([ORDC+' Hund',ORDC+' Flyg',ORDC+' Trafik','Insatskoncept Väst','Bombskyddet'])
+  :['Order Göteborg City','Order Göteborg Nordost','Order Göteborg Nordväst','Order Göteborg Syd','Order Göteborg Hund','Order Göteborg Flyg','Order Göteborg Trafik','Insatskoncept Väst','Bombskyddet'];
+const ORD_SO=['SU','NU','SÄS','SkaS'],AMB_ORD=ALT?[...new Set(Object.values(CFG.ambords||{}))].sort((a,b)=>{const ia=ORD_SO.indexOf(a.split(' ')[0]),ib=ORD_SO.indexOf(b.split(' ')[0]);return (ia<0?9:ia)-(ib<0?9:ib)||a.localeCompare(b,'sv')}):['SU City','SU Hisingen','SU Frölunda','SU Angered'];
 const stNm=s=>s.orig||s.name;
 const inRing=(lo,la,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c};
 function stRtj(s){if(!s||s.type!=='fire'||!window.LC_VG)return null;if(s._rtj!==undefined)return s._rtj;const R=REAL.find(r=>r[1]===stNm(s)),lo=R?R[3]:NX[s.node]/GR.kx+GR.lon0,la=R?R[2]:GR.lat0-NY[s.node]/GR.ky;const k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));Object.defineProperty(s,'_rtj',{value:k?k.rtj:null,enumerable:false,writable:true});return s._rtj}
 const stLogo=s=>{const r=stRtj(s);return r?`<img class="stlogo" src="marken/${r}.png" alt="" title="${window.LC_VG.rtj[r]}" onerror="this.remove()">`:''};
 function nearOrd(s,MAP){let b=null,bd=1e18;for(const x of G.stations){if(!MAP[stNm(x)])continue;const d=(NX[x.node]-NX[s.node])**2+(NY[x.node]-NY[s.node])**2;if(d<bd){bd=d;b=x}}return b?MAP[stNm(b)]:null}
-const outside=s=>!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
-function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;if(!POL_ORDT[v.type]&&outside(s))return null;
-  if(o==='pol')return POL_ORDT[v.type]||POL_ORDS[stNm(s)]||nearOrd(s,POL_ORDS);
+const outside=s=>ALT?s.off>90:!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
+function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;if(!POL_ORDT[v.type]&&!POL_ORDA[v.type]&&outside(s))return null;
+  if(o==='pol')return POL_ORDT[v.type]||(POL_ORDA[v.type]?ordArea(s)+POL_ORDA[v.type]:null)||POL_ORDS[stNm(s)]||nearOrd(s,POL_ORDS);
   if(o==='amb')return AMB_ORDS[stNm(s)]||nearOrd(s,AMB_ORDS);return null}
 const ORD_TAG={4:'hemåt',5:'transport',6:'på sjukhus',7:'hemåt',8:'på sjukhus'};
 function ordSec(){const inInc=v=>v.inc&&(v.status===2||v.status===3)&&incById(v.inc),avail=v=>!inInc(v)&&!v.svc&&!dayOff(v)&&!VEH[v.type].auto;
