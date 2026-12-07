@@ -1779,7 +1779,13 @@ function firstArrival(inc,v){
   if(def.esc){let r=Math.random();for(const e of def.esc){if(r<e.p){applyEsc(inc,e,v.name);return}r-=e.p}}
   inc.note=inc.note||'Bekräftat på plats, arbetet pågår.';
 }
+// PLE, PIV och akutläkare åker inte hem efter ett larm – de står kvar där de är och larmas därifrån
+const STAYT=new Set(['PLE','PIV','DOC']);
+function stayHere(v){if(v.inc){const i=incById(v.inc);if(i&&i.U&&i.U[v.name]&&!i.ending)i.U[v.name].h=G.t}
+  const was=v.status===3;leaveScene(v);v.path=[];v.inc=null;v.writing=null;v.status=1;v.stayAt=G.t;
+  if(was&&myOrg(v))log(`${v.name}: Klara på platsen, står kvar och är larmbara härifrån.`);sideDirty=true}
 function sendHome(v){
+  if(STAYT.has(v.type)&&!v.homeNow&&!VEH[v.type].fly&&(v.status===3||v.status===2&&v.inc)){stayHere(v);return}
   if(v.inc){const i=incById(v.inc);if(i&&i.U&&i.U[v.name]&&!i.ending)i.U[v.name].h=G.t}
   leaveScene(v);v.inc=null;v.writing=null;
   if(VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&patrolling(v)){v.status=1;return}
@@ -2444,6 +2450,8 @@ function shiftTick(){const idx=Math.floor((G.t0+G.t-7*3600)/43200);if(G.shIdx===
   let n=0;for(const v of G.vehicles){if(!['AMB','LVA','NEO','PIV'].includes(v.type)||v.res)continue;if(atBase(v)){if(Math.random()<.6){v.shiftT=G.t+(3+Math.random()*10)*60;n++}}else if(v.status>=2)v.ot=1}
   const sick=[],kort=[];for(const s of G.stations){if(s.type==='fire')continue;const L=G.vehicles.filter(v=>v.st===s.id&&!v.res&&(s.type==='amb'?v.type==='AMB':v.type==='POL'));if(L.length>=2&&Math.random()<(s.type==='amb'?.12:.08)){const v=RND(L);if(s.type==='amb')sick.push(v.name);else{v.short={from:G.t,until:G.t+12*3600,why:'sjukskrivning'};kort.push(v.name)}}}
   log(`Larmcentralen: Skiftbyte (${day?'dagpass':'nattpass'}). ${n} ambulanser är obemannade några minuter under överlämningen.${sick.length?' Sjukskrivning – ersättare inringd till '+sick.join(', ')+'.':''}${kort.length?' En person kort i '+kort.join(', ')+' – tar lite längre tid på larmen.':''}`)}
+{const o=shiftTick;shiftTick=function(){const idx=Math.floor((G.t0+G.t-7*3600)/43200),chg=G.shIdx!==undefined&&idx!==G.shIdx;const r=o.apply(this,arguments);
+  if(chg){const L=[];for(const v of G.vehicles)if(STAYT.has(v.type)&&v.status===1&&!v.inc&&v.stayAt&&!atBase(v)){v.homeNow=1;sendHome(v);v.homeNow=0;v.stayAt=0;L.push(v.name)}if(L.length)log(`Larmcentralen: Skiftbyte – ${joinSv(L)} kör tillbaka till stationen.`)}return r}}
 function otHome(v){if(v.ot){v.ot=0;v.shiftT=G.t+(4+Math.random()*6)*60;log(`${v.name}: Hemma efter övertid, skiftbyte.`)}}
 // ---- polishelikopter från Stockholm ----
 function phTick(){const v=G.vehicles.find(x=>(x.orig||x.name)==='1 71-5460');if(!v)return;if(v.away===undefined)v.away=true;if(G.phNext===undefined)G.phNext=G.t+(2+Math.random()*6)*3600;
@@ -2926,7 +2934,7 @@ function partTick(inc){if(inc.rep||inc.ending)return;
     const ready=on.filter(v=>orgOf(v.type)==='amb'&&G.t-v.onT>=inc.careT).sort((a,b)=>(b.type==='HKP')-(a.type==='HKP'));
     for(const v of ready){if(!inc.falsk&&(inc.pat||0)>0&&MEDT.includes(v.type)){inc.pat--;inc.ambGone=(inc.ambGone||0)+1;toHospital(v,inc);(inc.ePats=inc.ePats||[]).push({v:v.name,t:v.type,h:v.hosp,p:v.tprio});sideDirty=true}}
     if(inc.falsk||!((inc.pat||0)>0)){const rest=G.vehicles.filter(v=>v.inc===inc.id&&v.status===3&&orgOf(v.type)==='amb'&&G.t-v.onT>=inc.careT*.6);
-      for(const v of rest){radio(v,'leave');sendHome(v)}
+      for(const v of rest){if(STAYT.has(v.type))stayHere(v);else{radio(v,'leave');sendHome(v)}}
       if(!G.vehicles.some(v=>v.inc===inc.id&&orgOf(v.type)==='amb')){inc.ambDone=true;sideDirty=true}}}
   if(leadOrg!=='fire'&&orgs.has('fire')&&!inc.fireDone){
     const fs=on.filter(v=>orgOf(v.type)==='fire');inc.fireT=inc.fireT||Math.min(def.dur*.55,(12+Math.random()*16)*60);const first=Math.min(...fs.map(v=>v.onT));
