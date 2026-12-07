@@ -771,7 +771,7 @@ window.__LCBOOT=function(main,layout){
       }catch(e){if(msg)msg.textContent='Kunde inte ladda Halmstad ('+e.message+'). Försök igen.';return}}
     if(city==='vg'){const ids=opts.kom||[];if(msg)msg.textContent='Laddar kartan över '+ids.map(id=>K(id).n).join(', ')+' …';
       try{const get=f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
-        const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=await Promise.all(ids.map(id=>get('vg/'+id+'/vec.json').catch(()=>({}))));
+        const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=ks.map(k=>k.vec||{});
         if(msg)msg.textContent='Sätter ihop vägnätet …';await new Promise(r=>setTimeout(r,30));
         const M=vgMerge(ks,vs);window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
