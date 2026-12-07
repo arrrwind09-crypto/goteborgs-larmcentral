@@ -1500,10 +1500,10 @@ const dayOff=v=>DAYV.has(v.orig||v.name)&&(hourF()<7||hourF()>=19);
 function syncReal(){fixLbl();
   if(!G.seen){G.seen=G.vehicles.map(v=>v.orig||v.name);for(const s of G.stations)if(!s.orig)s.orig=s.name}
   if((G.nbsV||0)<1){const re=/^1 59-71[1-4]0$/;for(const v of G.vehicles){const o=v.orig||v.name;if(re.test(o)&&v.type==='NBS'){const nn=o.replace('1 59-','1 71-');if(v.name===o)v.name=nn;v.orig=nn}}G.seen=G.seen.map(x=>re.test(x)?x.replace('1 59-','1 71-'):x);G.nbsV=1}
-  if((G.posV||0)<3){let mv=[];for(const [type,name,la,lo,approx] of REAL){const s=G.stations.find(x=>(x.orig||x.name)===name);if(!s)continue;const [x,y]=proj(la,lo),used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),n=stNode(approx,x,y,used);
+  if((G.posV||0)<4){let mv=[];for(const [type,name,la,lo,approx] of REAL){const s=G.stations.find(x=>(x.orig||x.name)===name);if(!s)continue;const [x,y]=proj(la,lo),used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),n=stNode(approx,x,y,used);
       if(n<0||n===s.node||Math.hypot(NX[n]-NX[s.node],NY[n]-NY[s.node])<40)continue;const old=s.node;for(const v of G.vehicles)if(v.st===s.id&&v.status===1&&!v.path.length&&v.node===old){v.x=NX[n];v.y=NY[n];v.node=n}
       s.node=n;s.d=districtOf(NX[n],NY[n]);if(approx===3)s.off=offOf(3,x,y,n);mv.push(name)}
-    G.posV=3;if(mv.length)log('Larmcentralen: Stationer flyttade till sina verkliga platser – '+mv.join(', ')+'.')}
+    G.posV=4;if(mv.length)log('Larmcentralen: Stationer flyttade till sina verkliga platser – '+mv.join(', ')+'.')}
   if(!G.seenV){for(const i of G.incidents)i.seen=1;G.seenV=1}
   if((G.staffV||0)<1){for(const v of G.vehicles){if(v.sickT)v.sickT=0;if(v.unm&&/personalbrist|sjukskrivning|utbildning|vakant|kurs/.test(v.unm.why||''))v.unm=null}G.staffV=1}
   if((G.molV||0)<1){const MV={'Mölndals brandstation':[57.6578,12.0210],'Polisen Mölndal':[57.6596,12.0192]};
@@ -4955,7 +4955,7 @@ function stJob(v){const hs=THOSP(),pick=()=>hs[Math.floor(Math.random()*hs.lengt
 let patrolAcc=0;
 // hur många radiobilar/bussar per station som är ute på patrull samtidigt (övriga står inne och kan larmas från stationen)
 const PATT=v=>v.type==='POL'||v.type==='BUSS';
-function patCap(stId){const n=G.vehicles.filter(v=>v.st===stId&&PATT(v)&&!v.res).length,h=hourF(),f=h>=1&&h<6?.2:h>=7&&h<17?.35:.3;return Math.max(1,Math.round(n*f))}
+function patCap(stId){const n=G.vehicles.filter(v=>v.st===stId&&PATT(v)&&!v.res).length,h=hourF(),f=2/3;return Math.max(1,Math.round(n*f))}
 function patOutMap(){const m=new Map();for(const v of G.vehicles)if(PATT(v)&&!v.inc&&!v.cover&&(v.status===1||v.status===4)&&!atBase(v))m.set(v.st,(m.get(v.st)||0)+1);return m}
 function patAllowed(v,OUT){if(!PATT(v))return true;const cap=patCap(v.st),out=OUT.get(v.st)||0;
   if(atBase(v)){if(out<cap){OUT.set(v.st,out+1);return true}return false}
