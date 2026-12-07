@@ -944,7 +944,7 @@ function pathTo(from,target){
   let T=tree(target);if(!isFinite(T.dist[from])&&!ROUTE_EMG){ROUTE_EMG=true;T=tree(target);ROUTE_EMG=false}if(!isFinite(T.dist[from]))return[];
   const out=[];let u=from,guard=0;
   while(u!==target&&guard++<NN){const e=T.pe[u],v=T.pv[u],f=FAC[ECL[e]%10]/Math.min(4,EMUL[e]),pts=edgePts(e,u);
-    const tn=ECL[e]>=20&&ECL[e]<30?1:0;pts.forEach((p,k)=>out.push([p[0],p[1],k===pts.length-1?v:-1,f,tn]));u=v}
+    const tn=ECL[e]>=20&&ECL[e]<30?1:0;pts.forEach((p,k)=>out.push([p[0],p[1],k===pts.length-1?v:-1,f,tn,ECL[e]===31?e:-1]));u=v}
   return out;
 }
 
@@ -1637,13 +1637,15 @@ function eta0(v,target){
 function moveVeh(v,dt){
   if(!v.path.length)return;
   if(v.wait){if(G.t<v.wait)return;v.wait=0;radio(v,'ack')}
+  if(v.ferryT){if(G.t<v.ferryT)return;v.ferryT=0}if(v.brk){if(G.t<v.brk)return;brkDone(v)}
   // blåljus bara vid prio 1; annars vanlig trafikrytm
   const base=vSp(v)*carF(v)*cvF(v)*trafficF(v)*((v.res||v.svc)&&!(v.cvy===v.inc&&v.status===2)?.94:1)*(VEH[v.type].fly?1:v.status===2?(v.prio===1?1.25:v.prio===2?1.12:1):v.status===5?(v.tprio===1?1.2:1.05):v.status===1?.85:1);let d=dt;
   // sakta in inför kurvor: jämför riktningen nu med riktningen 30 m fram
   let curve=1;if(!VEH[v.type].fly&&v.path.length>1){const a1=lookAng(v,4),a2=lookAng(v,30),a=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));if(a>.25)curve=Math.max(.32,1-a/Math.PI*1.15)}
   while(d>0&&v.path.length){
     const p=v.path[0],dx=p[0]-v.x,dy=p[1]-v.y,L=Math.hypot(dx,dy);
-    let sp=base*cityF(v,p[3])*curve*(v.fol??1);
+    if(p[5]>=0){if(!(v.fe>=0)){v.fe=p[5];const w=ferryWait(v,p[5]);if(w>0){v.ferryT=G.t+w;break}}else v.fe=p[5]}else if(v.fe>=0)v.fe=-1;
+    let sp=base*cityF(v,p[3])*curve*(v.fol??1)*(p[5]>=0?.45:1);
     const q=v.path[1];
     const can=sp*d;
     if(L<=can){
@@ -1894,7 +1896,7 @@ function buildInc(def){
 const isBig=d=>Object.values(d.req).reduce((a,n)=>a+n,0)>=6;
 function spawn(){if(evSpawn())return;
   const nBig=G.incidents.filter(i=>!i.rep&&isBig(INCK[i.k])).length,maxBig=(G.rate>=4?4:G.rate>=2?3:2)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
-  const pool=INC.filter(d=>unlocked(d)&&poiOk(d)&&(!isBig(d)||nBig<maxBig)&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
+  const pool=INC.filter(d=>(G.forceK?d.k===G.forceK&&unlocked(d):unlocked(d)&&poiOk(d)&&(!isBig(d)||nBig<maxBig))&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
   const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.7:sz(d)>=4?.6:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
@@ -2191,12 +2193,12 @@ function covSuggest(k){if(k==='pol')return null;calcCov(k);const T=COVT[k];let w
   return donor?{v:donor,to:tgt,area:districtOf(worst.x,worst.y),min:Math.round(worst.e/60)}:null}
 function covTick(){if(G.t<covWarnT)return;covWarnT=G.t+15*60;for(const k of ['amb','fire'].filter(k=>mode().org.includes(k))){const sh=covShare(k,20*60);if(sh>.12){const s=covSuggest(k);log(`Larmcentralen: Svag ${k==='amb'?'ambulanstäckning':'räddningstäckning'} – ${Math.round(sh*100)} % av invånarna har över 20 min till närmaste lediga ${k==='amb'?'ambulans':'släckbil'}${s?', sämst i '+s.area+'. Förslag: flytta '+s.v.name+' till '+s.to.name+' (Täckning på kartan).':'.'}`);UI.covHint=k}}}
 // ---- trafik och väder ----
-const WXC={klart:{n:'Klart',fly:1,sp:1},mulet:{n:'Mulet',fly:1,sp:1},regn:{n:'Regn',fly:1,sp:.95},dimma:{n:'Dimma',fly:0,sp:.9},halka:{n:'Halka',fly:1,sp:.84},sno:{n:'Snöfall',fly:0,sp:.8},storm:{n:'Storm',fly:0,sp:.92},varme:{n:'Värme',fly:1,sp:1}};
+const WXC={klart:{n:'Klart',fly:1,sp:1},mulet:{n:'Mulet',fly:1,sp:1},regn:{n:'Regn',fly:1,sp:.95},dimma:{n:'Dimma',fly:0,sp:.9},halka:{n:'Halka',fly:1,sp:.84},sno:{n:'Snöfall',fly:0,sp:.8},storm:{n:'Storm',fly:0,sp:.92},varme:{n:'Värme',fly:1,sp:1},skyfall:{n:'Skyfall',fly:0,sp:.85},aska:{n:'Åska',fly:0,sp:.95}};
 function wxWeights(){const m=gameDate().getMonth(),h=hourF(),winter=m===11||m<=2,autumn=m>=9&&m<=10,summer=m>=5&&m<=7;
   const w={klart:summer?4:2,mulet:3,regn:autumn?3.5:2,dimma:(autumn||winter?1.4:.4)*(h>=3&&h<10?2.2:.7),halka:winter?2.2:autumn?.9:0,sno:winter?1.2:0,storm:autumn||winter?.8:.15,varme:summer?1.2:0};return w}
 function wxTick(){if(!G.wx.c)G.wx.c='mulet';if(G.t<G.wx.next)return;const w=wxWeights();let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),c='mulet';for(const k in w){r-=w[k];if(r<=0){c=k;break}}
   const was=G.wx.fly,old=G.wx.c;G.wx.c=c;G.wx.fly=!!WXC[c].fly&&!(c==='regn'&&Math.random()<.2);G.wx.next=G.t+(1+Math.random()*3)*3600;
-  if(c!==old)log(`SMHI: ${{klart:'Uppklarnande väder.',mulet:'Mulet väder.',regn:'Regn i Göteborgsområdet, våta vägbanor.',dimma:'Tät dimma, sikten under 200 meter.',halka:'Varning för halka, minusgrader och isbildning på vägarna.',sno:'Snöfall, vägarna blir snabbt dåliga.',storm:'Varning för storm, vindbyar upp mot 25 m/s.',varme:'Höga temperaturer.'}[c]}`);
+  if(c!==old)log(`SMHI: ${{klart:'Uppklarnande väder.',mulet:'Mulet väder.',regn:'Regn i Göteborgsområdet, våta vägbanor.',dimma:'Tät dimma, sikten under 200 meter.',halka:'Varning för halka, minusgrader och isbildning på vägarna.',sno:'Snöfall, vägarna blir snabbt dåliga.',storm:'Varning för storm, vindbyar upp mot 25 m/s.',varme:'Höga temperaturer.',skyfall:'Varning för skyfall – mycket kraftigt regn och risk för översvämningar.',aska:'Åskväder med kraftiga blixtar i området.'}[c]}`);
   if(was!==G.wx.fly)log(G.wx.fly?'SOS Alarm: Flygväder igen, ambulanshelikoptern och polishelikoptern är tillgängliga.':`SOS Alarm: Flygförbud (${WXC[c].n.toLowerCase()}). Ambulanshelikoptern står, besättningen kan köra DIMBIL.`);sideDirty=true}
 // rusningstrafik och väglag påverkar framkomligheten (blåljus hjälper mot köer men inte mot halka)
 function trafficF(v,est){if(VEH[v.type].fly)return 1;const h=hourF(),wk=!isWeekend(),blue=v.status===2&&v.prio===1||v.status===5&&v.tprio===1;
@@ -2425,7 +2427,7 @@ const EVTYPES=['crowdill','crowdfight','drunk','lob','pickpocket','fight','night
 const evBig=e=>+(String(e.v||'').replace(/\D/g,''))>=10000;
 const evActive=()=>(G.ev||[]).filter(e=>G.t>=e.from-1800&&G.t<=e.to+1800);
 function evTick(){const day=Math.floor((G.t0+G.t-5*3600)/86400);if(G.evDay!==day){G.evDay=day;const dd=gameDate(),m=dd.getMonth(),wd=dd.getDay(),base=G.t-(((G.t0+G.t)%86400)-0)*1;
-    const today=[];for(const e of EVDEF){if(!e.m.includes(m))continue;if(e.dd?dd.getDate()!==e.dd:!e.d.includes(wd))continue;if(Math.random()>e.p)continue;const from=base+e.h[0]*3600,to=base+e.h[1]*3600;if(to<G.t)continue;const [x,y]=proj(e.la,e.lo);today.push({k:e.k,n:e.n,v:e.v,x,y,from,to})}
+    const today=[];for(const e of EVDEF){if(!e.m.includes(m))continue;if(e.dd?dd.getDate()!==e.dd:!e.d.includes(wd))continue;if(Math.random()>e.p)continue;const from=base+e.h[0]*3600,to=base+e.h[1]*3600;if(to<G.t)continue;const [x,y]=proj(e.la,e.lo);if(!inGbg(x,y))continue;today.push({k:e.k,n:e.n,v:e.v,x,y,from,to})}
     const bigs=today.filter(evBig).sort(()=>Math.random()-.5).slice(0,1),smalls=today.filter(e=>!evBig(e)).slice(0,2);G.ev=bigs.concat(smalls).sort((a,b)=>a.from-b.from);if(G.ev.length)log(`Larmcentralen: Dagens evenemang – ${G.ev.map(e=>`${e.n} ${tod(e.from)}–${tod(e.to)} (${e.v})`).join('; ')}. Räkna med fler larm och trängre vägar i området.`)}
   for(const e of G.ev||[]){
     if(!e.cover&&evBig(e)&&G.t>=e.from-3600&&G.t<e.to){e.cover=1;const def=INCK.eventcover,n=nearestNode(e.x,e.y),g=nodeGeom(n);const inc=Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:e.n,dist:districtOf(e.x,e.y),onRoad:false,id:G.id++,k:'eventcover',created:G.t,prio:3,trueP:3,pat:0,extra:{},call:`Polisen: Bevakning av ${e.n.toLowerCase()} ${tod(e.from)}–${tod(e.to)}, ${e.v}.`,progress:0,working:false,extraDur:Math.max(0,e.to-G.t+1800-def.dur)});initVis(inc);G.incidents.push(inc);log(`Polisen: Begär förstärkt bevakning vid ${e.n} – skicka patruller och polisbuss.`);sideDirty=true}
@@ -2867,6 +2869,7 @@ const GUIDE=[
   {t:'#intra .iside a[data-ipage="arende"]',open:'arende',h:'Läget i staden',b:`<ul><li><b>Ärenden</b> listar alla pågående larm, och därifrån kan du hoppa till larmet.</li><li><b>Enheter</b> visar var varje enhet är och vilken status den har.</li><li><b>Trafik och drift</b> visar avstängda vägar, köer och broöppningar, och du kan visa dem på kartan.</li><li><b>Kontakter och jourer</b> har snabbval till jourer, bärgare och larmbolag när en enhet ber dig ringa någon.</li></ul>`},
   {t:'#intra .iside a[data-ipage="schema"]',open:'schema',h:'Schema och planering',b:`<p>Schemat visar två timmar bakåt och fjorton timmar framåt. Där syns:</p><ul><li>fordon på verkstad och reservfordon</li><li>övningar och evenemang</li><li>skiftbyten och avstängningar</li><li>beredskapsflyttar</li><li>personal: blir någon sjuk ringer ambulansen in en ersättare. Räddningstjänsten och polisen kan vara en person kort och blir då klara lite senare på larmen.</li></ul><p>Det är bra för att se när det blir tunt med resurser.</p>`},
   {t:'#intra .iside a[data-ipage="stationer"]',open:'stationer',h:'Administration',b:`<ul><li><b>Stationer och fordon</b>: se alla stationer, flytta fordon i beredskap, byta container på lastväxlare och se vilka fordon som är på service.</li><li><b>Händelserapporter</b>: läs befälens rapporter efter avslutade larm.</li><li><b>Inställningar</b>: byt arbetsläge mellan LC, RLC, SVLC och SOS Alarm, och starta om passet.</li></ul>`},
+  {t:'#gameBtn',close:1,h:'Spelläge, utmaningar och händelser',b:`<p>Under <b>Spelläge</b> väljer du frispel, pass eller karriär. Där finns också <b>utmaningar</b>, till exempel nyårsnatten, stormnatten, skyfallet, midsommarafton och den stora olyckan. Varje utmaning har ett eget mål, och efter passet får du ett <b>betyg</b> från A till F med kommentarer från vakthavande.</p><ul><li><b>Väder</b>: storm, skyfall och åska ger många larm på kort tid – träd över vägar, översvämmade källare och blixtnedslag.</li><li><b>Färjor</b> går enligt tidtabell. Enheter till Öckerööarna, Orust eller Koster får vänta på avgång, men ibland väntar färjan in blåljus.</li><li><b>Broar</b> som Hisingsbron, Jordfallsbron, Klaffbron och Dalbobron öppnas för fartyg och stänger vägen en stund.</li><li><b>Evenemang</b> i hela länet, till exempel matcher i Borås, Fallens dagar i Trollhättan och sommarkvällar på Smögen, ger fler larm i området.</li><li>Vid en <b>masskadehändelse</b> fördelas patienterna mellan akutsjukhusen efter belastning. Är det fullt på närmaste akut kan ambulansen styras om.</li><li>Fordon kan få <b>punktering eller motorfel</b> på vägen. Då får du skicka en annan enhet.</li></ul>`},
   {t:'#speed',close:1,h:'Tid och larmtakt',b:`<p>Med <b>Tid</b> pausar du spelet eller snabbar på det. Med <b>Larm</b> styr du hur ofta nya samtal kommer in.</p><p>Tryck på <b>Esc</b> för att gå tillbaka till alla larm. Du kan öppna guiden igen med knappen <b>Guide</b> uppe till höger.</p>${ALT?'<p>Med <b>Byt område</b> sparar du passet och väljer andra kommuner. Grannkommunernas stationer kan alltid skicka hjälp.</p>':''}<p><b>Lycka till på passet!</b></p>`}];
 let GI=-1,GPREV=null,GOPEN=false;
 function guideEl(){let e=document.getElementById('guide');if(!e){e=document.createElement('div');e.id='guide';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Startguide');
@@ -4042,11 +4045,11 @@ function gameUI(show,sum){let m=document.getElementById('gameModal');if(!m){m=do
       if(a==='mode'){m.dataset.mode=t.dataset.v;m.querySelectorAll('[data-gm=mode]').forEach(x=>x.classList.toggle('on',x===t));m.querySelector('.gpass').hidden=t.dataset.v!=='pass';{const gc=m.querySelector('.gcar');if(gc)gc.hidden=t.dataset.v!=='career'}const gm=m.querySelector('.gman');if(gm)gm.hidden=t.dataset.v==='career'}
       else if(a==='pick'){const grp=t.dataset.g;m.querySelectorAll(`[data-gm=pick][data-g="${grp}"]`).forEach(x=>x.classList.toggle('on',x===t));m.dataset[grp]=t.dataset.v;if(grp==='start'){const i=m.querySelector('#gmStart');if(i)i.value=t.dataset.v}}
       else if(a==='close')m.hidden=true;else if(a==='carreset'){if(confirm('Börja om karriären från nivå 1?')){carSave({lvl:0,hist:[]});const gc=m.querySelector('.gcar');if(gc)gc.innerHTML=carHTML()}}else if(a==='carnext'){m.hidden=true;careerStart()}
-      else if(a==='go'){const st=(m.querySelector('#gmStart')||{}).value||m.dataset.start||'07:00';gameStart({mode:m.dataset.mode||'pass',len:+(m.dataset.len||8),start:st,wx:m.dataset.wx||'slump',diff:m.dataset.diff||'normal',date:m.dataset.date||'idag',call:m.querySelector('#gmCall').checked,radio:m.querySelector('#gmRadio').checked})}})}
+      else if(a==='go'){const st=(m.querySelector('#gmStart')||{}).value||m.dataset.start||'07:00';gameStart({mode:m.dataset.mode||'pass',len:+(m.dataset.len||8),start:st,wx:m.dataset.wx||'slump',diff:m.dataset.diff||'normal',date:m.dataset.date||'idag',scen:m.dataset.scen||'',call:m.querySelector('#gmCall').checked,radio:m.querySelector('#gmRadio').checked})}})}
   if(show===false&&!sum){m.hidden=true;return}
   if(sum){const f=x=>x==null?'–':x;m.innerHTML=`<div class="shbox gmbox" role="dialog" aria-modal="true" aria-labelledby="gmT"><h2 id="gmT">Passet är slut</h2>
     <div class="gmsum">${[['Avslutade ärenden',sum.done],['Median till första enhet på plats',sum.med==null?'–':mmss(sum.med)],['Rätt prioriterade',sum.prio==null?'–':sum.prio+' %'],['Underprioriterade / överprioriterade',`${sum.un} / ${sum.ov}`],
-      ...(sum.calls?[['Besvarade 112-samtal',sum.calls],['Snittid innan svar',mmss(sum.wait)],['Fel händelsetyp vald',sum.wrong]]:[]),...(sum.fake||sum.dropReal?[['Felaktiga samtal rätt hanterade',sum.fake],['Riktiga samtal som avslutades',sum.dropReal]]:[]),...(sum.fw?[['Skickade till rätt ledningscentraler',sum.fwOk+' av '+sum.fw],['Missade verksamheter',sum.fwMiss],['Onödigt larmade verksamheter',sum.fwExtra]]:[]),...(sum.rad||sum.miss?[['Besvarade radioanrop',sum.rad],['Obesvarade radioanrop',sum.miss]]:[])].concat([...(sum.inT!=null?[['Framme inom måltid',sum.inT+' %']]:[]),['Följdlarm',sum.fol||0],...(sum.dq||sum.dqMiss?[['Beslut du fattade',sum.dq],['Beslut enheterna fick ta själva',sum.dqMiss]]:[])]).map(([k,v])=>`<div><span>${k}</span><b>${f(v)}</b></div>`).join('')}</div>${sum.car?carResHTML(sum.car):''}
+      ...(sum.calls?[['Besvarade 112-samtal',sum.calls],['Snittid innan svar',mmss(sum.wait)],['Fel händelsetyp vald',sum.wrong]]:[]),...(sum.fake||sum.dropReal?[['Felaktiga samtal rätt hanterade',sum.fake],['Riktiga samtal som avslutades',sum.dropReal]]:[]),...(sum.fw?[['Skickade till rätt ledningscentraler',sum.fwOk+' av '+sum.fw],['Missade verksamheter',sum.fwMiss],['Onödigt larmade verksamheter',sum.fwExtra]]:[]),...(sum.rad||sum.miss?[['Besvarade radioanrop',sum.rad],['Obesvarade radioanrop',sum.miss]]:[])].concat([...(sum.inT!=null?[['Framme inom måltid',sum.inT+' %']]:[]),['Följdlarm',sum.fol||0],...(sum.dq||sum.dqMiss?[['Beslut du fattade',sum.dq],['Beslut enheterna fick ta själva',sum.dqMiss]]:[])]).map(([k,v])=>`<div><span>${k}</span><b>${f(v)}</b></div>`).join('')}</div>${gradeHTML(sum)}${scenResHTML(sum)}${sum.car?carResHTML(sum.car):''}
     <div class="shact"><button class="shb" data-gm="close">Stäng</button>${sum.car&&!sum.car.fin?`<button class="shb go" data-gm="carnext">${sum.car.ok?'Nästa nivå':'Försök igen'}</button>`:''}</div></div>`;m.hidden=false;return}
   const mode=(G.game&&G.game.mode==='free')?'free':'pass',pk=(g,v,t,on)=>`<button class="shp${on?' on':''}" data-gm="pick" data-g="${g}" data-v="${v}">${t}</button>`;
   m.dataset.mode=mode;m.dataset.len='8';m.dataset.wx='slump';m.dataset.diff='normal';m.dataset.start='07:00';m.dataset.date='idag';
@@ -4060,6 +4063,7 @@ function gameUI(show,sum){let m=document.getElementById('gameModal');if(!m){m=do
       <p class="shl">Väder</p><div class="shrow">${pk('wx','slump','Växlande',true)}${Object.entries(WXC).map(([k,w])=>pk('wx',k,w.n,false)).join('')}</div>
       <p class="shl">Datum</p><div class="shrow">${Object.entries(DATES).map(([k,d])=>pk('date',k,d[0],k==='idag')).join('')}</div>
       <p class="shl">Svårighet</p><div class="shrow">${Object.entries(DIFF).map(([k,d])=>pk('diff',k,d.n,k==='normal')).join('')}</div>
+      <p class="shl">Utmaning</p><div class="shrow">${pk('scen','','Ingen',true)}${Object.entries(SCEN).map(([k,c])=>pk('scen',k,c.n,false)).join('')}</div><p class="shsmall">En utmaning bestämmer själv tid, längd, väder och datum och har ett eget mål.</p>
       <p class="shsmall">Svårigheten styr hur ofta larmen kommer. Att starta ett pass rensar alla pågående larm.</p></div>
     <div class="gman"><p class="shl">Manuell hantering</p><label class="gmchk"><input type="checkbox" id="gmCall"${manOn('call')?' checked':''}> Ta 112-samtal själv</label><label class="gmchk"><input type="checkbox" id="gmRadio"${manOn('radio')?' checked':''}> Svara på radioanrop själv</label></div>
     <div class="shact"><button class="shb" data-gm="close">Avbryt</button><button class="shb go" data-gm="go">Starta</button></div></div>`;m.hidden=false}
@@ -4100,6 +4104,13 @@ const INC2=[
   {k:'fleecar',name:'Bil som flyr polisen',where:'road',prio:1,req:{POL:3,TRAF:1},dur:50*MIN,w:.4,cat:'pol',calls:['En bil kör i över hundra genom stan med en polisbil efter, nästan körde på folk!']},
   {k:'smokebasement',name:'Rök i källare',where:'apt',prio:1,req:{FIRE:2,LADDER:1},dur:50*MIN,w:1,cat:'fire',calls:['Det kommer rök från källaren i vårt hus, det luktar bränd plast.']},
 ];
+INC2.push(
+  {k:'mci',name:'Masskadehändelse – buss och flera fordon',where:'road',prio:1,req:{FIRE:3,AMB:6,PLE:1,'DOC|DIM|HKP':2,POL:3,YB:1,CMD:2},see:['DOC|DIM|HKP'],dur:160*MIN,pat:9,w:.04,cat:'car',calls:['En buss och flera bilar har kört ihop, det ligger skadade människor överallt, minst tjugo personer!','Det är en jättestor olycka, en buss har vält och en lastbil har kört in i den, många sitter fast!'],esc:[{p:.5,text:'Räddningsledaren bekräftar fler skadade än befarat, flera är allvarligt skadade.',add:{AMB:2},pat:3}]},
+  {k:'roofstorm',name:'Takplåt lossnar i stormen',where:'apt',prio:2,req:{FIRE:1,LADDER:1},dur:60*MIN,w:.2,cat:'fire',calls:['Det blåser loss plåtar från taket, de flyger ner på gatan!','En del av taket håller på att lossna, det slår och smäller.']},
+  {k:'floodbase',name:'Översvämning i källare',where:'res',prio:3,req:{FIRE:1},dur:60*MIN,w:.2,cat:'fire',calls:['Vattnet forsar in i källaren, det står redan en halvmeter vatten!','Hela källaren är full med vatten och det når upp till elcentralen.']},
+  {k:'floodroad',name:'Bil fast i översvämmad väg',where:'road',prio:1,req:{FIRE:2,AMB:1,POL:1},dur:50*MIN,w:.2,cat:'car',calls:['En bil har kört ner i vattnet under viadukten och sitter fast, föraren är kvar i bilen!','Vägen är helt översvämmad och en bil har stannat mitt i vattnet.'],esc:[{p:.25,text:'Föraren är nedkyld och har svårt att andas.',add:{AMB:1},pat:1}]},
+  {k:'lightning',name:'Blixtnedslag i byggnad',where:'house',prio:1,req:{FIRE:2,LADDER:1,CMD:1},dur:80*MIN,w:.2,cat:'fire',calls:['Blixten slog ner i huset, det luktar bränt och det ryker från taket!','Det small jättehögt, blixten har slagit ner och nu brinner det på vinden.']}
+);
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
 setTimeout(()=>{for(const d of INC2)if(!INCCAT[d.k])INCCAT[d.k]=d.cat;
   // finns inga drönare i fordonsparken blir drönaren valfri, annars kan larmen som kräver en aldrig komma
@@ -4447,6 +4458,94 @@ function careerJudge(sum){const g=G.game||{},lvl=g.career,L=CAREER[lvl],why=[];l
 {const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),g=G.game||{},S=G.manS||{};s.dq=S.dq||0;s.dqMiss=S.dqMiss||0;s.fol=g.fol||0;s.inT=g.gn?Math.round((g.gok||0)/g.gn*100):null;return s}}
 {const o=gameStart;gameStart=function(o2){if(G&&G.game&&G.game.career!=null&&o2&&o2.mode!=='career')delete G.game.career;if(o2&&o2.mode==='career'){careerStart();return}const r=o.apply(this,arguments);if(G){G.manS=G.manS||{};if(G.game){G.game.gn=0;G.game.gok=0;G.game.fol=0}if(o2&&o2.date&&o2.date!=='idag')setGameDate(o2.date);for(const i of G.incidents)delete i.dq}return r}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{dqTick();disTick();holTick()}catch(e){console.warn(e)}}return r}}
+// ===================== Mer realism: färjor, länets evenemang, vädervågor, masskadeläge, haverier, betyg och utmaningar =====================
+// ---- färjor med tidtabell: utryckningsfordon får vänta på avgång (färjan väntar ibland in blåljus) ----
+const FERRYI=[[/Hönö|Öckerö|Björkö|Nordö|Hönöleden|Björköleden/,15,30],[/Ängö|Svanesund|Lyresten|Malö|Orust|Kolhätte/,20,40],[/Hamburgsund/,10,20],[/Koster/,60,120],[/Gullmar/,30,60],[/Kornhall|Göta älv|Lilla Edet|Gamlestads/,20,45]];
+function ferryName(e){return(EN[e]>=0&&GR.names[EN[e]])||'Färja'}
+function ferryInt(e){const nm=ferryName(e),h=hourF(),night=h<5||h>=23.5;for(const [re,d,n] of FERRYI)if(re.test(nm))return(night?n:d)*60;return(night?60:30)*60}
+function ferryWait(v,e){if(VEH[v.type].fly)return 0;const fn=ferryName(e);if(v.ferryNm===fn&&G.t<(v.ferryDep||0)+900)return Math.max(0,v.ferryDep-G.t);const iv=ferryInt(e),abs=G.t0+G.t;let w=iv-(abs%iv);const blue=v.status===2&&v.prio===1||v.status===5&&v.tprio===1;let waited=false;
+  if(blue&&Math.random()<.45){w=Math.min(w,60+Math.random()*90);waited=true}w=Math.max(40,w);
+  const nm=ferryName(e).replace(/^Färja ?/,''),lbl=nm?'färjan på '+nm:'färjan';
+  if(myOrg(v)&&(v.status===2||v.status===5))log(`${v.name}: Väntar på ${lbl}, avgång ${tod(G.t+w)}${waited?' – färjan väntar in utryckningsfordonet':''}.`);
+  v.ferryN=(v.ferryN||0)+1;v.ferryNm=fn;v.ferryDep=G.t+w;return w}
+// ---- evenemang i resten av länet ----
+EVDEF.push(
+  {k:'elfsborg',n:'Fotbollsmatch på Borås Arena',la:57.7206,lo:12.9373,m:[3,4,5,6,7,8,9,10],d:[0,3,6],h:[15,19.5],p:.3,v:'ca 12 000 åskådare'},
+  {k:'trollfall',n:'Fallens dagar i Trollhättan',la:58.2742,lo:12.2836,m:[6],d:[4,5,6],h:[12,25],p:.45,v:'ca 40 000 besökare'},
+  {k:'smogen',n:'Sommarkväll på Smögenbryggan',la:58.3555,lo:11.2211,m:[6],d:[4,5,6],h:[19,27],p:.7,v:'ca 10 000 besökare'},
+  {k:'stromstad',n:'Sommarhelg i Strömstad',la:58.9393,lo:11.1711,m:[5,6],d:[5,6],h:[12,26],p:.5,v:'ca 10 000 besökare'},
+  {k:'marstrand',n:'Seglingsvecka i Marstrand',la:57.8866,lo:11.5847,m:[6],d:[0,1,2,3,4,5,6],h:[10,24],p:.35,v:'ca 15 000 besökare'},
+  {k:'tjornrunt',n:'Tjörn Runt i Skärhamn',la:57.9905,lo:11.5480,m:[7],d:[6],h:[8,20],p:.8,v:'ca 6 000 besökare'},
+  {k:'vbandy',n:'Bandymatch i Arena Vänersborg',la:58.3801,lo:12.3206,m:[0,1,10,11],d:[3,6],h:[18,21],p:.25,v:'ca 2 500 åskådare'},
+  {k:'lbandy',n:'Bandymatch i Sparbanken Arena, Lidköping',la:58.5003,lo:13.1752,m:[0,1,10,11],d:[2,6],h:[18,21],p:.25,v:'ca 3 000 åskådare'},
+  {k:'skovdehb',n:'Handbollsmatch i Arena Skövde',la:58.3949,lo:13.8542,m:[0,1,2,8,9,10,11],d:[0,4],h:[18,21],p:.2,v:'ca 2 000 åskådare'},
+  {k:'alingsas',n:'Lights in Alingsås',la:57.9300,lo:12.5330,m:[9],d:[0,1,2,3,4,5,6],h:[18,22.5],p:.6,v:'ca 5 000 besökare'},
+  {k:'udde',n:'Konsert i Uddevalla, Margretegärde',la:58.3520,lo:11.9390,m:[5,6],d:[5,6],h:[18,24],p:.2,v:'ca 5 000 besökare'});
+// ---- vädervågor: storm, skyfall och åska ger många larm på kort tid ----
+const WAVE={storm:{k:['treeroad','treeroad','treeroad','stormdamage','roofstorm','roofstorm'],n:'stormen',end:'SMHI: Stormen har passerat, vinden mojnar.',h:[2,4]},
+  skyfall:{k:['floodbase','floodbase','floodbase','floodroad','leak','carwater'],n:'skyfallet',end:'SMHI: Skyfallet har passerat, vattnet börjar sjunka undan.',h:[1,2]},
+  aska:{k:['lightning','lightning','grass','forest','alarm','alarmres'],n:'åskvädret',end:'SMHI: Åskvädret har dragit förbi.',h:[1,2.5]}};
+const WAVEONLY=new Set(['roofstorm','floodbase','floodroad','lightning']);
+{const o=wxWeights;wxWeights=function(){const w=o.apply(this,arguments),m=gameDate().getMonth(),h=hourF(),summer=m>=5&&m<=7,autumn=m>=8&&m<=10;w.skyfall=summer?.45:autumn?.3:0;w.aska=summer&&h>=11&&h<22?.6:0;return w}}
+{const o=wxTick;wxTick=function(){const old=G.wx&&G.wx.c,r=o.apply(this,arguments);const c=G.wx&&G.wx.c;if(c&&c!==old&&WAVE[c])waveStart(c);return r}}
+function waveStart(c,hrs){const W=WAVE[c];if(!W)return;const h=hrs||W.h[0]+Math.random()*(W.h[1]-W.h[0]);G.wave={c,until:G.t+h*3600,next:G.t+90};log(`Larmcentralen: Räkna med många larm under ${W.n} de närmaste timmarna.`)}
+function spawnForce(k){if(!INCK[k])return false;G.forceK=k;const n=G.incidents.length;try{spawn()}finally{G.forceK=null}return G.incidents.length>n||(G.calls||[]).length>0}
+{const o=timeW;timeW=function(d){if(G.forceK)return d.k===G.forceK?1:0;if(WAVEONLY.has(d.k))return 0;return o.apply(this,arguments)}}
+{const o=evSpawn;evSpawn=function(){if(G.forceK)return false;return o.apply(this,arguments)}}
+function waveTick(){const W=G.wave;if(!W)return;if(G.t>=W.until){log(WAVE[W.c].end);G.wave=null;return}
+  if(G.t>=W.next){W.next=G.t+(3+Math.random()*5)*60/Math.max(.6,Math.sqrt(G.rate||1));spawnForce(RND(WAVE[W.c].k))}}
+// ---- masskadeläge: patienterna fördelas mellan akutsjukhusen efter belastning ----
+{const o=afterSpawn;afterSpawn=function(inc,def){const r=o.apply(this,arguments);if(inc.k==='mci'){inc.mci=1;log(`Larmcentralen: STOR OLYCKA – ${inc.addr}. Katastrofmedicinsk beredskap: akutsjukhusen larmas i förstärkningsläge och patienterna fördelas mellan sjukhusen.`);try{alarmSound(true)}catch(_){}}return r}}
+{const o=pickHosp;pickHosp=function(v,inc){const r=o.apply(this,arguments);
+  const C=(ALT?HNODE:hospList()).filter(Boolean);if(C.length<2)return r;
+  if(inc.mci){let best=null,bv=Infinity;for(const h of C){const e=VEH[v.type].fly?Math.hypot(h.x-inc.bx,h.y-inc.by)/(VEH[v.type].speed*SPD):eta(v,h.node);const sc=e+hLoad(h.name)*420;if(sc<bv&&e<5400){bv=sc;best=h}}
+    if(best)return{h:best,why:'masskadeläge – fördelas efter belastning på akuten'};return r}
+  // länskartan: högt tryck på närmaste akut – styr om till ett annat akutsjukhus om det inte är mycket längre bort
+  if(ALT&&r.h&&hLoad(r.h.name)>=7&&!(TRAUMA.has(inc.k)&&!inc.falsk)&&!VEH[v.type].fly){const e0=eta(v,r.h.node);let alt=null,ae=Infinity;for(const h of C){if(h===r.h||hLoad(h.name)>hLoad(r.h.name)-3)continue;const e=eta(v,h.node);if(e<e0*1.5+300&&e<ae){ae=e;alt=h}}
+    if(alt){log(`SOS Alarm: Högt tryck på ${r.h.name} akutmottagning, ${v.name} styrs om till ${alt.name}.`);return{h:alt,why:'omstyrd på grund av högt tryck'}}}
+  return r}}
+// ---- broöppningar i Trollhätte kanal och Göta älv (Hisingsbron finns redan) ----
+const BROPEN=[['Klaffbron','Trollhättan'],['Stridsbergsbron','Trollhättan'],['Dalbobron','Vänersborg'],['Jordfallsbron','Bohus'],['Lilla Edetbron','Lilla Edet']];
+let BRO2=null;
+{const o=roadTick;roadTick=function(){const r=o.apply(this,arguments);if(!BRO2)BRO2=BROPEN.map(([n,o2])=>[n,o2,edgesNamed(new RegExp('^'+n+'$'))]).filter(b=>b[2].length);
+  const h=hourF();G.bro=G.bro||{};for(const [nm,ort,ed] of BRO2){if(G.bro[nm]===undefined)G.bro[nm]=G.t+(20+Math.random()*120)*60;if(G.t<G.bro[nm])continue;G.bro[nm]=G.t+(100+Math.random()*160)*60;
+    if(h>=6&&h<22){const m=8+Math.floor(Math.random()*8);addZone({kind:'block',name:nm+' öppen för fartyg',edges:ed,f:1e4,until:G.t+m*60,endMsg:`Trafikverket: ${nm} i ${ort} är nedfälld och öppen för trafik igen.`});log(`Trafikverket: ${nm} i ${ort} öppnas för fartygstrafik, stängd för fordon i ca ${m} min.`)}}
+  return r}}
+// ---- fordonshaverier: punktering, motorfel eller varningslampa – enheten står still en stund ----
+const BRKW=[['fått punktering','bytt hjul',12,25],['fått motorfel','fått igång motorn igen',15,35],['en varningslampa för bromsarna','kontrollerat bromsarna, kör vidare',8,15],['kört på ett djur, fronten är skadad','kontrollerat skadorna, kör vidare',10,20]];
+function brkTick(){if(G.t<(G.brkT||0))return;G.brkT=G.t+60;for(const v of G.vehicles){if(v.brk||VEH[v.type].fly||!v.path.length||!(v.status===2||v.status===4)||v.ferryT)continue;if(Math.random()>.0002)continue;
+    const b=RND(BRKW),m=b[2]+Math.random()*(b[3]-b[2]);v.brk=G.t+m*60;v.brkW=b;const inc=v.status===2&&incById(v.inc);
+    log(`${v.name}: Vi har ${b[0]} och står still${inc?' på väg till '+inc.addr+' – skicka gärna en annan enhet':''}. Beräknat ca ${Math.round(m)} min.`);try{tone('rakel')}catch(_){}sideDirty=true;break}}
+function brkDone(v){const b=v.brkW;v.brk=0;v.brkW=null;if(b)log(`${v.name}: Har ${b[1]} och kör vidare.`);sideDirty=true}
+// ---- betyg efter passet ----
+function gradeOf(sum){const parts=[];let sc=0,wt=0;const add=(v,w)=>{if(v==null)return;sc+=v*w;wt+=w};
+  add(sum.inT,.45);add(sum.prio,.3);if(sum.calls)add(Math.max(0,100-(sum.wrong||0)/sum.calls*200),.1);if(sum.rad||sum.miss)add(sum.rad/(sum.rad+sum.miss)*100,.1);
+  if(sum.dq||sum.dqMiss)add(sum.dq/(sum.dq+sum.dqMiss)*100,.05);if(!wt)return null;let p=sc/wt;const fol=sum.fol||0,len=(G.game&&G.game.len)||8;p-=Math.min(15,Math.max(0,fol-len)*1.5);if(sum.bad)p-=Math.min(15,sum.bad*2);p=Math.max(0,Math.min(100,p));
+  const g=p>=88?'A':p>=78?'B':p>=68?'C':p>=58?'D':p>=48?'E':'F';
+  if(sum.inT!=null)parts.push(sum.inT>=75?'snabba utlarmningar, enheterna var framme i tid':sum.inT>=55?'de flesta enheterna var framme i tid':'för många larm där enheten kom fram för sent');
+  if(sum.prio!=null)parts.push(sum.prio>=80?'säker prioritering':sum.prio>=60?'prioriteringen höll för det mesta':'prioriteringen behöver bli säkrare');
+  if(fol>len*.5)parts.push(fol+' följdlarm – skicka rätt resurser från början');if(sum.wrong)parts.push(sum.wrong+' samtal fick fel händelsetyp');if(sum.miss)parts.push(sum.miss+' radioanrop blev obesvarade');
+  const boss={A:'Vakthavande: Ett riktigt starkt pass, det här är precis så vi vill att det ska fungera.',B:'Vakthavande: Bra jobbat, ett stabilt pass med några saker att finslipa.',C:'Vakthavande: Godkänt pass, men det finns en del att jobba på.',D:'Vakthavande: Det höll ihop, men det var nära ett par gånger.',E:'Vakthavande: Vi behöver gå igenom passet tillsammans.',F:'Vakthavande: Det här passet gick inte bra, vi tar en genomgång innan nästa.'}[g];
+  return{g,p:Math.round(p),parts,boss}}
+{const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),st=G.st||{};s.bad=Math.max(0,((st.out||{}).bad||0)-((G.game&&G.game.bad0)||0));return s}}
+function gradeHTML(sum){const r=gradeOf(sum);if(!r)return '';return `<div class="gcres ${'ABC'.includes(r.g)?'ok':r.g==='F'?'bad':''}"><b>Betyg ${r.g} (${r.p} poäng)</b><small>${r.boss}${r.parts.length?' · '+r.parts.join(' · '):''}</small></div>`}
+// ---- utmaningar ----
+const SCEN={
+  nyar:{n:'Nyårsnatt',d:'Nyårsafton från 20:00 i åtta timmar. Fyrverkerier, fester och fulla gator.',start:'20:00',len:8,wx:'klart',date:'nyar',diff:'svar',goal:{inT:60,prio:65}},
+  storm:{n:'Stormnatten',d:'En höststorm drar in. Träd över vägarna, takplåtar och flygförbud.',start:'18:00',len:6,wx:'storm',date:'vinter',diff:'normal',wave:'storm',goal:{inT:55,prio:60}},
+  skyfall:{n:'Skyfallet',d:'Ett kraftigt skyfall en sommarkväll. Källare och vägar svämmar över.',start:'16:00',len:4,wx:'skyfall',date:'sommar',diff:'normal',wave:'skyfall',goal:{inT:55,prio:60}},
+  mids:{n:'Midsommarafton',d:'Midsommar från lunch till sent. Bad, båtar, fylla och trafik.',start:'12:00',len:10,wx:'klart',date:'midsommar',diff:'svar',goal:{inT:60,prio:65}},
+  mci:{n:'Den stora olyckan',d:'Ett vanligt morgonpass – tills en stor trafikolycka med buss inträffar. Fördela patienterna och håll igång resten.',start:'07:00',len:3,wx:'regn',date:'idag',diff:'normal',mci:1,goal:{inT:55,prio:60,mciDone:1}}};
+{const o=gameStart;gameStart=function(o2){const c=o2&&o2.scen&&SCEN[o2.scen];if(c){o2=Object.assign({},o2,{mode:'pass',start:c.start,len:c.len,wx:c.wx,date:c.date,diff:c.diff})}const r=o.apply(this,[o2]);
+  if(G&&G.game){G.game.bad0=((G.st||{}).out||{}).bad||0;G.wave=null;if(c){G.game.scen=o2.scen;if(c.wave)waveStart(c.wave,c.len);if(c.mci)G.game.mciAt=G.t+(10+Math.random()*25)*60;log(`Larmcentralen: Utmaning – ${c.n}. ${c.d}`)}}return r}}
+function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt)return;g.mciAt=0;if(spawnForce('mci')){const i=G.incidents.filter(x=>x.k==='mci').pop();if(i)g.mciId=i.id}}
+{const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),g=G.game||{};if(g.scen){const c=SCEN[g.scen],why=[];let ok=true;
+    if(c.goal.inT!=null){if(s.inT==null||s.inT<c.goal.inT){ok=false;why.push(`${s.inT==null?0:s.inT} % framme inom måltid (mål ${c.goal.inT} %)`)}else why.push(`${s.inT} % framme inom måltid`)}
+    if(c.goal.prio!=null&&s.prio!=null){if(s.prio<c.goal.prio){ok=false;why.push(`${s.prio} % rätt prio (mål ${c.goal.prio} %)`)}else why.push(`${s.prio} % rätt prio`)}
+    if(c.goal.mciDone){const i=g.mciId!=null&&G.incidents.find(x=>x.id===g.mciId);if(i&&!i.rep){ok=false;why.push('masskadehändelsen var inte avslutad')}else why.push('masskadehändelsen avslutad')}
+    s.scen={n:c.n,ok,why}}return s}}
+function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="gcres ${r.ok?'ok':'bad'}"><b>Utmaning ${r.n}: ${r.ok?'klarad!':'inte klarad'}</b><small>${r.why.join(' · ')}</small></div>`}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
 {const o=afterSpawn;afterSpawn=function(inc,def){const r=o.apply(this,arguments);if(G.phoneDown>G.t&&inc)inc.created-=60+Math.random()*90;return r}}
 setInterval(()=>{try{disBanner()}catch(_){}},1000);
 
