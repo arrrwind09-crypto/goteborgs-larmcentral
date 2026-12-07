@@ -1241,7 +1241,7 @@ const REAL=[
   ['amb','Säve helikopterbas',57.77451,11.87760,0,[['DIM','3 51-8090','DIMBIL (ambulanshelikopterns bil)'],['HKP','3 79-5920','Ambulanshelikopter AW169']]],
   ['pol','Polisen Göteborg City',57.70772,11.98414,0,[['YB','1 51-1100','Yttre befäl'],...[1110,1120,1130,1140,1150,1160,1170,1180].map(n=>['POL','1 51-'+n,'IGV (XC60/V90CC)']),['YB','1 51-1400','Yttre befäl'],...[1410,1420,1430,1440,1450,1460,1470,1480].map(n=>['BUSS','1 51-'+n,'Polisbuss (Caravelle T6)']),...[9700,9710,9720,9730,9740,9750,9760,9800,9810,9820,9830,9840,9850,9860].map(n=>['DOG','1 51-'+n,'Hundenhet']),['PRIL','1 51-9200','RIL, polisen (VW Caravelle)']]],
   ['pol','Polisen Rättscentrum',57.70593,11.98258,0,[['INS','1 59-7910','FRI – VW Amarok (civil)',0,'INS_P'],['INS','1 59-7920','FRI – VW Caravelle T6 (civil)',0,'INS_V'],['INS','1 59-7930','RI – VW Amarok (civil)',0,'INS_P'],['INS','1 59-7940','RI – VW Touareg (civil)',0,'INS_C'],['INS','1 59-7950','RI – VW Caravelle (civil)',0,'INS_V'],['YB','1 51-1200','Yttre befäl'],...[1210,1220,1230,1240,1250,1260,1270,1280].map(n=>['POL','1 51-'+n,'IGV (XC60/V90CC)']),
-    ['NBS','1 59-7110','NBS – VW Amarok (civil)',0,'INS_P'],['NBS','1 59-7120','NBS – VW Touareg med takbox (civil)',0,'NBS_T'],['NBS','1 59-7130','NBS – Mercedes Sprinter med bombrobot (civil)',0,'NBS_S'],['NBS','1 59-7140','NBS – Mercedes Sprinter med bombrobot (civil)',0,'NBS_S'],
+    ['NBS','1 71-7110','NBS – VW Amarok (civil)',0,'INS_P'],['NBS','1 71-7120','NBS – VW Touareg med takbox (civil)',0,'NBS_T'],['NBS','1 71-7130','NBS – Mercedes Sprinter med bombrobot (civil)',0,'NBS_S'],['NBS','1 71-7140','NBS – Mercedes Sprinter med bombrobot (civil)',0,'NBS_S'],
     ['TRAF','1 59-5110','Trafikpolis (Volvo XC60)',0,'TRAF'],['TRAF','1 59-5120','Trafikpolis civil (Volvo XC60)',0,'CXC60'],['TRAF','1 59-5130','Trafikpolis civil (VW Passat)',0,'CPAS'],['TRAF','1 59-5140','Trafikpolis (Volvo XC60)',0,'TRAF'],
     ['TRAF','1 59-5210','Trafikpolis (Volvo V90)',0,'TRAF'],['TRAF','1 59-5220','Trafikpolis civil (Volvo V90 Cross Country)',0,'CV90CC'],['TRAF','1 59-5230','Trafikpolis (Volvo V90)',0,'TRAF'],['TRAF','1 59-5240','Trafikpolis (Volvo V90 Cross Country)',0,'TRAF'],['TRAF','1 59-5250','Trafikpolis civil (Volvo V90)',0,'CV90'],
     ['TRAF','1 59-5410','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],['TRAF','1 59-5420','Trafikpolis civil (VW Caravelle T6)',0,'BUSSC'],['TRAF','1 59-5430','Trafikpolis civil (VW Passat 2,0 4Motion DSG)',0,'CPAS'],['TRAF','1 59-5440','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],
@@ -1270,6 +1270,7 @@ const PARTV=new Set(['2 51-7110']),DAYV=new Set(['3 51-9720','3 51-9730']),RESFI
 const dayOff=v=>DAYV.has(v.orig||v.name)&&(hourF()<7||hourF()>=19);
 function syncReal(){fixLbl();
   if(!G.seen){G.seen=G.vehicles.map(v=>v.orig||v.name);for(const s of G.stations)if(!s.orig)s.orig=s.name}
+  if((G.nbsV||0)<1){const re=/^1 59-71[1-4]0$/;for(const v of G.vehicles){const o=v.orig||v.name;if(re.test(o)&&v.type==='NBS'){const nn=o.replace('1 59-','1 71-');if(v.name===o)v.name=nn;v.orig=nn}}G.seen=G.seen.map(x=>re.test(x)?x.replace('1 59-','1 71-'):x);G.nbsV=1}
   if((G.posV||0)<1){let mv=[];for(const [type,name,la,lo,approx] of REAL){const s=G.stations.find(x=>(x.orig||x.name)===name);if(!s)continue;const [x,y]=proj(la,lo),used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),n=stNode(approx,x,y,used);
       if(n<0||n===s.node||Math.hypot(NX[n]-NX[s.node],NY[n]-NY[s.node])<40)continue;const old=s.node;for(const v of G.vehicles)if(v.st===s.id&&v.status===1&&!v.path.length&&v.node===old){v.x=NX[n];v.y=NY[n];v.node=n}
       s.node=n;s.d=districtOf(NX[n],NY[n]);if(approx===3)s.off=offOf(3,x,y,n);mv.push(name)}
@@ -1310,7 +1311,7 @@ function syncReal(){fixLbl();
   for(const v of G.vehicles)if((v.orig||v.name)==='2 51-1270'){if(v.type==='UAS'){v.type='TRANS';v.label='Transportfordon med UAS (drönare)';v.sty=null}v.uas=1}
   for(const v of G.vehicles){if(v.sty==='CV70'){v.sty='CXC60';v.label='IGV civil (Volvo XC60)'}else if(v.sty==='CXC70'){v.sty='CV90CC';v.label='IGV civil (Volvo V90 Cross Country)'}}
   for(const v of G.vehicles)if((v.type==='TRAF'||v.type==='NBS')&&v.sty&&VSTYLE[v.sty]&&VSTYLE[v.sty].civil)v.civ=true;
-  {const FX={'1 59-5480':['Trafikpolis (VW Caravelle T6)','TRAFV'],'2 51-1260':['Dykbil (Mercedes Sprinter)'],'2 51-2260':['Reservdykbil (Mercedes Sprinter)'],'2 51-2280':['RIL (Mercedes Sprinter)','RILS'],'2 51-3280':['Reserv-RIL (Mercedes Sprinter)','RILS'],'2 51-6160':['UGV LEO1 brandrobot (Mercedes Sprinter)'],'1 59-7130':['NBS – Mercedes Sprinter med bombrobot (civil)'],'1 59-7140':['NBS – Mercedes Sprinter med bombrobot (civil)']};
+  {const FX={'1 59-5480':['Trafikpolis (VW Caravelle T6)','TRAFV'],'2 51-1260':['Dykbil (Mercedes Sprinter)'],'2 51-2260':['Reservdykbil (Mercedes Sprinter)'],'2 51-2280':['RIL (Mercedes Sprinter)','RILS'],'2 51-3280':['Reserv-RIL (Mercedes Sprinter)','RILS'],'2 51-6160':['UGV LEO1 brandrobot (Mercedes Sprinter)'],'1 71-7130':['NBS – Mercedes Sprinter med bombrobot (civil)'],'1 71-7140':['NBS – Mercedes Sprinter med bombrobot (civil)']};
    for(const v of G.vehicles){const f=FX[v.orig||v.name];if(f&&!v.lent){v.label=f[0];if(f[1])v.sty=f[1]}if(v.type==='NBS')v.civ=true}}
   if(newSt.length)log(`Larmcentralen: nya stationer – ${newSt.join(', ')}.`);
   if(added)log(`Larmcentralen: ${added} nya fordon har lagts till från fordonslistan.`);
@@ -3237,7 +3238,7 @@ function fixLbl(){for(const v of (G&&G.vehicles)||[])if(v.label&&/XC60.V90CC/.te
 
 // ===================== RAKEL: talgrupper och ledningsroller =====================
 const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-const RK={raps:[...rng(51,59),...rng(80,84)].map(n=>'RAPS '+n),pol:rng(10,21).map(n=>'Insats '+n),amb:rng(7,19).map(n=>'Sjvinsats '+n),fire:rng(10,20).map(n=>'Räddningsinsats '+n),rd:rng(1,6).map(n=>'Rökdykarkanal '+n)};
+const RK={raps:rng(1,99).map(n=>'RAPS '+n),pol:rng(1,50).map(n=>'Insats Väst '+n),amb:rng(1,40).map(n=>'SU Sjukvårdsinsats '+n),fire:rng(1,20).map(n=>'GR Räddningsinsats '+n),rd:rng(1,10).map(n=>'GR Rökdykarinsats '+n)};
 const RKORD={pol:'Polis Väst ordinarie',amb:'Ambulans VGR ordinarie',fire:'Räddning Göteborg ordinarie'};
 const RKN={pol:'Polisen',amb:'Ambulanssjukvården',fire:'Räddningstjänsten'};
 const RKK={raps:'Samverkan (RAPS)',pol:'Polisens insatskanal',amb:'Sjukvårdens insatskanal',fire:'Räddningstjänstens insatskanal',rd:'Rökdykning',ord:'Ordinarie talgrupp'};
@@ -3288,10 +3289,10 @@ function rkPlan(inc){rkUpd(inc);const U=rkUnits(inc),rk=inc.rk||{},R=rkRoles(inc
   for(const ch of order)if(!CH[ch].L.length){delete CH[ch]}
   return{CH,order:order.filter(c=>CH[c]),R,rk,multi,orgs,U}}
 // ordertalgrupper: lediga enheter sitter i sin ordinarie kanal
-const POL_ORDT={DOG:'Order Hund',PHKP:'Order Flyg',TRAF:'Order Trafik',TRAFB:'Order Trafik',INS:'Insatskoncept Väst',NBS:'Bombskyddet'};
-const POL_ORDS={'Polisen Göteborg City':'Order City','Polisen Rättscentrum':'Order City','Polisen Nordost':'Order Nordost','Polisen Hisingen':'Order Nordväst','Polisen Mölndal':'Order Syd'};
+const POL_ORDT={DOG:'Order Göteborg Hund',PHKP:'Order Göteborg Flyg',TRAF:'Order Göteborg Trafik',TRAFB:'Order Göteborg Trafik',INS:'Insatskoncept Väst',NBS:'Bombskyddet'};
+const POL_ORDS={'Polisen Göteborg City':'Order Göteborg City','Polisen Rättscentrum':'Order Göteborg City','Polisen Nordost':'Order Göteborg Nordost','Polisen Hisingen':'Order Göteborg Nordväst','Polisen Mölndal':'Order Göteborg Syd'};
 const AMB_ORDS={'SU Ambulans & Prehospital sjukvård':'City','Ambulanscentrum Hisingen':'Hisingen','Ambulans Frölunda':'Frölunda','Ambulans Angered':'Angered'};
-const POL_ORD=['Order City','Order Nordost','Order Nordväst','Order Syd','Order Hund','Order Flyg','Order Trafik','Insatskoncept Väst','Bombskyddet'],AMB_ORD=['City','Hisingen','Frölunda','Angered'];
+const POL_ORD=['Order Göteborg City','Order Göteborg Nordost','Order Göteborg Nordväst','Order Göteborg Syd','Order Göteborg Hund','Order Göteborg Flyg','Order Göteborg Trafik','Insatskoncept Väst','Bombskyddet'],AMB_ORD=['City','Hisingen','Frölunda','Angered'];
 const stNm=s=>s.orig||s.name;
 function nearOrd(s,MAP){let b=null,bd=1e18;for(const x of G.stations){if(!MAP[stNm(x)])continue;const d=(NX[x.node]-NX[s.node])**2+(NY[x.node]-NY[s.node])**2;if(d<bd){bd=d;b=x}}return b?MAP[stNm(b)]:null}
 const outside=s=>!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
@@ -3311,7 +3312,7 @@ function rakelPage(){const L=G.incidents.filter(i=>!i.rep&&i.k!=='standby'&&incM
     return `<section class="rksec"><h4 class="isec">${title}</h4><table class="itbl rktbl"><tr><th>Talgrupp</th><th>Status</th><th>Anslutna enheter</th></tr>${names.map(c=>{const rs=M[c]||[];return `<tr><td class="mono rkch ${k}">${c}</td><td class="rkst">${rs.length?rs.map(([,i])=>`<a class="rkinc" data-iinc="${i.id}">${INCK[i.k].name}</a>`).join('<br>'):'Ledig'}</td><td>${rs.length?rs.flatMap(([,,U])=>U.map(([v,t])=>rkChip(v,t))).join(''):'–'}</td></tr>`}).join('')}</table></section>`};
   return `<h3>RAKEL – talgrupper</h3><p class="ihint">Enheterna visas med sina RAKEL-benämningar. Varje larm får en egen insatskanal per verksamhet. Vid samverkan sitter alla i RAPS under framkörning; på plats sitter en enhet per verksamhet kvar i RAPS (PIC, RL och sjukvårdsledaren) medan övriga går över till sin insatskanal. Lediga enheter sitter i sin ordertalgrupp eller stationskanal.</p>
     <div class="rkleg"><span class="rku pol"><b>Polis</b></span><span class="rku amb"><b>Ambulans</b></span><span class="rku fire"><b>Räddningstjänst</b></span><span class="muted">PIC polisinsatschef · RL räddningsledare · SL sjukvårdsledare · MA medicinskt ansvarig · RDL rökdykarledare</span></div>
-    ${sec('raps','RAPS – samverkan')}${sec('pol','Polisens insatskanaler')}${sec('amb','Sjukvårdens insatskanaler')}${sec('fire','Räddningstjänstens insatskanaler')}${sec('rd','Rökdykarkanaler')}${ch.ord.length?sec('ord','Övriga talgrupper'):''}${ordSec()}`}
+    ${sec('raps','RAPS – samverkan')}${sec('pol','Polisens insatskanaler')}${sec('amb','Sjukvårdens insatskanaler')}${sec('fire','Räddningstjänstens insatskanaler')}${sec('rd','Rökdykarinsats')}${ch.ord.length?sec('ord','Övriga talgrupper'):''}${ordSec()}`}
 // talgrupperna för ett ärende, visas i larminformationen
 function rkLine(inc){const rk=inc.rk||{},U=rkUnits(inc);if(!U.length&&!rk.raps)return'';const x=[['raps','RAPS'],['pol','Polis'],['amb','Sjukvård'],['fire','Räddning'],['rd','Rökdykning']].filter(([k])=>rk[k]).map(([k,t])=>`<span class="rkt ${k}" title="${RKK[k]}">${rk[k]}</span>`);
   return `<div class="rkline"><span class="rklab">RAKEL</span>${x.length?x.join(''):'<span class="rkt ord">Ordinarie talgrupp</span>'}</div>`}
@@ -4388,7 +4389,6 @@ function draw(now){
     const col=v.status===5?'rgba(70,215,135,.9)':'rgba(110,160,255,.9)';ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.setLineDash([8,7]);ctx.lineDashOffset=-now/35;ctx.beginPath();
     {const p0=toScreen(v.x,v.y);ctx.moveTo(p0[0],p0[1]);for(const p of v.path){const q=toScreen(p[0],p[1]);ctx.lineTo(q[0],q[1])}}ctx.stroke();ctx.setLineDash([]);
     {const e=v.path[v.path.length-1],q=toScreen(e[0],e[1]);ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fill();ctx.strokeStyle='#0a1113';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore()}
-  try{drawCiv(fdt)}catch(_){}
   try{drawPing(now)}catch(_){}
   for(const v of G.vehicles){if(v.wait&&G.t<v.wait&&v.exWait!==v.wait){v._vis=false;continue}if(!myOrg(v)&&!(v.inc&&MINE.has(v.inc))){v._vis=false;continue}
     if(v.status===1&&!v.path.length){const sn=homeOf(v).node;if(Math.abs(v.x-NX[sn])+Math.abs(v.y-NY[sn])<1){v._vis=false;continue}}
