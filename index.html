@@ -565,6 +565,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #shiftBtn,body.guest #speed 
 .gcres{margin:10px 0 0;padding:8px 12px;border-radius:6px;display:flex;flex-direction:column;gap:3px}.gcres.ok{background:rgba(47,158,91,.15);border:1px solid #2f9e5b}.gcres.bad{background:rgba(194,57,47,.15);border:1px solid #c2392f}.gcres small{color:#b9c7cb}
 .inc .qrow{grid-column:2/4;justify-self:start;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.inc .qrow .q{grid-column:auto}
 .inc .qmap{width:22px;height:22px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:4px;color:#f2b134;cursor:pointer;opacity:.75}.inc .qmap:hover,.inc .qmap:focus-visible{opacity:1;background:rgba(242,177,52,.15);border-color:rgba(242,177,52,.5)}
+.stlogo{width:22px;height:22px;object-fit:contain;flex:none}
 /* fordonsvisning flyttad till intranätet */
 #signBtn,#boxBtn,#realBtn,#snd{display:none!important}
 .vic.vimg{display:inline-block;width:46px;height:30px;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-right:6px}
@@ -695,6 +696,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #shiftBtn,body.guest #speed 
 #startmenu .adm{margin-top:16px;padding-top:12px;border-top:1px solid #213239;font-size:13px;color:#8ea3a9}
 #startmenu .adm input{background:#0a1113;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:6px 8px;width:100%;margin:4px 0;font:inherit}
 #startmenu .adm button{background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;margin-top:4px}
+#startmenu .smorg{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-weight:600;font-size:14px}#startmenu .smorg img{width:40px;height:40px;object-fit:contain}#startmenu .tip .smtl{width:28px;height:28px;object-fit:contain;float:left;margin:0 8px 0 0}
 #startmenu .lvl{font-size:13px;color:#8ea3a9;margin:-12px 0 16px}
 #startmenu .lvl b{color:#f2b134}
 @media (max-width:820px){#startmenu .grid{grid-template-columns:1fr}#startmenu .cards{grid-template-columns:1fr}}
@@ -720,7 +722,7 @@ window.__LCBOOT=function(main,layout){
   // ---- start av spelet ----
   const launch=async(city,opts)=>{
     const msg=el&&el.querySelector('.msg');
-    window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
+    window.LC_VG=VG;window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
     if(city==='halmstad'){if(msg)msg.textContent='Laddar kartan över Halmstad kommun …';
       try{const get=f=>fetch('halmstad/'+f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
         const [g,b,c,geo]=await Promise.all([get('graph.json'),get('bld.json'),get('city.json'),get('geo.json')]);
@@ -749,7 +751,7 @@ window.__LCBOOT=function(main,layout){
       if(car){h+=`<h2>Välj kommun</h2><p>${un.length?'Spela i en upplåst kommun'+(room>0?' eller lås upp en grannkommun.':'.'):'Välj din första kommun. Senare grader låser upp grannkommuner.'}</p>`}
       else{h+=`<h2>Dina kommuner</h2>`}
       h+=`<div class="chips">${L.map(k=>`<span class="chip">${esc(k.n)}</span>`).join('')||'<span style="color:#8ea3a9;font-size:13px">Ingen vald ännu</span>'}</div>`;
-      if(L.length===1){const k=L[0];h+=`<p>${esc(VG.rtj[k.rtj])}<br>Kommunalförbund ${esc(VG.kf[k.kf])} · ambulans ${esc(k.amb==='SU'?'SU och Sjukhusen i Väst':k.amb)}</p>`}
+      if(L.length===1){const k=L[0];h+=`<div class="smorg"><img src="marken/${k.rtj}.png" alt="" onerror="this.remove()"><span>${esc(VG.rtj[k.rtj])}</span></div><p>Kommunalförbund ${esc(VG.kf[k.kf])} · ambulans ${esc(k.amb==='SU'?'SU och Sjukhusen i Väst':k.amb)}</p>`}
       if(!car){h+=`<b style="font-size:13px">Arbetsläge</b><div class="modes">${MODES.map(([m,n,d])=>`<button class="mode${m===mode?' on':''}" data-mode="${m}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>`}
       const ok=L.length>0&&L.every(k=>PLAY[k.id])&&(car?L.length===1:connected(sel));
       h+=`<button class="go" data-go="play"${ok?'':' disabled'}>Spela</button><div class="msg">${L.length&&!L.every(k=>PLAY[k.id])?'Kartan för '+esc(L.filter(k=>!PLAY[k.id]).map(k=>k.n).join(', '))+' är inte klar än. Just nu går Göteborg att spela, fler kommuner läggs till efter hand.':''}${!car&&L.length>1&&!connected(sel)?' De valda kommunerna gränsar inte mot varandra.':''}</div></div></div>`}
@@ -787,7 +789,7 @@ window.__LCBOOT=function(main,layout){
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();pick(e.target.dataset.k)}});
     el.addEventListener('mousemove',e=>{const p=e.target.closest&&e.target.closest('[data-k]'),tip=el.querySelector('.tip');if(!tip)return;
       if(hov&&hov!==p)hov.classList.remove('hov');if(!p){tip.hidden=true;hov=null;return}hov=p;p.classList.add('hov');const k=K(p.dataset.k);
-      tip.innerHTML=`${esc(k.n)}<small>${esc(VG.rtj[k.rtj])}</small><small>${PLAY[k.id]?'Spelbar':'Karta kommer senare'}</small>`;tip.hidden=false;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+      tip.innerHTML=`<img src="marken/${k.rtj}.png" alt="" class="smtl" onerror="this.remove()">${esc(k.n)}<small>${esc(VG.rtj[k.rtj])}</small><small>${PLAY[k.id]?'Spelbar':'Karta kommer senare'}</small>`;tip.hidden=false;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
     render()}
   // direktlänk ?stad=göteborg/halmstad hoppar över menyn
   const q=(new URLSearchParams(location.search).get('stad')||'').toLowerCase();
@@ -3446,6 +3448,9 @@ const POL_ORDS=HAL?CFG.polords:{'Polisen Göteborg City':'Order Göteborg City',
 const AMB_ORDS=HAL?CFG.ambords:{'SU Ambulans & Prehospital sjukvård':'City','Ambulanscentrum Hisingen':'Hisingen','Ambulans Frölunda':'Frölunda','Ambulans Angered':'Angered'};
 const POL_ORD=['Order Göteborg City','Order Göteborg Nordost','Order Göteborg Nordväst','Order Göteborg Syd','Order Göteborg Hund','Order Göteborg Flyg','Order Göteborg Trafik','Insatskoncept Väst','Bombskyddet'],AMB_ORD=['City','Hisingen','Frölunda','Angered'];
 const stNm=s=>s.orig||s.name;
+const inRing=(lo,la,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c};
+function stRtj(s){if(!s||s.type!=='fire'||!window.LC_VG)return null;if(s._rtj!==undefined)return s._rtj;const R=REAL.find(r=>r[1]===stNm(s)),lo=R?R[3]:NX[s.node]/GR.kx+GR.lon0,la=R?R[2]:GR.lat0-NY[s.node]/GR.ky;const k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));Object.defineProperty(s,'_rtj',{value:k?k.rtj:null,enumerable:false,writable:true});return s._rtj}
+const stLogo=s=>{const r=stRtj(s);return r?`<img class="stlogo" src="marken/${r}.png" alt="" title="${window.LC_VG.rtj[r]}" onerror="this.remove()">`:''};
 function nearOrd(s,MAP){let b=null,bd=1e18;for(const x of G.stations){if(!MAP[stNm(x)])continue;const d=(NX[x.node]-NX[s.node])**2+(NY[x.node]-NY[s.node])**2;if(d<bd){bd=d;b=x}}return b?MAP[stNm(b)]:null}
 const outside=s=>!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
 function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;if(!POL_ORDT[v.type]&&outside(s))return null;
@@ -4679,7 +4684,7 @@ function renderUnits(){
     <h3>Fordon · ${vs.length}</h3>${vs.length?`<div class="vl">${rows}</div>`:'<div class="empty">Stationen har inga fordon ännu.</div>'}<h3>Lägg till fordon · gratis, ingen gräns</h3><div class="qk">${buys}</div>`;
   }
   const freeN=G.vehicles.filter(v=>v.status===1).length;
-  return `<h3>Stationer · ${G.stations.length} · ${freeN}/${G.vehicles.length} lediga fordon</h3>`+G.stations.filter(s=>mode().org.includes(s.type)).map(s=>{const vs=G.vehicles.filter(v=>v.st===s.id);const by=[1,2,3,4,5,6].map(k=>vs.filter(v=>v.status===k).length);return `<button class="st" data-st="${s.id}"><span style="display:flex;gap:8px;align-items:center;min-width:0"><span class="sw" style="background:${BLD[s.type].color}"></span><span><b>${s.name}</b><br><span class="muted">${vs.length} fordon${s.approx?' · läget ej bekräftat':''}${s.off?' · utanför kartan, +'+Math.round(s.off/60)+' min till stadsgränsen':''}</span></span></span><span class="codes">${by.map((n,k)=>n?`<span class="code c${k+1}" title="${STATUS[k+1]}">${n}</span>`:'').join('')}</span></button>`}).join('')+
+  return `<h3>Stationer · ${G.stations.length} · ${freeN}/${G.vehicles.length} lediga fordon</h3>`+G.stations.filter(s=>mode().org.includes(s.type)).map(s=>{const vs=G.vehicles.filter(v=>v.st===s.id);const by=[1,2,3,4,5,6].map(k=>vs.filter(v=>v.status===k).length);return `<button class="st" data-st="${s.id}"><span style="display:flex;gap:8px;align-items:center;min-width:0">${stLogo(s)||`<span class="sw" style="background:${BLD[s.type].color}"></span>`}<span><b>${s.name}</b><br><span class="muted">${vs.length} fordon${s.approx?' · läget ej bekräftat':''}${s.off?' · utanför kartan, +'+Math.round(s.off/60)+' min till stadsgränsen':''}</span></span></span><span class="codes">${by.map((n,k)=>n?`<span class="code c${k+1}" title="${STATUS[k+1]}">${n}</span>`:'').join('')}</span></button>`}).join('')+
   `<div class="legend">${[1,2,3,4,5,6].map(s=>`<span>${codeBox(s)}${STATUS[s]}</span>`).join('')}</div>
   <div class="muted" style="font-size:11px">${HAL?'Stationslägen från OpenStreetMap/Overture Maps. Halmstads brandstation på Kristinehedsvägen har heltidsstyrka och en RIB-styrka. Getinge, Harplinge, Oskarström och Simlångsdalen är RIB-stationer (deltid) och har längre utryckningstid. Ambulansen utgår från brandstationen. Anropssignalerna i Halmstad är påhittade. Polisbilar patrullerar när de är lediga.':'Anropssignalerna kommer från din lista. Stationslägen från OpenStreetMap. Ambulansstationerna i Mölndal, Angered och Öjersjö har ingen bekräftad adress och ligger vid närmaste sjukhus eller brandstation. Stationerna i Kungälv, Mölndal och Öjersjö ligger utanför Göteborgs stad och ritas inte på kartan. Deras fordon kommer in vid kommungränsen efter den beräknade körtiden. Polisbilar patrullerar när de är lediga.'}</div>`;
 }
