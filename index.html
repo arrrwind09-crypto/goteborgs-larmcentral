@@ -749,7 +749,7 @@ window.__LCBOOT=function(main,layout){
       if(car){h+=`<h2>Välj kommun</h2><p>${un.length?'Spela i en upplåst kommun'+(room>0?' eller lås upp en grannkommun.':'.'):'Välj din första kommun. Senare grader låser upp grannkommuner.'}</p>`}
       else{h+=`<h2>Dina kommuner</h2>`}
       h+=`<div class="chips">${L.map(k=>`<span class="chip">${esc(k.n)}</span>`).join('')||'<span style="color:#8ea3a9;font-size:13px">Ingen vald ännu</span>'}</div>`;
-      if(L.length===1){const k=L[0];h+=`<p>${esc(VG.rtj[k.rtj])} · kommunalförbund ${esc(VG.kf[k.kf])}</p>`}
+      if(L.length===1){const k=L[0];h+=`<p>${esc(VG.rtj[k.rtj])}<br>Kommunalförbund ${esc(VG.kf[k.kf])} · ambulans ${esc(k.amb==='SU'?'SU och Sjukhusen i Väst':k.amb)}</p>`}
       if(!car){h+=`<b style="font-size:13px">Arbetsläge</b><div class="modes">${MODES.map(([m,n,d])=>`<button class="mode${m===mode?' on':''}" data-mode="${m}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>`}
       const ok=L.length>0&&L.every(k=>PLAY[k.id])&&(car?L.length===1:connected(sel));
       h+=`<button class="go" data-go="play"${ok?'':' disabled'}>Spela</button><div class="msg">${L.length&&!L.every(k=>PLAY[k.id])?'Kartan för '+esc(L.filter(k=>!PLAY[k.id]).map(k=>k.n).join(', '))+' är inte klar än. Just nu går Göteborg att spela, fler kommuner läggs till efter hand.':''}${!car&&L.length>1&&!connected(sel)?' De valda kommunerna gränsar inte mot varandra.':''}</div></div></div>`}
