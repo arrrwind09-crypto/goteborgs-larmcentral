@@ -1519,8 +1519,8 @@ function syncReal(){fixLbl();
   for(const [type,name,la,lo,approx,veh] of REAL){let s=G.stations.find(x=>x.orig===name||x.name===name);
     if(!s){const[x,y]=proj(la,lo);const n=stNode(approx,x,y,used);used.add(n);s=addStation(type,n,name,approx===1);s.orig=name;s.off=offOf(approx,x,y,n);if(CONTS[name])s.cont=CONTS[name].list.slice();newSt.push(name)}
     // sparade spel från före containrarna: ge stationen sin containerlista och lastväxlarna en container
-    if(!s.cont&&CONTS[name]){const cf=CONTS[name];s.cont=cf.list.slice();contAdd=1;for(const v of G.vehicles)if(v.st===s.id&&v.type==='TANK'&&!(v.cont&&cf.list.includes(v.cont)))v.cont=cf.def[v.orig||v.name]||cf.list.find(k=>contFree(s,k,v)>0)||cf.list[0]}
-    for(const [t,sg,lb,res,sty] of veh){if(G.seen.includes(sg))continue;const v=addVehicle(s,t,sg,lb,res,sty);v.orig=sg;G.seen.push(sg);added++;if(t==='TANK'&&s.cont)v.cont=(CONTS[name]&&CONTS[name].def[sg])||s.cont[0]}}
+    if(!s.cont&&CONTS[name]){const cf=CONTS[name];s.cont=cf.list.slice();contAdd=1;for(const v of G.vehicles)if(v.st===s.id&&isLV(v)&&!(v.cont&&cf.list.includes(v.cont)))v.cont=cf.def[v.orig||v.name]||cf.list.find(k=>contFree(s,k,v)>0)||cf.list[0]}
+    for(const [t,sg,lb,res,sty] of veh){if(G.seen.includes(sg))continue;const v=addVehicle(s,t,sg,lb,res,sty);v.orig=sg;G.seen.push(sg);added++;if(t==='TANK'&&s.cont&&isLV(v))v.cont=(CONTS[name]&&CONTS[name].def[sg])||s.cont[0]}}
   if(ALT&&(G.stV||0)<1){const home=new Map();for(const r of REAL)for(const v of r[5])home.set(v[1],r[1]);let mvd=0;
     for(const v of G.vehicles){const nm=home.get(v.orig||v.name);if(!nm)continue;const st=G.stations.find(x=>(x.orig||x.name)===nm);if(!st||v.st===st.id)continue;const idle=v.status===1&&!v.path.length&&v.post==null&&!v.inc;v.st=st.id;if(idle){v.x=NX[st.node];v.y=NY[st.node];v.node=st.node}mvd++}
     const names=new Set(REAL.map(r=>r[1])),gone=G.stations.filter(x=>x.orig&&!names.has(x.orig)&&!G.vehicles.some(v=>v.st===x.id||v.post===x.id));if(gone.length)G.stations=G.stations.filter(x=>!gone.includes(x));
@@ -1539,7 +1539,7 @@ function syncReal(){fixLbl();
     G.civV=3;G.civDone=1;const nc=G.vehicles.filter(v=>v.civ).length;log(`Larmcentralen: ${nc} polisfordon kör civilt.`)}
   if(contAdd)log('Larmcentralen: containrar finns nu på stationerna. Byt container på lastväxlaren under Enheter när den står hemma.');
   if((G.fixV||0)<1){
-    for(const s of G.stations){const cf=CONTS[s.orig||s.name];if(cf&&s.cont&&s.cont.slice().sort().join()!==cf.list.slice().sort().join()){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&v.type==='TANK'&&!cf.list.includes(v.cont))v.cont=cf.def[v.orig||v.name]||cf.list[0]}}
+    for(const s of G.stations){const cf=CONTS[s.orig||s.name];if(cf&&s.cont&&s.cont.slice().sort().join()!==cf.list.slice().sort().join()){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&isLV(v)&&!cf.list.includes(v.cont))v.cont=cf.def[v.orig||v.name]||cf.list[0]}}
     for(const v of G.vehicles){const sg=v.orig||v.name;if(RESFIX.has(sg)&&!v.res){v.res=true;v.label='Reservsläckbil'}}
     G.fixV=1}
   for(const v of G.vehicles)if((v.orig||v.name)==='2 51-1270'){if(v.type==='UAS'){v.type='TRANS';v.label='Transportfordon med UAS (drönare)';v.sty=null}v.uas=1}
@@ -1556,7 +1556,7 @@ function newGame(){
   const used=new Set();
   for(const [type,name,la,lo,approx,veh] of REAL){const[x,y]=proj(la,lo);const n=stNode(approx,x,y,used);used.add(n);
     const s=addStation(type,n,name,approx===1);s.off=offOf(approx,x,y,n);for(const [t,sg,lb,res,sty] of veh)addVehicle(s,t,sg,lb,res,sty);
-    const cf=CONTS[name];if(cf){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&v.type==='TANK')v.cont=cf.def[v.name]||cf.list[0]}}
+    const cf=CONTS[name];if(cf){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&isLV(v))v.cont=cf.def[v.name]||cf.list[0]}}
   for(const s of G.stations)s.orig=s.name;for(const v of G.vehicles)v.orig=v.name;G.seen=G.vehicles.map(v=>v.name);G.rcV=1;G.molV=1;G.posV=1;
   for(const v of G.vehicles)if((v.type==='TRAF'||v.type==='NBS')&&v.sty&&VSTYLE[v.sty]&&VSTYLE[v.sty].civil)v.civ=true;
   log('Pass påbörjat. Välkommen till larmcentralen i '+CITYN+'.');
@@ -1566,6 +1566,8 @@ function addStation(type,node,realName,approx){
   const s={id:G.id++,type,node,d,real:!!realName,approx:!!approx,name:realName||`${BLD[type].name} ${d}${same?' '+(same+1):''}`};
   G.stations.push(s);return s;
 }
+// lastväxlare kan byta container; tankbilar (även terrängtankbil) har fast vattentank
+const isLV=v=>v&&v.type==='TANK'&&(/lastväxlare/i.test(v.label||'')||!/tankbil/i.test(v.label||''));
 function addVehicle(st,type,sign,label,reserve,sty){
   let name=sign,own=false;
   if(!name){own=true;const pre={fire:'2',amb:'3',pol:'1'}[st.type];do{name=`${pre} 51-${1000+Math.floor(Math.random()*9000)}`}while(G.vehicles.some(v=>v.name===name))}
@@ -4554,6 +4556,8 @@ function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt
     s.scen={n:c.n,ok,why}}return s}}
 function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="gcres ${r.ok?'ok':'bad'}"><b>Utmaning ${r.n}: ${r.ok?'klarad!':'inte klarad'}</b><small>${r.why.join(' · ')}</small></div>`}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
+function tankFix(){if(!G||G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
+{const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
 {const o=afterSpawn;afterSpawn=function(inc,def){const r=o.apply(this,arguments);if(G.phoneDown>G.t&&inc)inc.created-=60+Math.random()*90;return r}}
 setInterval(()=>{try{disBanner()}catch(_){}},1000);
 
@@ -4900,7 +4904,7 @@ function renderInc(){
     if(sk==='eta')r=ev.get(a.id)-ev.get(b.id);else if(sk==='name')r=a.name.localeCompare(b.name,'sv');else if(sk==='st')r=stById(a.st).name.localeCompare(stById(b.st).name,'sv');else r=a.status-b.status;return r*sd});
   const arrow=k=>UI.sort.k===k?(UI.sort.d>0?' ▲':' ▼'):'';
   const trs=rows.map(v=>{const ok=canSend(v,inc),w=why(v,inc);
-    return `<tr class="${ok?'':'dis'} ${UI.sel.has(v.id)?'sel':''} ${needT.has(v.type)?'need':''}" data-row="${v.id}"><td><input type="checkbox" id="cb${v.id}" data-sel="${v.id}" ${UI.sel.has(v.id)?'checked':''} ${ok?'':'disabled'} aria-label="Välj ${v.name}"></td><td>${codeBox(v.status)}</td><td class="fn">${viconV(v)}<b>[${v.name}]</b> ${vlabel(v)}${resTag(v)}${v.type==='TANK'&&atBase(v)&&stById(v.st).cont?'<div>'+contSel(v,stById(v.st))+'</div>':''}${w?`<div class="why">${w}</div>`:ok?'':`<div class="why">${statusText(v)}</div>`}</td><td class="eta">${ok?mmss(ev.get(v.id)):''}</td><td class="stn">${stById(v.st).name}</td></tr>`}).join('');
+    return `<tr class="${ok?'':'dis'} ${UI.sel.has(v.id)?'sel':''} ${needT.has(v.type)?'need':''}" data-row="${v.id}"><td><input type="checkbox" id="cb${v.id}" data-sel="${v.id}" ${UI.sel.has(v.id)?'checked':''} ${ok?'':'disabled'} aria-label="Välj ${v.name}"></td><td>${codeBox(v.status)}</td><td class="fn">${viconV(v)}<b>[${v.name}]</b> ${vlabel(v)}${resTag(v)}${isLV(v)&&atBase(v)&&stById(v.st).cont?'<div>'+contSel(v,stById(v.st))+'</div>':''}${w?`<div class="why">${w}</div>`:ok?'':`<div class="why">${statusText(v)}</div>`}</td><td class="eta">${ok?mmss(ev.get(v.id)):''}</td><td class="stn">${stById(v.st).name}</td></tr>`}).join('');
   const mineRows=mine.map(v=>`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}<small>${vlabel(v)} · ${STATUS[v.status]}${v.status===2?' · ca '+mmss(etaInc(v,inc)+(v.wait?Math.max(0,v.wait-G.t):0))+' kvar':''}</small></span><button class="btn sm" data-home="${v.id}">Hemåt</button>${codeBox(v.status)}</div>`).join('');
   const nxt=nextOpen(inc.id);
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
@@ -4918,7 +4922,7 @@ function renderInc(){
   <input id="vq" class="vq" type="search" autocomplete="off" placeholder="Sök anropssignal, fordonstyp eller station" value="${esc(UI.q)}">
   <div class="tblw"><table class="vtbl"><thead><tr><th></th><th data-sort="status">St${arrow('status')}</th><th data-sort="name">Fordon${arrow('name')}</th><th data-sort="eta" title="Beräknad tid tills fordonet är på plats, inklusive utryckningstid">Tid dit${arrow('eta')}</th><th data-sort="st">Station${arrow('st')}</th></tr></thead><tbody>${trs||'<tr><td colspan="5" class="muted">Inga fordon i den här fliken.</td></tr>'}</tbody></table></div>`;
 }
-function contFree(st,k,except){const tot=st.cont.filter(x=>x===k).length,used=G.vehicles.filter(v=>v.st===st.id&&v.type==='TANK'&&v!==except&&(v.cont||'VATTEN')===k).length;return tot-used}
+function contFree(st,k,except){const tot=st.cont.filter(x=>x===k).length,used=G.vehicles.filter(v=>v.st===st.id&&isLV(v)&&v!==except&&(v.cont||'VATTEN')===k).length;return tot-used}
 function postSel(v,st){if(VEH[v.type].patrol||VEH[v.type].fly||v.type==='ST')return '';const home=stById(v.st),sts=G.stations.filter(s=>s.type===home.type),cur=homeOf(v);
   const tag=v.post!=null?(v.post===st.id?`<span class="res post">i beredskap här från ${home.name}</span>`:`<span class="res post">i beredskap på ${cur.name}</span>`):'';
   return `<span class="cline">${tag}<select class="ed csel" data-post="${v.id}" title="Beredskapsflytt: placera fordonet tillfälligt på en annan station">${sts.map(s=>`<option value="${s.id}" ${s===cur?'selected':''}>${s.id===v.st?'Hemstation':'Beredskap: '+s.name}</option>`).join('')}</select></span>`}
@@ -4929,7 +4933,7 @@ function renderUnits(){
   const st=UI.st&&stById(UI.st);
   if(st){const b=BLD[st.type],vs=G.vehicles.filter(v=>v.st===st.id||v.post===st.id).sort((a,c)=>(TORDER[a.type]-TORDER[c.type])||(a.res-c.res)||a.name.localeCompare(c.name));
     const rows=vs.map(v=>UI.edit===v.id?`<div class="vr edrow"><span>${viconV(v)}</span><span class="nm"><input class="ed" id="edn" value="${esc(v.name)}" aria-label="Anropssignal"><input class="ed" id="edl" value="${esc(v.label||'')}" aria-label="Fordonsbeskrivning"></span><button class="btn sm" data-save="${v.id}">Spara</button><button class="btn sm" data-cancel>Avbryt</button></div>`
-      :`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${v.type==='TANK'&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
+      :`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${isLV(v)&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
     const buys=b.veh.map(t=>`<button data-buy="${t}">${vicon(t)}+ ${VEH[t].name}</button>`).join('');
     return `<button class="back" data-back>← Alla stationer</button><div><h2>${st.name}</h2><div class="muted">${st.real?'Riktig station':'Egen station'}${st.approx?' (läget är inte bekräftat)':''} · ${b.name} · ${vs.length} fordon · ${GR.names[NAMEOF[st.node]]||st.d}</div></div>
     <div class="row"><input class="ed" id="stname" value="${esc(st.name)}" aria-label="Stationens namn" style="flex:1;min-width:160px"><button class="btn sm" data-stname="${st.id}">Spara namn</button>${canMoveSt()?`<button class="btn sm" data-move="${st.id}">${UI.move===st.id?'Klicka på kartan…':'Flytta stationen'}</button>`:''}</div>
@@ -4965,7 +4969,7 @@ function renderLog(){document.getElementById('log').innerHTML=G.log.filter(e=>e[
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.tab=b.dataset.tab;if(UI.tab!=='inc')UI.inc=null;if(UI.tab!=='units')UI.st=null;sideDirty=true};
 const onPanelChange=e=>{
   if(e.target.dataset.post){const v=vById(+e.target.dataset.post);if(v)setPost(v,+e.target.value);e.target.blur();sideDirty=true;return}
-  if(e.target.dataset.cont){const v=vById(+e.target.dataset.cont),st=v&&stById(v.st);if(v&&st&&atBase(v)&&contFree(st,e.target.value,v)>0){v.cont=e.target.value;log(`${v.name}: Lastar ${CNAME[v.cont].toLowerCase()}.`)}e.target.blur();sideDirty=true;return}
+  if(e.target.dataset.cont){const v=vById(+e.target.dataset.cont),st=v&&stById(v.st);if(v&&st&&isLV(v)&&atBase(v)&&contFree(st,e.target.value,v)>0){v.cont=e.target.value;log(`${v.name}: Lastar ${CNAME[v.cont].toLowerCase()}.`)}e.target.blur();sideDirty=true;return}
   const id=+e.target.dataset.sel;if(!id)return;e.target.checked?UI.sel.add(id):UI.sel.delete(id);sideDirty=true};
 panel.addEventListener('change',onPanelChange);
 panel.addEventListener('input',e=>{if(e.target.id==='vq'){UI.q=e.target.value;sideDirty=true}});
@@ -5014,7 +5018,7 @@ const onPanelClick=e=>{
   else if('go' in d){dispatch(incById(UI.inc),[...UI.sel])}
   else if(d.home){const v=vById(+d.home);if(v){log(`${v.name} återkallad.`);sendHome(v)}}
   else if(d.st){UI.st=+d.st;const s=stById(UI.st);cam.x=NX[s.node];cam.y=NY[s.node];if(cam.z<.2)cam.z=.3}
-  else if(d.buy){const st=stById(UI.st);if(st){const v=addVehicle(st,d.buy);if(v.type==='TANK'&&st.cont){const f=[...new Set(st.cont)].find(k=>contFree(st,k,v)>0);v.cont=f||st.cont[0]}log(`${v.name} (${VEH[d.buy].name}) tillagd på ${st.name}.`)}}
+  else if(d.buy){const st=stById(UI.st);if(st){const v=addVehicle(st,d.buy);if(isLV(v)&&st.cont){const f=[...new Set(st.cont)].find(k=>contFree(st,k,v)>0);v.cont=f||st.cont[0]}log(`${v.name} (${VEH[d.buy].name}) tillagd på ${st.name}.`)}}
   else if(d.del){const v=vById(+d.del);if(v&&v.status===1){G.vehicles=G.vehicles.filter(x=>x!==v);UI.sel.delete(v.id);log(`${v.name} borttagen.`)}}
   else if(d.rate){G.rate=+d.rate;G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate()}
   else if(d.build){UI.build=UI.build===d.build?null:d.build;cv.classList.toggle('build',!!UI.build);setHint()}
