@@ -5155,7 +5155,11 @@ addEventListener('pointerup',()=>{setTimeout(()=>{pressing=false},0)});
 addEventListener('pointercancel',()=>{pressing=false});
 let speed=1;
 const RATEN={0.25:'Mycket lugnt',0.5:'Lugnt',1:'Normalt',2:'Hektiskt',4:'Storlarm'};
-function syncRate(){const s=document.getElementById('rateSel');if(!s)return;const D=DIURNAL[hourNow()];for(const o of Array.from(s.options||[])){const r=+o.value;o.textContent=RATEN[r]+' · ca '+Math.max(1,Math.round(15*r*D))+' larm/h'}s.value=String(G.rate)}
+// områdets storlek: egna släckbilar, ambulanser och radiobilar (ca 80 i Göteborg) – klassiska Göteborg = 1
+let ASC={t:-1e9,v:1};function areaScale(){if(!ALT)return 1;if(G.t-ASC.t<300)return ASC.v;const n=G.vehicles.filter(v=>['FIRE','AMB','POL'].includes(v.type)&&!v.res&&!ownOut(v)&&!stOut(stById(v.st))).length;ASC={t:G.t,v:Math.max(.08,Math.min(1.4,n/80))};return ASC.v}
+// färre nya larm när få enheter är lediga
+function availScale(){const f=freeShare();return f<.25?.3:f<.4?.55:f<.55?.8:1}
+function syncRate(){const s=document.getElementById('rateSel');if(!s)return;const D=DIURNAL[hourNow()];for(const o of Array.from(s.options||[])){const r=+o.value;o.textContent=RATEN[r]+' · ca '+Math.max(1,Math.round(15*r*D*areaScale()))+' larm/h'}s.value=String(G.rate)}
 setInterval(()=>{try{syncRate()}catch(_){}},60000);
 document.getElementById('rateSel').onchange=e=>{G.rate=+e.target.value;G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate();sideDirty=true};
 document.getElementById('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -5225,7 +5229,7 @@ function step(dt){
     }
   }
   G.nextSpawn-=dt;
-  if(G.nextSpawn<=0){if(G.incidents.length<30)spawn();G.nextSpawn=Math.max(20,240/(G.rate*DIURNAL[hourNow()])*-Math.log(1-Math.random()))}
+  if(G.nextSpawn<=0){const sz=areaScale(),av=availScale();if(G.incidents.length<Math.max(4,Math.round(30*sz)))spawn();G.nextSpawn=Math.max(20,240/(G.rate*DIURNAL[hourNow()]*sz*av)*-Math.log(1-Math.random()))}
 }
 let last=performance.now(),acc=0,saveAcc=0;
 function frame(now){
