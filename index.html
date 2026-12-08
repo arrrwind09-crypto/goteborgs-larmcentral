@@ -918,14 +918,28 @@ function nearestNode(x,y,skip){let b=-1,bd=1e18;for(let n=0;n<NN;n++){if(!OK[n]|
 // Dijkstra-träd mot ett mål, med enkelriktade vägar
 const treeCache=new Map();let ROUTE_EMG=false;
 // utryckning prio 1 får köra på spårväg, bussgator och gågator samt mot enkelriktat (till en kostnad) om det går fortare
+const PF={d:null,pv:null,pe:null,st:null,stamp:0,hk:[],hv:[]};
+function pathFast(from,t){const em=ROUTE_EMG;if(!PF.d||PF.d.length!==NN){PF.d=new Float64Array(NN);PF.pv=new Int32Array(NN);PF.pe=new Int32Array(NN);PF.st=new Int32Array(NN);PF.stamp=0}
+  const S=++PF.stamp,dist=PF.d,pv=PF.pv,pe=PF.pe,st=PF.st,hk=PF.hk,hv=PF.hv;hk.length=0;hv.length=0;
+  const D=n=>st[n]===S?dist[n]:Infinity;
+  const push=(k,v)=>{hk.push(k);hv.push(v);let i=hk.length-1;while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;let x=hk[p];hk[p]=hk[i];hk[i]=x;x=hv[p];hv[p]=hv[i];hv[i]=x;i=p}};
+  dist[t]=0;st[t]=S;pv[t]=-1;pe[t]=-1;push(0,t);let found=from===t;
+  while(hk.length&&!found){const d=hk[0],u=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;let x=hk[m];hk[m]=hk[i];hk[i]=x;x=hv[m];hv[m]=hv[i];hv[i]=x;i=m}}
+    if(d>D(u))continue;if(u===from){found=true;break}
+    for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k],w=EA[e]===u?EB[e]:EA[e],dr=EDIR[e];
+      const wrong=(dr===1&&EA[e]!==w)||(dr===2&&EB[e]!==w);if(wrong&&!em)continue;if(ECL[e]>=30&&!em)continue;
+      const nd=d+EW[e]*EMUL[e]*(wrong?4:1);if(nd<D(w)){dist[w]=nd;st[w]=S;pv[w]=u;pe[w]=e;push(nd,w)}}}
+  if(!found){dist[from]=Infinity;st[from]=S}return{dist,pv,pe}}
+// en rutt: använd ett färdigt träd om det finns, annars en sökning som stannar när den hittat fram
+function treeFor(t,from){const key=ROUTE_EMG?-1-t:t;return treeCache.has(key)?tree(t):pathFast(from,t)}
 function tree(t){const em=ROUTE_EMG,key=em?-1-t:t;
   if(treeCache.has(key)){const v=treeCache.get(key);treeCache.delete(key);treeCache.set(key,v);return v}
   const dist=new Float64Array(NN).fill(Infinity),pv=new Int32Array(NN).fill(-1),pe=new Int32Array(NN).fill(-1);
   const hk=[],hv=[];
   const push=(k,v)=>{hk.push(k);hv.push(v);let i=hk.length-1;while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;[hk[p],hk[i]]=[hk[i],hk[p]];[hv[p],hv[i]]=[hv[i],hv[p]];i=p}};
-  const pop=()=>{const k=hk[0],v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;[hk[m],hk[i]]=[hk[i],hk[m]];[hv[m],hv[i]]=[hv[i],hv[m]];i=m}}return[k,v]};
+  let PK=0;const pop=()=>{const k=hk[0],v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;const tk=hk[m];hk[m]=hk[i];hk[i]=tk;const tv=hv[m];hv[m]=hv[i];hv[i]=tv;i=m}}PK=k;return v};
   dist[t]=0;push(0,t);
-  while(hk.length){const [d,u]=pop();if(d>dist[u])continue;
+  while(hk.length){const u=pop(),d=PK;if(d>dist[u])continue;
     for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k],w=EA[e]===u?EB[e]:EA[e],dr=EDIR[e];
       const wrong=(dr===1&&EA[e]!==w)||(dr===2&&EB[e]!==w); // enkelriktat: får bara köras A→B (dr 1) eller B→A (dr 2)
       if(wrong&&!em)continue;if(ECL[e]>=30&&!em)continue;
@@ -941,7 +955,7 @@ function edgePts(e,from){
   return pts;
 }
 function pathTo(from,target){
-  let T=tree(target);if(!isFinite(T.dist[from])&&!ROUTE_EMG){ROUTE_EMG=true;T=tree(target);ROUTE_EMG=false}if(!isFinite(T.dist[from]))return[];
+  let T=treeFor(target,from);if(!isFinite(T.dist[from])&&!ROUTE_EMG){ROUTE_EMG=true;T=treeFor(target,from);ROUTE_EMG=false}if(!isFinite(T.dist[from]))return[];
   const out=[];let u=from,guard=0;
   while(u!==target&&guard++<NN){const e=T.pe[u],v=T.pv[u],f=FAC[ECL[e]%10]/Math.min(4,EMUL[e]),pts=edgePts(e,u);
     const tn=ECL[e]>=20&&ECL[e]<30?1:0;pts.forEach((p,k)=>out.push([p[0],p[1],k===pts.length-1?v:-1,f,tn,ECL[e]===31?e:-1]));u=v}
@@ -960,6 +974,8 @@ let GMASK=null;function buildGMask(){let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12;for(c
   for(let j=0;j<h;j++){const y=y0+(j+.5)*C,xs=[];for(const R of GRINGS)for(let i=0,k=R.length-1;i<R.length;k=i++){const [xi,yi]=R[i],[xk,yk]=R[k];if((yi>y)!==(yk>y))xs.push(xi+(y-yi)*(xk-xi)/(yk-yi))}xs.sort((p,q)=>p-q);
     for(let t=0;t+1<xs.length;t+=2){const i0=Math.max(0,Math.ceil((xs[t]-x0)/C-.5)),i1=Math.min(w-1,Math.floor((xs[t+1]-x0)/C-.5));for(let i=i0;i<=i1;i++)a[j*w+i]=1}}
   GMASK={x0,y0,C,w,h,a}}
+// station utanför spelgränsen (grannkommunernas stationer som kan skicka hjälp)
+const STOUT=new Map();function stOut(s){if(!s)return false;const k=s.id+':'+s.node;let r=STOUT.get(k);if(r===undefined){const R=typeof REAL!=='undefined'&&REAL.find(q=>q[1]===(s.orig||s.name)),P=R?proj(R[2],R[3]):null,x=P?P[0]:NX[s.node],y=P?P[1]:NY[s.node];r=!inGbg(x,y)&&!inGbg(x+60,y)&&!inGbg(x-60,y)&&!inGbg(x,y+60)&&!inGbg(x,y-60);STOUT.set(k,r)}return r}
 function inGbg(x,y){if(!GMASK)buildGMask();const M=GMASK,i=Math.floor((x-M.x0)/M.C),j=Math.floor((y-M.y0)/M.C);if(i<0||j<0||i>=M.w||j>=M.h)return false;return M.a[j*M.w+i]===1}
 const INSIDE=new Uint8Array(NN);for(let n=0;n<NN;n++)INSIDE[n]=inGbg(NX[n],NY[n])?1:0;
 const STREETN=OK.slice();for(let n=0;n<NN;n++)if(!INSIDE[n])OK[n]=0;
@@ -1790,7 +1806,7 @@ function sendHome(v){
   if(STAYT.has(v.type)&&!v.homeNow&&!VEH[v.type].fly&&(v.status===3||v.status===2&&v.inc)){stayHere(v);return}
   if(v.inc){const i=incById(v.inc);if(i&&i.U&&i.U[v.name]&&!i.ending)i.U[v.name].h=G.t}
   leaveScene(v);v.inc=null;v.writing=null;
-  if(VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&patrolling(v)){v.status=1;return}
+  if(VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&(v.cover||!stOut(homeOf(v)))&&patrolling(v)){v.status=1;return}
   const s=homeOf(v);v.status=4;reroute(v,s.node);if(!v.path.length)v.status=1;
 }
 // varje polisbil har ett eget patrullområde (en stadsdel) så att de sprider ut sig
@@ -1798,7 +1814,7 @@ const AREAS=ALT?{}:{'Polisen Hisingen':['Lundby','Lindholmen','Kvillebäcken','R
   'Polisen Nordost':['Angered','Hjällbo','Kortedala','Bergsjön','Gamlestaden','Kviberg','Utby','Lövgärdet','Gunnared','Sävenäs']};
 // Hisingen och Nordost har egna områden; City tar resten av staden (centrum, väster, söder). Hundarna rör sig över hela staden.
 // länskartan: varje polisstation har orterna som ligger närmast den
-let VOR=null,VORK='';function vorArea(st){const P=G.stations.filter(s=>s.type==='pol'&&!(s.off>90)),k=P.map(s=>s.id+':'+s.node).join(',');if(!VOR||VORK!==k){VORK=k;VOR=new Map();for(const d of DIN){let b=null,bd=1e18;for(const s of P){const q=(NX[s.node]-d.x)**2+(NY[s.node]-d.y)**2;if(q<bd){bd=q;b=s}}if(b){if(!VOR.has(b.id))VOR.set(b.id,[]);VOR.get(b.id).push(d)}}}return VOR.get(st.id)||[]}
+let VOR=null,VORK='';function vorArea(st){const P0=G.stations.filter(s=>s.type==='pol'&&!(s.off>90)),P1=P0.filter(s=>!stOut(s)),P=P1.length?P1:P0,k=P.map(s=>s.id+':'+s.node).join(',');if(!VOR||VORK!==k){VORK=k;VOR=new Map();for(const d of DIN){let b=null,bd=1e18;for(const s of P){const q=(NX[s.node]-d.x)**2+(NY[s.node]-d.y)**2;if(q<bd){bd=q;b=s}}if(b){if(!VOR.has(b.id))VOR.set(b.id,[]);VOR.get(b.id).push(d)}}}return VOR.get(st.id)||[]}
 function areaOf(st){if(ALT&&st){const a=vorArea(st);if(a.length)return a}const own=st&&AREAS[st.orig||st.name];if(own)return DIN.filter(d=>own.includes(d.n));const taken=new Set(Object.values(AREAS).flat());return DIN.filter(d=>!taken.has(d.n))}
 const FROL=ALT?[]:['Västra Frölunda','Tynnered','Högsbo','Järnbrott','Askim','Älvsborg','Kungsladugård','Sisjön'];
 function sectorOf(v){if(v.cover){const r=pregOf(v.cover),L=r?pregList(r):[];const d=DIN.find(x=>x.n===v.secN&&L.includes(x.n))||DIN.find(x=>L.includes(x.n));if(d)return d}
@@ -1890,8 +1906,8 @@ function buildInc(def){
   const w=def.where,bp=BPOOL[w];
   if(bp&&bp.length)for(let tries=0;tries<40;tries++){const b=bp[Math.floor(Math.random()*bp.length)],bx=BD[b*5],by=BD[b*5+1],e=BD[b*5+3];
     if(G.incidents.some(i=>Math.hypot(i.bx-bx,i.by-by)<60))continue;
-    const g=projEdge(e,bx,by),nm=EN[e]>=0&&GR.names[EN[e]]?GR.names[EN[e]]:(GR.names[NAMEOF[g.node]]||'okänd gata');
-    return Object.assign(g,{bx,by,land:spotOk(BD[b*5+4]),addr:`${nm} ${1+Math.floor(Math.random()*60)}`,dist:districtOf(bx,by),onRoad:false})}
+    const g=projEdge(e,bx,by),nm=EN[e]>=0&&GR.names[EN[e]]?GR.names[EN[e]]:(GR.names[NAMEOF[g.node]]||'');if(!nm&&tries<39)continue;
+    return Object.assign(g,{bx,by,land:spotOk(BD[b*5+4]),addr:nm?`${nm} ${1+Math.floor(Math.random()*60)}`:addrOf(g.node),dist:districtOf(bx,by),onRoad:false})}
   if(w==='water'&&WSPOT.length)for(let tries=0;tries<40;tries++){const i=Math.floor(Math.random()*WSPOT.length/3)*3,n=WSPOT[i],wx=WSPOT[i+1],wy=WSPOT[i+2];
     if(G.incidents.some(x=>Math.hypot(x.bx-wx,x.by-wy)<80))continue;const g=nodeGeom(n);
     return Object.assign(g,{bx:wx,by:wy,land:spotOk(NL[n]),addr:addrOf(n),dist:districtOf(NX[n],NY[n]),onRoad:false})}
@@ -2702,12 +2718,13 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   e.addEventListener('pointerdown',paneAct,true);e.addEventListener('focusin',paneAct,true);
   const inRoot=(t,sel)=>{const r=t&&t.closest&&t.closest('[data-pane]');return (r||document).querySelector(sel)};
   const onI=ev=>{paneAct(ev);if(ev.type==='click'&&ev.target.closest('.iembed')){if(/^(SELECT|OPTION|INPUT|TEXTAREA)$/.test(ev.target.tagName))return;if(ev.target.closest('[data-back]')){UI.st=null;UI.edit=null;renderIntra();return}onPanelClick(ev);setTimeout(renderIntra,0);return}
-    const t=ev.target.closest('[data-istab],[data-ishift],[data-audtest],[data-alogin],[data-alogout],[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
+    const t=ev.target.closest('[data-istab],[data-ishift],[data-audtest],[data-alogin],[data-areg],[data-alogout],[data-sttok],[data-stforget],[data-stpush],[data-streload],[data-iadv],[data-iadvc],[data-iadvt],[data-iunsel],[data-ivis],[data-isplit],[data-isave],[data-imax],[data-imode],[data-ihosp],[data-ihring],[data-itabx],[data-itab],[data-itabnew],[data-copy],[data-ipaste],[data-iqs],[data-iinc],[data-irep],[data-imap],[data-izone],[data-iring],[data-ipage],[data-isearch],[data-ipsel],[data-ipp],[data-ilook],[data-isend],[data-intraclose],[data-iback]');if(!t)return;const d=t.dataset,P=IPS();
     if(ev.type==='auxclick'&&ev.button!==1)return;if(ev.type==='auxclick'&&!(d.ipage||d.ipsel||d.ipp||d.ilook||d.itabx!==undefined))return;
     if(d.istab){P.stab=d.istab;renderIntra();return}
     if('ishift' in d){shiftUI(!G.shiftOff);return}
     if(d.audtest){audTest(d.audtest);return}
     if('alogin' in d){const u=inRoot(t,'#aU'),p=inRoot(t,'#aP'),m=inRoot(t,'#aMsg');if(m)m.textContent='Kontrollerar…';artLogin(u&&u.value,p&&p.value).then(ok=>{if(ok){itoast('Inloggad som '+authU().u+'.');renderIntra()}else if(m)m.textContent='Fel användarnamn eller lösenord.'});return}
+    if('areg' in d){const u=inRoot(t,'#rU'),p=inRoot(t,'#rP'),p2=inRoot(t,'#rP2'),m=inRoot(t,'#rMsg');if(m)m.textContent='Skapar konto…';artRegister(u&&u.value,p&&p.value,p2&&p2.value).then(err=>{if(!err){itoast('Kontot är skapat. Inloggad som '+authU().u+'.');renderIntra()}else if(m)m.textContent=err});return}
     if('alogout' in d){artLogout();renderIntra();return}
     if('sttok' in d){const i=inRoot(t,'#stTok');const v=i&&i.value.trim();if(v){try{localStorage.setItem('gbg-gh-token',v)}catch(_){}itoast('GitHub-nyckeln är sparad i den här webbläsaren.')}renderIntra();return}
     if('stforget' in d){try{localStorage.removeItem('gbg-gh-token')}catch(_){}renderIntra();return}
@@ -2963,7 +2980,7 @@ function trafTick(){const h=hourF();
   for(const ex of (G.ex||[]))if(ex.tk&&!ex.endT&&!G.vehicles.some(v=>v.exer===ex.id&&v.type==='TRAFB')){ex.until=G.t;ex.noBus=1}
   if(G.tkNext===undefined)G.tkNext=G.t+(20+Math.random()*40)*60;if(G.t<G.tkNext)return;G.tkNext=G.t+(25+Math.random()*35)*60;
   const act=(G.ex||[]).filter(e=>e.tk).length,maxN=h>=9&&h<19?2:1;if(h<7||h>=22||act>=maxN)return;
-  const ok=v=>free(v)&&!v.inc&&!v.exer&&!homeOf(v).off&&!(v.inneT&&G.t<v.inneT);
+  const ok=v=>free(v)&&!v.inc&&!v.exer&&!homeOf(v).off&&!stOut(homeOf(v))&&!(v.inneT&&G.t<v.inneT);
   const bus=G.vehicles.filter(v=>v.type==='TRAFB'&&ok(v)).sort(()=>Math.random()-.5)[0];if(!bus)return;
   const cars=G.vehicles.filter(v=>v.type==='TRAF'&&ok(v)).sort(()=>Math.random()-.5).slice(0,3+Math.floor(Math.random()*3));if(cars.length<3)return;
   const used=new Set((G.ex||[]).filter(e=>e.tk).map(e=>e.loc)),cand=TKLOC.filter(l=>!used.has(l[0]));if(!cand.length)return;
@@ -2981,7 +2998,7 @@ const EXA=[['HLR- och traumaövning',['AMB']],['Övning i omhändertagande vid t
 const EXORG={fire:'Räddningstjänsten',pol:'Polisen',amb:'Ambulanssjukvården'};
 // alltid minst en övning: tvingas fram även på natten om ingen pågår
 function exStart(force){const h=hourF();if(!force&&(h<7||h>=23))return false;for(let i=0;i<(force?10:2);i++)if(exTry())return true;return false}
-function exTry(){const ok=v=>free(v)&&!v.inc&&!v.exer&&!v.res&&!homeOf(v).off&&(!VEH[v.type].fly||G.wx.fly)&&!(v.inneT&&G.t<v.inneT);
+function exTry(){const ok=v=>free(v)&&!v.inc&&!v.exer&&!v.res&&!homeOf(v).off&&!stOut(homeOf(v))&&(!VEH[v.type].fly||G.wx.fly)&&!(v.inneT&&G.t<v.inneT);
   const r=Math.random(),org=r<.45?'fire':r<.75?'pol':'amb',dur=(1+Math.random()*2)*3600;let U=[],nm,x,y,node,kind;
   const pickSt=(type,types)=>{const need={};for(const t of types)need[t]=(need[t]||0)+1;const sts=G.stations.filter(s=>s.type===type&&!s.off&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&ok(v)&&atBase(v)).length>=n));return sts.length?RND(sts):null};
   const take=(st,types)=>{const tk=new Set();for(const t of types){const v=G.vehicles.find(u=>u.st===st.id&&u.type===t&&ok(u)&&atBase(u)&&!tk.has(u));if(v){tk.add(v);U.push(v)}}};
@@ -3023,7 +3040,7 @@ function coverTick(dt){coverAcc+=dt;if(coverAcc<60)return;coverAcc=0;const h=hou
   for(const v of G.vehicles)if(v.cover&&(G.t>=v.coverUntil||v.inc&&false)){const r=pregOf(v.cover);if(!v.inc&&r&&patrolCount(r)<=Math.max(1,r[2]-(night?1:0))&&G.t<v.coverUntil+3600)continue;
     v.cover=null;v.secN=undefined;v.secV=0;if(!v.inc&&homeOf(v).off&&v.status===1){log(`${v.name}: Avslutar patrullen, åter mot ${homeOf(v).name}.`);goStation(v)}}
   for(const r of PREG){const need=Math.max(1,r[2]-(night?1:0));if(patrolCount(r)>=need)continue;
-    let pick=null,ps=null;for(const sn of r[3]){const s=G.stations.find(x=>x.name===sn||x.orig===sn);if(!s)continue;
+    let pick=null,ps=null;for(const sn of r[3]){const s=G.stations.find(x=>x.name===sn||x.orig===sn);if(!s||stOut(s))continue;
       pick=G.vehicles.find(v=>v.st===s.id&&(v.type==='POL'||v.type==='BUSS')&&!v.civ&&free(v)&&!v.inc&&!v.exer&&!v.cover&&v.status===1&&(atBase(v)||v.inneT&&G.t<v.inneT));if(pick){ps=s;break}}
     if(!pick)continue;const L=pregList(r);pick.cover=r[0];pick.coverUntil=G.t+(60+Math.random()*60)*60;pick.inneT=0;pick.inneWhy=null;pick.secN=RND(L);pick.secV=2;
     log(`${pick.name}: Från ${ps.name.replace('Polisen ','')}, går ut på patrull i ${r[0]} – få enheter i området.`);patrol(pick);sideDirty=true;return}}
@@ -3653,12 +3670,27 @@ const ART_USERS=/*ARTUSERS*/[];let AUTHMEM=null;
 async function pbkHex(pw,saltHex){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
   const salt=new Uint8Array(String(saltHex).match(/../g).map(h=>parseInt(h,16)));const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},key,256);
   return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function artLogin(u,pw){const U=ART_USERS.find(x=>x.u.toLowerCase()===String(u||'').trim().toLowerCase());if(!U||!pw)return false;
-  if(await pbkHex(pw,U.salt)!==U.hash)return false;AUTHMEM={u:U.u,admin:!!U.admin};try{sessionStorage.setItem('gbg-auth',JSON.stringify(AUTHMEM))}catch(_){}return true}
+let artLogin=async function(u,pw){const U=ART_USERS.find(x=>x.u.toLowerCase()===String(u||'').trim().toLowerCase());if(!U||!pw)return false;
+  if(await pbkHex(pw,U.salt)!==U.hash)return false;AUTHMEM={u:U.u,admin:!!U.admin};try{sessionStorage.setItem('gbg-auth',JSON.stringify(AUTHMEM))}catch(_){}return true};
+// egna konton i artefaktens databas: accounts/<användarnamn i gemener> = {u,salt,hash,at}
+const ACC_RE=/^[A-Za-z0-9._\-åäöÅÄÖ]{2,32}$/;
+async function accDb(){try{return window.claude&&window.claude.use?await window.claude.use('db'):null}catch(_){return null}}
+async function accGet(u){const db=await accDb();if(!db)return null;try{const d=await db.doc('accounts/'+String(u).trim().toLowerCase()).get();return d.exists?d.data():null}catch(_){return null}}
+async function artRegister(u,p,p2){u=String(u||'').trim();if(!ACC_RE.test(u))return 'Användarnamnet ska vara 2–32 tecken: bokstäver, siffror, punkt, bindestreck eller understreck.';
+  if(!p||p.length<6)return 'Lösenordet måste vara minst 6 tecken.';if(p!==p2)return 'Lösenorden är inte lika.';
+  if(ART_USERS.some(x=>x.u.toLowerCase()===u.toLowerCase()))return 'Användarnamnet är upptaget.';
+  const db=await accDb();if(!db)return 'Konton kan bara skapas när du är inloggad på claude.ai.';
+  try{const ref=db.doc('accounts/'+u.toLowerCase()),d=await ref.get();if(d.exists)return 'Användarnamnet är upptaget.';
+    const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),hash=await pbkHex(p,salt);
+    await ref.set({u,salt,hash,at:new Date().toISOString()})}
+  catch(e){return e&&(e.code==='not_granted'||e.code==='permission_denied'||e.code==='forbidden')?'Du har inte behörighet att skapa konton här. Be ägaren ge dig redigeringsrätt.':'Kontot kunde inte sparas just nu, försök igen.'}
+  AUTHMEM={u,admin:false};try{sessionStorage.setItem('gbg-auth',JSON.stringify(AUTHMEM))}catch(_){}return ''}
+{const o=artLogin;artLogin=async function(u,pw){if(await o(u,pw))return true;if(!pw)return false;const A=await accGet(u);if(!A||!A.salt||!A.hash)return false;
+  if(await pbkHex(pw,A.salt)!==A.hash)return false;AUTHMEM={u:A.u,admin:false};try{sessionStorage.setItem('gbg-auth',JSON.stringify(AUTHMEM))}catch(_){}return true}}
 function artLogout(){AUTHMEM=null;try{sessionStorage.removeItem('gbg-auth')}catch(_){}}
 function accHTML(){if(!inArtifact())return '';const a=authU();
   return `<h4 class="isec">Konto</h4><div class="icard">${a?`<div class="iline">Inloggad som <b>${esc(a.u)}</b>${a.admin?' (admin)':''}</div><div class="iactions"><button class="ibtn" data-alogout>Logga ut</button></div>`
-    :`<p class="ihint" style="margin-top:0">Logga in med ditt konto, till exempel Admin, för att få tillgång till adminfunktionerna (flytta stationer).</p><div class="iafrow" style="max-width:520px"><label class="iaf"><span>Användarnamn</span><input id="aU" autocomplete="username"></label><label class="iaf"><span>Lösenord</span><input id="aP" type="password" autocomplete="current-password"></label></div><div class="iactions"><button class="ibtn pri" data-alogin>Logga in</button><span id="aMsg" class="ihint" style="margin:0 0 0 6px;align-self:center"></span></div>`}</div>`}
+    :`<p class="ihint" style="margin-top:0">Logga in med ditt konto, till exempel Admin, för att få tillgång till adminfunktionerna (flytta stationer).</p><div class="iafrow" style="max-width:520px"><label class="iaf"><span>Användarnamn</span><input id="aU" autocomplete="username"></label><label class="iaf"><span>Lösenord</span><input id="aP" type="password" autocomplete="current-password"></label></div><div class="iactions"><button class="ibtn pri" data-alogin>Logga in</button><span id="aMsg" class="ihint" style="margin:0 0 0 6px;align-self:center"></span></div>`}</div>${a?'':`<h4 class="isec">Skapa konto</h4><div class="icard"><p class="ihint" style="margin-top:0">Välj ett eget användarnamn och lösenord. Kontot fungerar överallt där spelet öppnas, och lösenordet sparas aldrig i klartext.</p><div class="iafrow" style="max-width:780px"><label class="iaf"><span>Användarnamn</span><input id="rU" autocomplete="username"></label><label class="iaf"><span>Lösenord (minst 6 tecken)</span><input id="rP" type="password" autocomplete="new-password"></label><label class="iaf"><span>Upprepa lösenordet</span><input id="rP2" type="password" autocomplete="new-password"></label></div><div class="iactions"><button class="ibtn pri" data-areg>Skapa konto</button><span id="rMsg" class="ihint" style="margin:0 0 0 6px;align-self:center"></span></div></div>`}`}
 
 // ===================== Ljudbild: stadsljud, sirener, tåg, larmsignal och notiser =====================
 // Allt ljud skapas i webbläsaren (Web Audio), inga ljudfiler. Volymen följer zoomen: utzoomat svagt, inzoomat starkt.
@@ -4538,7 +4570,7 @@ function gradeOf(sum){const parts=[];let sc=0,wt=0;const add=(v,w)=>{if(v==null)
   const boss={A:'Vakthavande: Ett riktigt starkt pass, det här är precis så vi vill att det ska fungera.',B:'Vakthavande: Bra jobbat, ett stabilt pass med några saker att finslipa.',C:'Vakthavande: Godkänt pass, men det finns en del att jobba på.',D:'Vakthavande: Det höll ihop, men det var nära ett par gånger.',E:'Vakthavande: Vi behöver gå igenom passet tillsammans.',F:'Vakthavande: Det här passet gick inte bra, vi tar en genomgång innan nästa.'}[g];
   return{g,p:Math.round(p),parts,boss}}
 {const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),st=G.st||{};s.bad=Math.max(0,((st.out||{}).bad||0)-((G.game&&G.game.bad0)||0));return s}}
-function gradeHTML(sum){const r=gradeOf(sum);if(!r)return '';return `<div class="gcres ${'ABC'.includes(r.g)?'ok':r.g==='F'?'bad':''}"><b>Betyg ${r.g} (${r.p} poäng)</b><small>${r.boss}${r.parts.length?' · '+r.parts.join(' · '):''}</small></div>`}
+function gradeHTML(sum){const r=gradeOf(sum);if(!r)return '<div class="gcres"><b>Inget betyg</b><small>För få larm under passet för att sätta ett betyg.</small></div>';return `<div class="gcres ${'ABC'.includes(r.g)?'ok':r.g==='F'?'bad':''}"><b>Betyg ${r.g} (${r.p} poäng)</b><small>${r.boss}${r.parts.length?' · '+r.parts.join(' · '):''}</small></div>`}
 // ---- utmaningar ----
 const SCEN={
   nyar:{n:'Nyårsnatt',d:'Nyårsafton från 20:00 i åtta timmar. Fyrverkerier, fester och fulla gator.',start:'20:00',len:8,wx:'klart',date:'nyar',diff:'svar',goal:{inT:60,prio:65}},
@@ -4550,7 +4582,7 @@ const SCEN={
   if(G&&G.game){G.game.bad0=((G.st||{}).out||{}).bad||0;G.wave=null;if(c){G.game.scen=o2.scen;if(c.wave)waveStart(c.wave,c.len);if(c.mci)G.game.mciAt=G.t+(10+Math.random()*25)*60;log(`Larmcentralen: Utmaning – ${c.n}. ${c.d}`)}}return r}}
 function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt)return;g.mciAt=0;if(spawnForce('mci')){const i=G.incidents.filter(x=>x.k==='mci').pop();if(i)g.mciId=i.id}}
 {const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),g=G.game||{};if(g.scen){const c=SCEN[g.scen],why=[];let ok=true;
-    if(c.goal.inT!=null){if(s.inT==null||s.inT<c.goal.inT){ok=false;why.push(`${s.inT==null?0:s.inT} % framme inom måltid (mål ${c.goal.inT} %)`)}else why.push(`${s.inT} % framme inom måltid`)}
+    if(c.goal.inT!=null){if(s.inT==null){ok=false;why.push('för få larm med enhet på plats')}else if(s.inT<c.goal.inT){ok=false;why.push(`${s.inT} % framme inom måltid (mål ${c.goal.inT} %)`)}else why.push(`${s.inT} % framme inom måltid`)}
     if(c.goal.prio!=null&&s.prio!=null){if(s.prio<c.goal.prio){ok=false;why.push(`${s.prio} % rätt prio (mål ${c.goal.prio} %)`)}else why.push(`${s.prio} % rätt prio`)}
     if(c.goal.mciDone){const i=g.mciId!=null&&G.incidents.find(x=>x.id===g.mciId);if(i&&!i.rep){ok=false;why.push('masskadehändelsen var inte avslutad')}else why.push('masskadehändelsen avslutad')}
     s.scen={n:c.n,ok,why}}return s}}
@@ -4558,6 +4590,25 @@ function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="g
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
 function tankFix(){if(!G||G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
+// polisbilar från stationer utanför området som står ute utan uppdrag kör hem
+let outPolT=0;function outPolTick(){if(G.t<outPolT)return;outPolT=G.t+30;for(const v of G.vehicles)if(VEH[v.type].patrol&&v.status===1&&!v.inc&&!v.cover&&!v.path.length&&!atBase(v)&&stOut(homeOf(v)))goStation(v)}
+// ---- öar: larm bara där räddningstjänsten kan ta sig fram ----
+// vägnätet delas i landområden (utan färjor). Ett område får larm om det har en brandstation, eller om det
+// via färja når ett sådant och har minst 150 byggnader. Små öar med enstaka hus och öar utan förbindelse får inga larm.
+let ISL=null;function islandPrune(){if(ISL||!G||!G.stations||!G.stations.length)return;
+  const par=new Int32Array(NN);for(let i=0;i<NN;i++)par[i]=i;const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  for(let e=0;e<EC;e++)if(ECL[e]!==31){const a=f(EA[e]),b=f(EB[e]);if(a!==b)par[a]=b}
+  const comp=new Int32Array(NN);for(let i=0;i<NN;i++)comp[i]=f(i);
+  const nb=new Map();for(let i=0;i*5<BD.length;i++){const e=BD[i*5+3];if(e>=0&&e<EC){const c=comp[EA[e]];nb.set(c,(nb.get(c)||0)+1)}}
+  const fz=new Map();for(let e=0;e<EC;e++)if(ECL[e]===31){const a=comp[EA[e]],b=comp[EB[e]];if(a===b)continue;(fz.get(a)||fz.set(a,[]).get(a)).push(b);(fz.get(b)||fz.set(b,[]).get(b)).push(a)}
+  const ok=new Set(),q=[];for(const st of G.stations)if(st.type==='fire'){const c=comp[st.node];if(!ok.has(c)){ok.add(c);q.push(c)}}
+  while(q.length){const c=q.shift();for(const d of fz.get(c)||[])if(!ok.has(d)&&(nb.get(d)||0)>=150){ok.add(d);q.push(d)}}
+  const good=n=>n>=0&&n<NN&&ok.has(comp[n]);let cut=0;
+  for(const k in POOL){const a=POOL[k],L=a.length,b=a.filter(good);cut+=L-b.length;a.length=0;for(const x of b)a.push(x)}
+  for(const k in BPOOL){const a=BPOOL[k],L=a.length,b=a.filter(i=>{const e=BD[i*5+3];return e>=0&&e<EC&&good(EA[e])});cut+=L-b.length;a.length=0;for(const x of b)a.push(x)}
+  {const W=[];for(let i=0;i+2<WSPOT.length;i+=3)if(good(WSPOT[i]))W.push(WSPOT[i],WSPOT[i+1],WSPOT[i+2]);cut+=(WSPOT.length-W.length)/3;WSPOT.length=0;for(const x of W)WSPOT.push(x)}
+  ISL={comp,ok,cut}}
+{const o=step;step=function(dt){try{islandPrune()}catch(e){ISL={err:String(e)};console.warn(e)}const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{outPolTick()}catch(e){console.warn(e)}}return r}}
 {const o=afterSpawn;afterSpawn=function(inc,def){const r=o.apply(this,arguments);if(G.phoneDown>G.t&&inc)inc.created-=60+Math.random()*90;return r}}
 setInterval(()=>{try{disBanner()}catch(_){}},1000);
 
@@ -4798,7 +4849,7 @@ function draw(now){
     for(const d of (ALT&&CFG.labels?DIN.filter(d=>CFG.labels.includes(d.n)&&(z>.04||CFG.labels.indexOf(d.n)<CFG.labels.length*.5)):DIN)){const[sx,sy]=toScreen(d.x,d.y);if(sx>-80&&sx<cw+80&&sy>-20&&sy<ch+20){if(ALT){ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(d.n.toUpperCase(),sx,sy);ctx.fillStyle='rgba(40,52,58,.9)'}else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(d.n.toUpperCase(),sx+1,sy+1);ctx.fillStyle='rgba(235,242,244,.75)'};ctx.fillText(d.n.toUpperCase(),sx,sy)}}}
   drawRoads(ctx,z);drawCov(ctx,z);drawEx(ctx,z);
   for(const s of G.stations){if(!mode().org.includes(s.type))continue;const [x,y]=toScreen(NX[s.node],NY[s.node]),sel=intraOpen()&&IPS().page==='stationer'&&UI.st===s.id;
-    if(s.off>90||x<-40||x>cw+40||y<-40||y>ch+40)continue;if(s.type==='amb'&&!sel&&mode().org.includes('fire')&&coFire(s))continue;drawStationIcon(ctx,x,y,s.type,sel,1,s)}
+    if(s.off>90||x<-40||x>cw+40||y<-40||y>ch+40)continue;if(!sel&&stOut(s))continue;if(s.type==='amb'&&!sel&&mode().org.includes('fire')&&coFire(s))continue;drawStationIcon(ctx,x,y,s.type,sel,1,s)}
   for(const h of HNODE){const [x,y]=toScreen(NX[h.node],NY[h.node]);if(x<-40||x>cw+40||y<-40||y>ch+40)continue;drawHosp(ctx,x,y,24,h.name,cam.z)}
   for(const h of ONODE.concat(MOLN?[MOLN]:[])){const [x,y]=toScreen(h.x,h.y);if(x<-40||x>cw+40||y<-40||y>ch+40)continue;drawHosp(ctx,x,y,17,h.name||'',cam.z*.75)}
   if(VCLP.length&&z>.12){ctx.save();for(const v of VCLP){const [x,y]=toScreen(v.x,v.y);if(x<-30||x>cw+30||y<-30||y>ch+30)continue;ctx.fillStyle='#fff';ctx.strokeStyle='#1f7a4a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#1f9a5a';ctx.fillRect(x-1.6,y-5,3.2,10);ctx.fillRect(x-5,y-1.6,10,3.2);if(z>.35){ctx.font='600 11px "IBM Plex Sans", sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(10,17,19,.85)';ctx.strokeText(v.n,x,y+19);ctx.fillStyle='#d8f3e3';ctx.fillText(v.n,x,y+19)}}ctx.restore()}
@@ -5087,7 +5138,7 @@ function step(dt){
   for(const v of G.vehicles){if(VEH[v.type].fly)continue;const tgt=v.ovtT>G.t?-1.6:v.yieldT>G.t?3.1:1.7;if(v.lane===undefined)v.lane=1.7;v.lane+=(tgt-v.lane)*Math.min(1,dt*2.2);if(v.yieldT>G.t)v.fol=Math.min(v.fol||1,.55)}
   for(const v of G.vehicles)moveVeh(v,dt);fuelTick(dt);
   patrolAcc+=dt;coverTick(dt);
-  if(patrolAcc>(NN>60000?1.6:NN>30000?.8:.4)){patrolAcc=0;let n=0;const OUT=ALT?patOutMap():null;for(const v of G.vehicles)if(v.status===1&&!v.path.length&&VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&patrolling(v)&&n<2){if(OUT&&!v.cover&&!patAllowed(v,OUT))continue;patrol(v);n++}}
+  if(patrolAcc>(NN>60000?1.6:NN>30000?.8:.4)){patrolAcc=0;let n=0;const OUT=ALT?patOutMap():null;for(const v of G.vehicles)if(v.status===1&&!v.path.length&&VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&(v.cover||!stOut(homeOf(v)))&&patrolling(v)&&n<2){if(OUT&&!v.cover&&!patAllowed(v,OUT))continue;patrol(v);n++}}
   // fordon på skadeplatsen rullar sakta fram till sin parkeringsplats
   for(const v of G.vehicles)if(v.status===3&&v.park){const dx=v.park[0]-v.x,dy=v.park[1]-v.y,d=Math.hypot(dx,dy);if(d>.05){const s=Math.min(d,(VEH[v.type].fly?12:4)*dt);v.x+=dx/d*s;v.y+=dy/d*s}}
   for(const v of G.vehicles)if(v.type==='ST'&&v.status===6&&v.job&&G.t>=v.hand){if(v.job.ph===0){v.job.ph=1;v.status=5;stGo(v,v.job.b)}else{log(`${v.name}: Sjuktransport klar.`);v.job=null;sendHome(v)}sideDirty=true}
@@ -5291,21 +5342,21 @@ __LCBOOT(__LCMAIN,__LCLAYOUT);
     <button type="submit" id="abtn">Logga in</button>
     <div class="aerr" id="aerr" role="alert"></div>
     <button type="button" class="aguest" id="aguest">Testa som gäst – 10 minuter</button>
-    <div class="afoot">Inget konto? <a href="#" id="areg">Ansök om konto</a>. Administratören godkänner ansökan innan kontot kan användas.</div>
+    <div class="afoot">Inget konto? <a href="#" id="areg">Skapa konto</a> – det går direkt.</div>
   </form>
   <form class="acard" id="rform" hidden autocomplete="off">
-    <div class="abrand"><i></i>Ansök om konto</div>
-    <div class="asub">Fyll i önskat användarnamn och lösenord. Du får en ansökningskod som du skickar till administratören.</div>
+    <div class="abrand"><i></i>Skapa konto</div>
+    <div class="asub">Välj användarnamn och lösenord. Kontot fungerar direkt i den här webbläsaren.</div>
     <label for="ru">Användarnamn</label><input id="ru" required>
     <label for="rp">Lösenord (minst 6 tecken)</label><input id="rp" type="password" autocomplete="new-password" required>
     <label for="rp2">Upprepa lösenordet</label><input id="rp2" type="password" autocomplete="new-password" required>
     <label for="rn">Vem är du? (frivilligt, syns för admin)</label><input id="rn">
-    <button type="submit">Skapa ansökan</button>
+    <button type="submit">Skapa konto</button>
     <div class="aerr" id="rerr" role="alert"></div><div id="rout"></div>
     <div class="afoot"><a href="#" id="aback">Tillbaka till inloggningen</a></div>
   </form>
 </div>
-<div id="gend" hidden role="dialog" aria-modal="true" aria-label="Gästtiden är slut"><div class="acard"><h3>Gästtiden är slut</h3><p>Tack för att du testade Göteborgs Larmcentral. Inget från gästpasset har sparats.</p><p>Vill du fortsätta spela behöver du ett konto.</p><button id="gend-login">Logga in</button><button class="sec" id="gend-reg">Ansök om konto</button></div></div>
+<div id="gend" hidden role="dialog" aria-modal="true" aria-label="Gästtiden är slut"><div class="acard"><h3>Gästtiden är slut</h3><p>Tack för att du testade Göteborgs Larmcentral. Inget från gästpasset har sparats.</p><p>Vill du fortsätta spela behöver du ett konto.</p><button id="gend-login">Logga in</button><button class="sec" id="gend-reg">Skapa konto</button></div></div>
 <div id="acc" hidden role="dialog" aria-modal="true" aria-label="Konton">
   <div class="apanel">
     <h3>Konton</h3><div style="color:#66717a;font-size:13px">Bara administratören ser den här sidan.</div>
@@ -5381,8 +5432,9 @@ window.__AUTH_REQUIRED=true;window.__authOK=false;
     if(p.length<6){$('rerr').textContent='Lösenordet måste vara minst 6 tecken.';return}if(p!==p2){$('rerr').textContent='Lösenorden är inte lika.';return}
     await loadUsers();if(USERS.some(x=>x.u.toLowerCase()===u.toLowerCase())){$('rerr').textContent='Användarnamnet är upptaget.';return}
     const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPw(p,salt),app={u,salt,hash,note,at:new Date().toISOString()},code='LCANS-'+b64(JSON.stringify(app));
-    const P=ls.get('gbg-pending',[]).filter(x=>x.u.toLowerCase()!==u.toLowerCase());P.push({u,at:app.at});ls.set('gbg-pending',P);
-    $('rout').innerHTML='<div class="aok">Ansökan är skapad. Skicka koden nedan till administratören, så godkänner hen kontot. Ditt lösenord finns inte i klartext i koden.</div><textarea class="acode" readonly>'+esc(code)+'</textarea><button type="button" id="rcopy">Kopiera koden</button>';
+    const rec={u,salt,hash,admin:false,self:1};const L=ls.get('gbg-users-local',[]).filter(x=>x.u.toLowerCase()!==u.toLowerCase());L.push(rec);ls.set('gbg-users-local',L);ls.set('gbg-users-removed',ls.get('gbg-users-removed',[]).filter(r=>r!==u.toLowerCase()));merge();
+    $('rout').innerHTML='<div class="aok">Kontot <b>'+esc(u)+'</b> är skapat och fungerar direkt på den här datorn.</div><button type="button" class="pri" id="rplay">Börja spela</button><details class="anote"><summary>Vill du logga in på andra datorer också?</summary><p>Skicka koden nedan till administratören. Ditt lösenord finns inte i klartext i koden.</p><textarea class="acode" readonly>'+esc(code)+'</textarea><button type="button" id="rcopy">Kopiera koden</button></details>';
+    $('rplay').onclick=()=>done(rec);
     $('rcopy').onclick=()=>{const t=$('rout').querySelector('textarea');t.select();try{navigator.clipboard.writeText(t.value)}catch(_){try{document.execCommand('copy')}catch(__){}}$('rcopy').textContent='Kopierad'}});
   try{if(sessionStorage.getItem('gbg-openreg')){sessionStorage.removeItem('gbg-openreg');setTimeout(()=>showReg(true),60)}}catch(_){}
   // ---- admin läser och godkänner ansökningar ----
