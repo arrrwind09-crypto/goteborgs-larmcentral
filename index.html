@@ -3600,7 +3600,10 @@ const inRing=(lo,la,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){
 // kommunen en station ligger i (länskartan)
 function stKom(s){if(!s||!window.LC_VG)return null;if(s._kom!==undefined)return s._kom;const R=REAL.find(r=>r[1]===stNm(s)),lo=R?R[3]:NX[s.node]/GR.kx+GR.lon0,la=R?R[2]:GR.lat0-NY[s.node]/GR.ky;const k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));Object.defineProperty(s,'_kom',{value:k?k.id:null,enumerable:false,writable:true});return s._kom}
 function stRtj(s){if(!s||s.type!=='fire'||!window.LC_VG)return null;if(s._rtj!==undefined)return s._rtj;const R=REAL.find(r=>r[1]===stNm(s)),lo=R?R[3]:NX[s.node]/GR.kx+GR.lon0,la=R?R[2]:GR.lat0-NY[s.node]/GR.ky;const k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));Object.defineProperty(s,'_rtj',{value:k?k.rtj:null,enumerable:false,writable:true});return s._rtj}
-const stLogo=s=>{const r=stRtj(s);return r?`<img class="stlogo" src="marken/${r}.png" alt="" title="${window.LC_VG.rtj[r]}" onerror="this.remove()">`:''};
+// stationens märke: förbundet, eller eget märke för industriräddningen IRIS
+const stMark=s=>s&&s.type==='fire'&&/(IRIS)/.test(stNm(s))?'IRIS':stRtj(s);
+const MARKN={IRIS:'Industrins Räddningstjänst i Stenungsund'};
+const stLogo=s=>{const r=stMark(s);return r?`<img class="stlogo" src="marken/${r}.png" alt="" title="${MARKN[r]||(window.LC_VG&&window.LC_VG.rtj[r])||''}" onerror="this.remove()">`:''};
 function nearOrd(s,MAP){let b=null,bd=1e18;for(const x of G.stations){if(!MAP[stNm(x)])continue;const d=(NX[x.node]-NX[s.node])**2+(NY[x.node]-NY[s.node])**2;if(d<bd){bd=d;b=x}}return b?MAP[stNm(b)]:null}
 const outside=s=>ALT?s.off>90:!(POL_ORDS[stNm(s)]||AMB_ORDS[stNm(s)])&&(!inGbg(NX[s.node],NY[s.node])||/kungälv/i.test(stNm(s)));
 function ordCh(v){const o=orgOf(v.type),s=stById(v.st);if(!s)return null;if(!POL_ORDT[v.type]&&!POL_ORDA[v.type]&&outside(s))return null;
@@ -4800,7 +4803,7 @@ function drawHosp(c,x,y,sz,name,zz){c.save();const r=sz/2;c.shadowColor='rgba(0,
   c.fillStyle='#fff';c.font='700 '+Math.round(sz*.7)+'px "IBM Plex Sans", sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('H',x,y+1);
   if(name&&zz>.22){c.font='600 11px "IBM Plex Sans", sans-serif';c.textBaseline='alphabetic';c.lineWidth=3;c.strokeStyle='rgba(10,17,19,.85)';c.strokeText(name,x,y+r+13);c.fillStyle='#dbe9ff';c.fillText(name,x,y+r+13)}c.restore()}
 function drawStationIcon(c,x,y,type,sel,sc,st){
-  {const rt=ALT&&type==='fire'&&st?stRtj(st):null,mk=rt?markImg(rt):null,im=mk&&mk.complete&&mk.naturalWidth?mk:STICON[type];if(im&&im.complete&&im.naturalWidth){const H=30*(sc||1),W=H*im.naturalWidth/im.naturalHeight;c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=4;c.shadowOffsetY=1.5;c.drawImage(im,x-W/2,y-H/2,W,H);c.restore();if(sel){c.strokeStyle='#f2a516';c.lineWidth=2.5;c.beginPath();c.arc(x,y,H/2+4,0,7);c.stroke()}return}}
+  {const rt=ALT&&type==='fire'&&st?stMark(st):null,mk=rt?markImg(rt):null,im=mk&&mk.complete&&mk.naturalWidth?mk:STICON[type];if(im&&im.complete&&im.naturalWidth){const H=30*(sc||1),W=H*im.naturalWidth/im.naturalHeight;c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=4;c.shadowOffsetY=1.5;c.drawImage(im,x-W/2,y-H/2,W,H);c.restore();if(sel){c.strokeStyle='#f2a516';c.lineWidth=2.5;c.beginPath();c.arc(x,y,H/2+4,0,7);c.stroke()}return}}
   c.save();c.translate(x,y);if(sc)c.scale(sc,sc);
   c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(1.5,2,13,0,7);c.fill();
   if(type==='fire'){c.beginPath();for(let k=0;k<16;k++){const a=-Math.PI/2+k*Math.PI/8,r=k%2?8.5:13;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();
