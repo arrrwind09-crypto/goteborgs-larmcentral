@@ -1507,7 +1507,7 @@ const REAL=ALT?CFG.stations.map(s=>[s[0],s[1],s[2],s[3],s[4],s[5].map(v=>[v[0],v
     ['TRAF','1 59-5480','Trafikpolis (VW Caravelle T6)',0,'TRAFV'],['TRAF','1 59-5490','Trafikpolis (VW Caravelle T6)',0,'TRAFV']]],
   ['pol','Polisflyget Säve',57.7772,11.8700,0,[['PHKP','1 71-5420','Polishelikopter Bell 429'],['PHKP','1 71-5460','Polishelikopter (Polisflyget Stockholm, tillfälligt på Säve)']]],
   ['pol','Polisen Hisingen',57.73190,11.98574,0,[['YB','1 51-4100','Yttre befäl'],...[4110,4120,4130,4140,4150,4160,4170].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4200','Yttre befäl'],...[4210,4220,4230,4240,4250,4260].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4400','Yttre befäl'],...[4410,4420,4430,4440,4450].map(n=>['BUSS','1 51-'+n,'Polisbuss (Caravelle)'])]],
-  ['fire','Kungälvs brandstation',57.88008,11.97311,3,[['FIRE','2 51-7010','Släckbil, heltid (1+1+4)'],['FIRE','2 51-7110','Släckbil, deltid (1+4)'],['LADDER','2 51-7030','Stegbil'],['LADDER','2 51-7130','Hävare'],['TANK','2 51-7040','Lastväxlare'],['TRANS','2 51-7050','Transportfordon'],['TRANS','2 51-7070','Transportfordon'],['CMD','2 51-7080','Insatsledare'],['CMD','2 51-7180','Insatsledare']]],
+  ['fire','Kungälvs brandstation',57.88008,11.97311,3,[['FIRE','2 51-7010','Släckbil, heltid (1+1+4)'],['FIRE','2 51-7110','Släckbil, deltid (1+4)'],['LADDER','2 51-7030','Stegbil'],['LADDER','2 51-7130','Hävare'],['TANK','2 51-7040','Lastväxlare'],['TRANS','2 51-7050','Transportfordon'],['TRANS','2 51-7070','Transportfordon'],['CMD','2 51-7080','Insatsledare'],['RIL','2 51-7180','RIL']]],
   ['fire','Mölndals brandstation',57.6578,12.0210,3,[['FIRE','2 51-1810','Släckbil'],['TANK','2 51-1840','Lastväxlare'],['CMD','2 51-1880','Insatsledare']]],
   ['fire','Öjersjö brandstation',57.70355,12.15022,3,[['FIRE','2 51-6110','Släckbil'],['TANK','2 51-6140','Lastväxlare'],['ROBOT','2 51-6160','UGV LEO1 brandrobot (Mercedes Sprinter)'],['TRANS','2 51-6170','Transportfordon'],['TRANS','2 51-6360','Depåbil (materiel, mat och uthållighet)']]],
   ['amb','Kungälvs ambulansstation',57.87728,11.94724,3,[['AMB','3 51-9710','Vårdambulans, dygn'],['AMB','3 51-9720','Vårdambulans, dag'],['AMB','3 51-9730','Vårdambulans, dag']]],
@@ -3348,7 +3348,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
       if(t==='FIRE')return ['7010','7210'].includes(c4)?'f_bsl2':'f_bsl1';
       if(t==='TANK')return c4==='7340'?'f_btank':c4==='7040'?'f_blv2':'f_blv1';
       if(t==='LADDER')return c4==='7130'||/Hävare/i.test(lb)?'f_bhav':'f_bsteg';
-      if(t==='TRANS')return'f_btrans';if(t==='CMD')return ['7080','7180'].includes(c4)?'f_bil':'f_xc90'}
+      if(t==='TRANS')return'f_btrans';if((t==='CMD'||t==='RIL')&&['7080','7180'].includes(c4))return'f_bil';if(t==='CMD')return'f_xc90'}
     // IRIS (industriräddningen i Stenungsund)
     if(st&&stMark(st)==='IRIS'){if(t==='TANK')return'f_iris1';if(t==='FIRE')return'f_iris2';if(t==='CMD')return'f_iris3'}
     // Tjörn: släckbil 3; Stenungsund och Lilla Edet: släckbil
@@ -4715,7 +4715,7 @@ function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt
     s.scen={n:c.n,ok,why}}return s}}
 function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="gcres ${r.ok?'ok':'bad'}"><b>Utmaning ${r.n}: ${r.ok?'klarad!':'inte klarad'}</b><small>${r.why.join(' · ')}</small></div>`}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
-function tankFix(){if(!G)return;if((G.vehV||0)<2){G.vehV=2;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
+function tankFix(){if(!G)return;if((G.vehV||0)<3){G.vehV=3;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
 // fordon som inte finns längre
