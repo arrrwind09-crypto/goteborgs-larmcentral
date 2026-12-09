@@ -1534,10 +1534,10 @@ function syncReal(){fixLbl();
   if((G.v52||0)<1){const su=G.stations.find(x=>(x.orig||x.name)==='SU Ambulans & Prehospital sjukvård'),ac=G.stations.find(x=>(x.orig||x.name)==='Ambulans City');
     if(ac){for(const v of G.vehicles)if(v.st===ac.id){if(su){v.st=su.id;if(v.status===1&&!v.path.length&&v.node===ac.node){v.node=su.node;v.x=NX[su.node];v.y=NY[su.node]}}}if(su||!G.vehicles.some(v=>v.st===ac.id))G.stations=G.stations.filter(x=>x!==ac)}
     const seenN=new Set();G.vehicles=G.vehicles.filter(v=>{if(v.type!=='NBS')return true;const k=v.orig||v.name;if(seenN.has(k)&&!v.inc)return false;seenN.add(k);return true});G.v52=1}
-  if((G.posV||0)<6){let mv=[];for(const [type,name,la,lo,approx] of REAL){const s=G.stations.find(x=>(x.orig||x.name)===name);if(!s)continue;const [x,y]=proj(la,lo),used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),n=stNode(approx,x,y,used);
+  if((G.posV||0)<7){let mv=[];for(const [type,name,la,lo,approx] of REAL){const s=G.stations.find(x=>(x.orig||x.name)===name);if(!s)continue;const [x,y]=proj(la,lo),used=new Set(G.stations.filter(o=>o!==s).map(o=>o.node)),n=stNode(approx,x,y,used);
       if(n<0||n===s.node||Math.hypot(NX[n]-NX[s.node],NY[n]-NY[s.node])<40)continue;const old=s.node;for(const v of G.vehicles)if(v.st===s.id&&v.status===1&&!v.path.length&&v.node===old){v.x=NX[n];v.y=NY[n];v.node=n}
       s.node=n;s.d=districtOf(NX[n],NY[n]);if(approx===3)s.off=offOf(3,x,y,n);mv.push(name)}
-    G.posV=6;if(mv.length)log('Larmcentralen: Stationer flyttade till sina verkliga platser – '+mv.join(', ')+'.')}
+    G.posV=7;if(mv.length)log('Larmcentralen: Stationer flyttade till sina verkliga platser – '+mv.join(', ')+'.')}
   if(!G.seenV){for(const i of G.incidents)i.seen=1;G.seenV=1}
   if((G.staffV||0)<1){for(const v of G.vehicles){if(v.sickT)v.sickT=0;if(v.unm&&/personalbrist|sjukskrivning|utbildning|vakant|kurs/.test(v.unm.why||''))v.unm=null}G.staffV=1}
   if((G.molV||0)<1){const MV={'Mölndals brandstation':[57.6578,12.0210],'Polisen Mölndal':[57.6596,12.0192]};
