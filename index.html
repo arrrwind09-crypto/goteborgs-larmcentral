@@ -723,7 +723,7 @@ function vgMerge(ks,vecs,extra){extra=extra||[];
   const nm=s=>{if(s==null)return -1;let i=NM.get(s);if(i===undefined){i=names.length;names.push(s);NM.set(s,i)}return i};
   for(const k of ks){const map=new Array(k.O.length);
     for(let i=0;i<k.O.length;i++){const o=k.O[i];let g=NI.get(o);if(g===undefined){g=N.length/2;NI.set(o,g);N.push(k.N[2*i],k.N[2*i+1]);F.push(k.F[i]||0)}else F[g]|=k.F[i]||0;map[i]=g}
-    for(const e of k.E){const a=map[e[0]],b=map[e[1]],key=e[7]+':'+Math.min(a,b)+'-'+Math.max(a,b);if(EK.has(key))continue;EK.add(key);E.push([a,b,e[2],e[3]>=0?nm(k.names[e[3]]):-1,e[4],e[5],e[6]])}}
+    for(const e of k.E){const a=map[e[0]],b=map[e[1]],key=e[7]+':'+Math.min(a,b)+'-'+Math.max(a,b);if(EK.has(key))continue;EK.add(key);E.push([a,b,e[2],e[3]>=0?nm(k.names[e[3]]):-1,e[4],e[5],e[6],e[8]||0])}}
   // bara den största sammanhängande delen av vägnätet (annars fastnar fordon på öar utan bro)
   const NN=N.length/2,par=new Int32Array(NN);for(let i=0;i<NN;i++)par[i]=i;const fd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
   for(const e of E){const a=fd(e[0]),b=fd(e[1]);if(a!==b)par[a]=b}const cnt=new Map();for(let i=0;i<NN;i++){const r=fd(i);cnt.set(r,(cnt.get(r)||0)+1)}
@@ -733,7 +733,7 @@ function vgMerge(ks,vecs,extra){extra=extra||[];
   let mx=1e12,my=1e12,Mx=-1e12,My=-1e12;for(let i=0;i<NN;i++)if(keep[i]>=0){mx=Math.min(mx,N[2*i]);my=Math.min(my,N[2*i+1]);Mx=Math.max(Mx,N[2*i]);My=Math.max(My,N[2*i+1])}
   const dx=mx-3000,dy=my-3000;
   const GN=new Array(kn*2),GF=new Array(kn);for(let i=0;i<NN;i++){const j=keep[i];if(j<0)continue;GN[2*j]=N[2*i]-dx;GN[2*j+1]=N[2*i+1]-dy;GF[j]=F[i]}
-  const GE=[];for(const e of E){const a=keep[e[0]],b=keep[e[1]];if(a<0||b<0)continue;const pts=e[5].slice();for(let i=0;i<pts.length;i+=2){pts[i]-=dx;pts[i+1]-=dy}GE.push([a,b,e[2],e[3],e[4],pts,e[6]])}
+  const GE=[];for(const e of E){const a=keep[e[0]],b=keep[e[1]];if(a<0||b<0)continue;const pts=e[5].slice();for(let i=0;i<pts.length;i+=2){pts[i]-=dx;pts[i+1]-=dy}GE.push([a,b,e[2],e[3],e[4],pts,e[6],e[7]||0])}
   const W=Math.ceil(Mx-dx+3000),H=Math.ceil(My-dy+3000);
   const graph={W,H,lat0:+(pj.lat0-dy/pj.ky).toFixed(7),lon0:+(pj.lon0+dx/pj.kx).toFixed(7),kx:pj.kx,ky:pj.ky,names,N:GN,E:GE,F:GF};
   // rutnät för närmaste väg/nod/landningsplats
@@ -882,9 +882,9 @@ const W=GR.W,H=GR.H,NN=GR.N.length/2,EC=GR.E.length;
 const NX=new Float32Array(NN),NY=new Float32Array(NN);
 for(let i=0;i<NN;i++){NX[i]=GR.N[2*i];NY[i]=GR.N[2*i+1]}
 const EA=new Int32Array(EC),EB=new Int32Array(EC),EW=new Float32Array(EC),ECL=new Uint8Array(EC),EN=new Int32Array(EC),EDIR=new Uint8Array(EC),EI=[];
-const FAC=[2,1.25,1,.75];const EMUL=new Float32Array(EC).fill(1); // motorväg ~100 km/h, huvudled ~65, gata ~50, villagata ~40 (med blåljus)
+const FAC=[2,1.25,1,.75];const EMUL=new Float32Array(EC).fill(1),EG=new Uint8Array(EC); // motorväg ~100 km/h, huvudled ~65, gata ~50, villagata ~40 (med blåljus)
 const deg=new Int32Array(NN+1);
-GR.E.forEach((e,i)=>{EA[i]=e[0];EB[i]=e[1];ECL[i]=e[4];EN[i]=e[3];EI[i]=e[5];EDIR[i]=e[6]||0;EW[i]=e[2]/FAC[e[4]%10];deg[e[0]+1]++;deg[e[1]+1]++});
+GR.E.forEach((e,i)=>{EA[i]=e[0];EB[i]=e[1];ECL[i]=e[4];EN[i]=e[3];EI[i]=e[5];EDIR[i]=e[6]||0;EG[i]=e[7]?1:0;EW[i]=e[2]/FAC[e[4]%10]*(e[7]?1.35:1);deg[e[0]+1]++;deg[e[1]+1]++});
 for(let i=0;i<EC;i++)if(ECL[i]>=30)EW[i]*=1.5; // spårväg, bussgata och gågata: bara utryckning, lite långsammare än vanlig väg
 for(let i=0;i<NN;i++)deg[i+1]+=deg[i];
 const ADJ=new Int32Array(deg[NN]),fill=deg.slice(0,NN);
@@ -920,6 +920,9 @@ function nearestNode(x,y,skip){const M=ngrid(),cx=Math.floor(x/NGC),cy=Math.floo
   for(let r=0;r<=40;r++){for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){if(r&&i>cx-r&&i<cx+r&&j>cy-r&&j<cy+r)continue;const a=M.get(i*100000+j);if(!a)continue;for(const n of a){if(skip&&skip.has(n))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}}
     if(b>=0&&Math.sqrt(bd)<=r*NGC)return b}
   return b>=0?b:nearestNodeFull(x,y,skip)}
+// punkter längs större vägar (huvudled/motorväg, ej motorvägar för patrull) i rutnät
+let MGR=null;function mainNear(x,y,R){if(!MGR){MGR=new Map();for(let e=0;e<EC;e++){const c=ECL[e]%10;if(ECL[e]>=20||c!==1&&c!==2||EG[e])continue;for(const n of [EA[e],EB[e]]){if(!OK[n]||(NF[n]||0)&16)continue;const k=Math.floor(NX[n]/NGC)*100000+Math.floor(NY[n]/NGC);let a=MGR.get(k);if(!a)MGR.set(k,a=[]);if(a[a.length-1]!==n)a.push(n)}}}
+  const out=[],r=Math.ceil(R/NGC),cx=Math.floor(x/NGC),cy=Math.floor(y/NGC);for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){const a=MGR.get(i*100000+j);if(!a)continue;for(const n of a)if((NX[n]-x)**2+(NY[n]-y)**2<R*R)out.push(n)}return out}
 // bostadspunkter (patrullmål) i rutnät
 let HGR=null,HGN=-1;function homeNear(x,y,R){if(!HGR||HGN!==POOL.home.length){HGR=new Map();HGN=POOL.home.length;for(const n of POOL.home){const k=Math.floor(NX[n]/NGC)*100000+Math.floor(NY[n]/NGC);let a=HGR.get(k);if(!a)HGR.set(k,a=[]);a.push(n)}}
   const out=[],r=Math.ceil(R/NGC),cx=Math.floor(x/NGC),cy=Math.floor(y/NGC);for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){const a=HGR.get(i*100000+j);if(!a)continue;for(const n of a)if((NX[n]-x)**2+(NY[n]-y)**2<R*R)out.push(n)}return out}
@@ -938,10 +941,10 @@ function pathFast(from,t){const em=ROUTE_EMG;if(!PF.d||PF.d.length!==NN){PF.d=ne
     if(se[u]===S)continue;se[u]=S;if(u===from){found=true;break}const d=dist[u];
     for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k],w=EA[e]===u?EB[e]:EA[e],dr=EDIR[e];if(se[w]===S)continue;
       const wrong=(dr===1&&EA[e]!==w)||(dr===2&&EB[e]!==w);if(wrong&&!em)continue;if(ECL[e]>=30&&!em)continue;
-      const nd=d+EW[e]*EMUL[e]*(wrong?4:1);if(st[w]!==S||nd<dist[w]){dist[w]=nd;st[w]=S;pv[w]=u;pe[w]=e;push(nd+H(w),w)}}}
+      const nd=d+EW[e]*EMUL[e]*(wrong?4:1)*(ROUTE_POL?(ECL[e]%10===3?1.7:ECL[e]%10===2?1.15:1)*(EG[e]?1.6:1):1);if(st[w]!==S||nd<dist[w]){dist[w]=nd;st[w]=S;pv[w]=u;pe[w]=e;push(nd+H(w),w)}}}
   if(!found){dist[from]=Infinity;st[from]=S}return{dist,pv,pe}}
 // en rutt: använd ett färdigt träd om det finns, annars en sökning som stannar när den hittat fram
-function treeFor(t,from){const key=ROUTE_EMG?-1-t:t;return treeCache.has(key)?tree(t):pathFast(from,t)}
+let ROUTE_POL=false;function treeFor(t,from){const key=ROUTE_EMG?-1-t:t;return !ROUTE_POL&&treeCache.has(key)?tree(t):pathFast(from,t)}
 function tree(t){const em=ROUTE_EMG,key=em?-1-t:t;
   if(treeCache.has(key)){const v=treeCache.get(key);treeCache.delete(key);treeCache.set(key,v);return v}
   const dist=new Float64Array(NN).fill(Infinity),pv=new Int32Array(NN).fill(-1),pe=new Int32Array(NN).fill(-1);
@@ -967,7 +970,7 @@ function edgePts(e,from){
 function pathTo(from,target){
   let T=treeFor(target,from);if(!isFinite(T.dist[from])&&!ROUTE_EMG){ROUTE_EMG=true;T=treeFor(target,from);ROUTE_EMG=false}if(!isFinite(T.dist[from]))return[];
   const out=[];let u=from,guard=0;
-  while(u!==target&&guard++<NN){const e=T.pe[u],v=T.pv[u],f=FAC[ECL[e]%10]/Math.min(4,EMUL[e]),pts=edgePts(e,u);
+  while(u!==target&&guard++<NN){const e=T.pe[u],v=T.pv[u],f=FAC[ECL[e]%10]/Math.min(4,EMUL[e])*(EG[e]?.74:1),pts=edgePts(e,u);
     const tn=ECL[e]>=20&&ECL[e]<30?1:0;pts.forEach((p,k)=>out.push([p[0],p[1],k===pts.length-1?v:-1,f,tn,ECL[e]===31?e:-1,e]));u=v}
   return out;
 }
@@ -1645,7 +1648,7 @@ const emgRoute=v=>!!(v&&v.status===2&&v.prio===1&&!VEH[v.type].fly);
 function planRoute(v,target,extra){
   const k=nextJunction(v);let keep=[],from=v.node;
   if(k>=0){keep=v.path.slice(0,k+1);from=v.path[k][2]}
-  ROUTE_EMG=emgRoute(v);try{v.path=smooth(keep.concat(pathTo(from,target),extra||[]),v.x,v.y)}finally{ROUTE_EMG=false}
+  ROUTE_EMG=emgRoute(v);ROUTE_POL=orgOf(v.type)==='pol'&&!VEH[v.type].fly;try{v.path=smooth(keep.concat(pathTo(from,target),extra||[]),v.x,v.y)}finally{ROUTE_EMG=false;ROUTE_POL=false}
 }
 function reroute(v,target){
   if(VEH[v.type].fly){v.path=[[NX[target],NY[target],target,1]];return}
@@ -1840,7 +1843,8 @@ function sectorOf(v){if(v.cover){const r=pregOf(v.cover),L=r?pregList(r):[];cons
   return list.find(d=>d.n===v.secN)}
 function patrol(v){
   let n=TRAFT.has(v.type)?majPick():-1;const d=n<0?sectorOf(v):null;
-  if(d){const L=homeNear(d.x,d.y,1600);for(let k=0;k<12&&L.length;k++){const c=L[Math.floor(Math.random()*L.length)];if(c!==v.node){n=c;break}}}
+  if(d&&Math.random()<.7){const L=mainNear(d.x,d.y,1600);for(let k=0;k<12&&L.length;k++){const c=L[Math.floor(Math.random()*L.length)];if(c!==v.node){n=c;break}}}
+  if(n<0&&d){const L=homeNear(d.x,d.y,1600);for(let k=0;k<12&&L.length;k++){const c=L[Math.floor(Math.random()*L.length)];if(c!==v.node){n=c;break}}}
   if(n<0)n=nearestNode(d.x,d.y);
   // undvik U-sväng: fortsätt först på den gata som pekar mest framåt
   const u=v.node;let fe=-1,fw=-1,best=1.7;
