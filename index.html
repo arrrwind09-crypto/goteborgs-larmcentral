@@ -3434,7 +3434,7 @@ function towOf(b){if(b.towSet){if(!b.towV)return null;const u=vById(b.towV);retu
 function towSel(b){const L=towCands(b),cur=towOf(b);return `<select class="ed csel" data-tow="${b.id}" title="Dragbil för båten – larmas och kör med båten"><option value="">Dragbil: ingen vald</option>${L.map(u=>{const ok=free(u)&&!unmanned(u);return `<option value="${u.id}" ${cur===u?'selected':''} ${ok||cur===u?'':'disabled'}>Dragbil: ${u.name} ${esc((u.label||VEH[u.type].name).replace(/s*(.*)/,''))}${ok?'':' (upptagen)'}</option>`}).join('')}</select>`}
 // larmas båten följer dragbilen med (kolonn från stationen)
 {const o=dispatch;dispatch=function(inc,ids,who){ids=[...ids];const pairs=[];for(const id of [...ids]){const b=vById(id);if(!b||b.type!=='BOAT'||!canSend(b,inc)||!atBase(b))continue;const t=towOf(b);if(t&&t.inc!==inc.id&&canSend(t,inc)){if(!ids.includes(t.id))ids.push(t.id);pairs.push([b,t])}}
-  const r=o.call(this,inc,ids,who);for(const [b,t] of pairs)if(b.inc===inc.id&&t.inc===inc.id){b.hitch=t.id;t.hitchB=b.id;if(b.cvy&&b.cvy===t.cvy&&(b.wait||0)<(t.wait||0)){const m=id=>id===b.id?t.id:id===t.id?b.id:id,bp=b.cvPrev,tp=t.cvPrev;for(const u of G.vehicles)if(u!==b&&u!==t&&u.cvy===b.cvy)u.cvPrev=m(u.cvPrev);b.cvPrev=m(tp);t.cvPrev=m(bp);const w=b.wait;b.wait=t.wait;t.wait=w}if(myOrg(b))log(`${t.name}: Kör båten ${b.name} på släp.`)}return r}}
+  const r=o.call(this,inc,ids,who);for(const [b,t] of pairs)if(b.inc===inc.id&&t.inc===inc.id){b.hitch=t.id;t.hitchB=b.id;if(b.cvy&&b.cvy===t.cvy&&(b.wait||0)<(t.wait||0)){const m=id=>id===b.id?t.id:id===t.id?b.id:id,bp=b.cvPrev,tp=t.cvPrev;for(const u of G.vehicles)if(u!==b&&u!==t&&u.cvy===b.cvy)u.cvPrev=m(u.cvPrev);b.cvPrev=m(tp);t.cvPrev=m(bp);const w=b.wait;b.wait=t.wait;t.wait=w}if(b.wait||t.wait){const tw=Math.max(t.wait||0,(b.wait||0)-2.5);t.wait=tw;b.wait=tw+2.5}if(myOrg(b))log(`${t.name}: Kör båten ${b.name} på släp.`)}return r}}
 // båt och dragbil åker hem tillsammans
 {const o=sendHome;sendHome=function(v){const inc=v.inc;o.apply(this,arguments);const pid=v.hitch||v.hitchB,p=pid&&vById(pid);if(p&&inc&&p.inc===inc&&(p.status===3||p.status===2)&&!p._hg){p._hg=1;try{sendHome(p)}finally{p._hg=0}}}}
 function hitchTick(){for(const b of G.vehicles)if(b.hitch){const t=vById(b.hitch);if(!t||atBase(b)&&atBase(t)||t.st!==b.st){if(t)t.hitchB=0;b.hitch=0}}}
@@ -3616,7 +3616,8 @@ function cityF(v,f){if(!(f<1))return f;if(v.status!==2||!isCarV(v)||!(v.prio<=2)
 // alla fordon kör fortare (även utan blåljus och utan larm)
 const SPD=1.2;
 // kolonnen håller ihop: den som tappar mot bilen framför kör ikapp lite
-function cvF(v){if(v.status!==2||v.cvy!==v.inc||v.cvPrev==null)return 1;const p=vById(v.cvPrev);if(!p||p.status!==2||p.inc!==v.inc||(p.wait&&G.t<p.wait))return 1;const d=Math.hypot(p.x-v.x,p.y-v.y);return d>45?1.12:d<16?.92:1}
+function hitchF(v){const t=vById(v.hitch);if(!t||t.inc!==v.inc||t.status!==2)return null;const d=Math.hypot(t.x-v.x,t.y-v.y);return d>300?1.9:d>60?1.5:d>30?1.15:d<14?.85:1}
+function cvF(v){if(v.hitch&&v.status===2){const h=hitchF(v);if(h!=null)return h}if(v.status!==2||v.cvy!==v.inc||v.cvPrev==null)return 1;const p=vById(v.cvPrev);if(!p||p.status!==2||p.inc!==v.inc||(p.wait&&G.t<p.wait))return 1;const d=Math.hypot(p.x-v.x,p.y-v.y);return d>45?1.12:d<16?.92:1}
 const vSp=v=>(v.status===2&&v.cvy===v.inc&&v.cvS?v.cvS:VEH[v.type].speed)*SPD;
 // polisbilar som tidigare hette "XC60/V90CC" får sin riktiga modell (samma som bilden)
 function fixLbl(){for(const v of (G&&G.vehicles)||[])if(v.label&&/XC60.V90CC/.test(v.label))v.label=v.label.replace(/XC60.V90CC/,hseed(v.orig||v.name)%2?'V90 Cross Country':'XC60')}
@@ -4679,8 +4680,8 @@ let BRO2=null;
   return r}}
 // ---- fordonshaverier: punktering, motorfel eller varningslampa – enheten står still en stund ----
 const BRKW=[['fått punktering','bytt hjul',12,25],['fått motorfel','fått igång motorn igen',15,35],['en varningslampa för bromsarna','kontrollerat bromsarna, kör vidare',8,15],['kört på ett djur, fronten är skadad','kontrollerat skadorna, kör vidare',10,20]];
-function brkTick(){if(G.t<(G.brkT||0))return;G.brkT=G.t+60;for(const v of G.vehicles){if(v.brk||VEH[v.type].fly||!v.path.length||!(v.status===2||v.status===4)||v.ferryT)continue;if(Math.random()>.0002)continue;
-    const b=RND(BRKW),m=b[2]+Math.random()*(b[3]-b[2]);v.brk=G.t+m*60;v.brkW=b;const inc=v.status===2&&incById(v.inc);
+function brkTick(){if(G.t<(G.brkT||0))return;G.brkT=G.t+60;for(const v of G.vehicles){if(v.brk||v.hitch||VEH[v.type].fly||!v.path.length||!(v.status===2||v.status===4)||v.ferryT)continue;if(Math.random()>.0002)continue;
+    const b=RND(BRKW),m=b[2]+Math.random()*(b[3]-b[2]);v.brk=G.t+m*60;v.brkW=b;{const bt=v.hitchB&&vById(v.hitchB);if(bt&&bt.hitch===v.id&&bt.inc===v.inc){bt.brk=v.brk}}const inc=v.status===2&&incById(v.inc);
     log(`${v.name}: Vi har ${b[0]} och står still${inc?' på väg till '+inc.addr+' – skicka gärna en annan enhet':''}. Beräknat ca ${Math.round(m)} min.`);try{tone('rakel')}catch(_){}sideDirty=true;break}}
 function brkDone(v){const b=v.brkW;v.brk=0;v.brkW=null;if(b)log(`${v.name}: Har ${b[1]} och kör vidare.`);sideDirty=true}
 // ---- betyg efter passet ----
