@@ -3442,7 +3442,7 @@ function hitchTick(){for(const b of G.vehicles)if(b.hitch){const t=vById(b.hitch
 // dragbil för räddningsbåten efter förbund
 function towKey(v){const st=stById(v.st),rt=st?stRtj(st):null;if(rt==='BORF')return'f_btrans';
   if(rt==='FYR'){const L=G.vehicles.filter(u=>u.st===v.st&&u.type==='FIRE'),f=L.find(u=>/släckbil/i.test(u.label||''))||L[0];const k=f&&vSprite(f);return k&&VIMG[k]?k:'f_ftrans'}return'f_trans'}
-function drawBoatReal(c,v,x,y,len,lit,now,sel){const hv=v.hitch&&vById(v.hitch);if(hv&&!boatLaunch(v)&&(hv.inc===v.inc||!v.inc)){const BI=VIMG.f_boatt;if(BI&&BI.n.complete&&BI.n.naturalWidth){const cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=v._flip,Wb=Math.max(34,Math.min(80,len*2.3))*.9,H=Wb*BI.h/BI.w;c.save();c.translate(x,y);c.scale(fl?-1:1,1);c.drawImage(BI.n,-Wb/2,-H*.62,Wb,H);c.restore();return true}}
+function drawBoatReal(c,v,x,y,len,lit,now,sel){const hv=v.hitch&&vById(v.hitch);if(hv&&!boatLaunch(v)&&(hv.inc===v.inc||!v.inc)||!hv&&!boatLaunch(v)&&atBase(v)){const BI=VIMG.f_boatt;if(BI&&BI.n.complete&&BI.n.naturalWidth){const cs=Math.cos(v.hd||0);if(v._flip===undefined)v._flip=cs>0;if(cs>.25)v._flip=true;else if(cs<-.25)v._flip=false;const fl=v._flip,Wb=Math.max(34,Math.min(80,len*2.3))*.9,H=Wb*BI.h/BI.w;c.save();c.translate(x,y);c.scale(fl?-1:1,1);c.drawImage(BI.n,-Wb/2,-H*.62,Wb,H);c.restore();return true}}
   const tk=hv?(vSprite(hv)||'f_trans'):towKey(v),T=VIMG[tk]||VIMG.f_trans;if(!T||!T.n.complete||!T.n.naturalWidth)return false;
   const fl=v._flip!==undefined?v._flip:Math.cos(v.hd||0)>0,sg=fl?-1:1;
   const Wt=Math.max(34,Math.min(80,len*2.3))*.85,Ht=Wt*T.h/T.w,Wb=Wt*1.05,bx=x+sg*(Wt*.5+Wb*.55),by=y+Ht*.1,BL=boatLaunch(v),BI=VIMG.f_boatt;
@@ -3475,7 +3475,7 @@ const isFireK=k=>INCCAT[k]==='fire'||/brand|rök/i.test((INCK[k]||{}).name||'');
 // ===================== Bilder: fordonen står där de parkerat längs vägen =====================
 // varje fordon ritas på sin riktiga parkeringsplats (vägkanten); krockar två bilder skjuts de isär
 // bara längs vägens riktning, så att de står kvar på vägen som en kolonn i stället för att spridas ut
-function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_trans':null),S=key&&VIMG[key];if(!S)return null;
+function spriteBox(v,z){const st=VEH[v.type].fly?null:VSTYLE[v.sty||v.type];if(!st)return null;const key=vSprite(v)||(v.type==='BOAT'?'f_boatt':null),S=key&&VIMG[key];if(!S)return null;
   const len=vlenS(st,z);let W=Math.max(36,Math.min(88,len*2.3))*(SPRSC[key]||1)*(v.status===3&&SPRK.get(v.id)||1);const H=W*S.h/S.w;let ox=0;
   if(v.type==='BOAT'){const Wt=Math.max(34,Math.min(80,len*2.3))*.85;W=Wt*2.1;ox=-W/2+Wt/2}return{W,H,ox}}
 const RT_S=[-14,-36,11,25,-52,38,-25,52,-68,66,-82,80];
@@ -4713,7 +4713,7 @@ function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt
     s.scen={n:c.n,ok,why}}return s}}
 function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="gcres ${r.ok?'ok':'bad'}"><b>Utmaning ${r.n}: ${r.ok?'klarad!':'inte klarad'}</b><small>${r.why.join(' · ')}</small></div>`}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
-function tankFix(){if(!G)return;if((G.vehV||0)<1){G.vehV=1;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
+function tankFix(){if(!G)return;if((G.vehV||0)<2){G.vehV=2;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
 // fordon som inte finns längre
