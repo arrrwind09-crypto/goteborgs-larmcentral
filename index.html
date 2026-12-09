@@ -1221,12 +1221,12 @@ INC.push(
 
 const INCK=Object.fromEntries(INC.map(x=>[x.k,x]));
 // containrar: krav som börjar med C: uppfylls av en lastväxlare (TANK) som har rätt container
-const CNAME={ATV:'Skogsbrands-ATV',FORV:'Förorenat vatten',BAT:'Räddningsbåt (på lastväxlare)',VATTEN:'Vattencontainer',VATTEN_IND:'Vattencontainer industri',KEM:'Kemcontainer',RAS:'Ras- och tung räddning',SKUM_IND:'Skumcontainer industri',PUMP_IND:'Industripumpcontainer',PUMP_IND2:'Industripumpcontainer (förstärkt)',LEDN:'Ledningsstödscontainer'};
+const CNAME={ATV:'Skogsbrands-ATV',FORV:'Förorenat vatten',BAT:'Räddningsbåt (på lastväxlare)',VATTEN:'Vattencontainer',VATTEN_IND:'Vattencontainer industri',KEM:'Kemcontainer',RAS:'Ras- och tung räddning',SKUM_IND:'Skumcontainer industri',PUMP_IND:'Industripumpcontainer',PUMP_IND2:'Industripumpcontainer (förstärkt)',LEDN:'Ledningsstödscontainer',ROBOT_IND:'Släckningsrobot industri'};
 const CKEY={'C:VATTEN':['VATTEN','VATTEN_IND'],'C:KEM':['KEM'],'C:RAS':['RAS'],'C:SKUM':['SKUM_IND'],'C:PUMP':['PUMP_IND','PUMP_IND2'],'C:LEDN':['LEDN']};
 const CONTS=ALT?CFG.conts:{'Angereds brandstation':{list:['RAS','VATTEN','KEM'],def:{'2 51-1540':'VATTEN'}},
   'Kungälvs brandstation':{list:['VATTEN','KEM','ATV','FORV','FORV','BAT'],def:{'2 51-7040':'VATTEN'}},'Mölndals brandstation':{list:['VATTEN','RAS'],def:{'2 51-1840':'VATTEN'}},'Öjersjö brandstation':{list:['VATTEN'],def:{'2 51-6140':'VATTEN'}},'Kortedala brandstation':{list:['KEM','VATTEN'],def:{'2 51-1440':'VATTEN'}},
   'Lundby brandstation':{list:['KEM','VATTEN_IND'],def:{'2 51-1740':'VATTEN_IND'}},
-  'Torslanda brandstation':{list:['SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','PUMP_IND','PUMP_IND2','PUMP_IND2','VATTEN'],def:{'2 51-2640':'PUMP_IND','2 51-1640':'VATTEN'}},
+  'Torslanda brandstation':{list:['VATTEN','PUMP_IND','PUMP_IND','PUMP_IND','ROBOT_IND','ROBOT_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND'],def:{'2 51-1640':'VATTEN','2 51-2640':'PUMP_IND'}},
   'Gårda brandstation':{list:['VATTEN','VATTEN','LEDN'],def:{'2 51-1240':'VATTEN','2 51-2240':'VATTEN'}},'Frölunda brandstation':{list:['VATTEN_IND'],def:{'2 51-1140':'VATTEN_IND'}}};
 // polispatrull uppfylls av radiobil (IGV, även civil), polisbuss, yttre befäl och hundenhet
 const PATROL_T=['POL','BUSS','YB','DOG','TRAF'];
@@ -4263,6 +4263,8 @@ INC2.push(
   {k:'lightning',name:'Blixtnedslag i byggnad',where:'house',prio:1,req:{FIRE:2,LADDER:1,CMD:1},dur:80*MIN,w:.2,cat:'fire',calls:['Blixten slog ner i huset, det luktar bränt och det ryker från taket!','Det small jättehögt, blixten har slagit ner och nu brinner det på vinden.']}
 );
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
+// skum och pump finns i alla vattenförande fordon – inga skum- eller pumpcontainrar behövs
+for(const d of INC){for(const k of ['C:SKUM','C:PUMP'])delete d.req[k];for(const e of d.esc||[])if(e.add)for(const k of ['C:SKUM','C:PUMP'])delete e.add[k]}
 setTimeout(()=>{for(const d of INC2)if(!INCCAT[d.k])INCCAT[d.k]=d.cat;
   // finns inga drönare i fordonsparken blir drönaren valfri, annars kan larmen som kräver en aldrig komma
   if(G&&!G.vehicles.some(v=>v.type==='UAS'))for(const d of INC)if(d.req&&d.req.UAS){delete d.req.UAS;if(d.see)d.see=d.see.filter(x=>x!=='UAS')}},0);
