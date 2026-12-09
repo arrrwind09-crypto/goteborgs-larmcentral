@@ -913,22 +913,32 @@ const proj=(lat,lon)=>[(lon-GR.lon0)*GR.kx,(GR.lat0-lat)*GR.ky];
 function nearestAny(x,y,skip){let b=-1,bd=1e18;for(let n=0;n<NN;n++){if(skip&&skip.has(n))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}return b}
 // grannstationer som ligger i vägnätet utanför staden (t.ex. Mölndal) placeras på närmaste gata, annars vid stadsgränsen
 function stNode(approx,x,y,used){if(approx===2)return nearestAny(x,y,used);if(approx===3){let b=-1,bd=400*400;for(let n=0;n<NN;n++){if(!STREETN[n]||used&&used.has(n))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}if(b>=0)return b}return nearestNode(x,y,used)}
-function nearestNode(x,y,skip){let b=-1,bd=1e18;for(let n=0;n<NN;n++){if(!OK[n]||(skip&&skip.has(n)))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}return b}
+// rutnät över vägpunkter (400 m) för snabb närmaste-sökning
+let NGR=null;const NGC=400;function ngrid(){if(NGR)return NGR;NGR=new Map();for(let n=0;n<NN;n++){if(!OK[n])continue;const k=Math.floor(NX[n]/NGC)*100000+Math.floor(NY[n]/NGC);let a=NGR.get(k);if(!a)NGR.set(k,a=[]);a.push(n)}return NGR}
+function nearestNodeFull(x,y,skip){let b=-1,bd=1e18;for(let n=0;n<NN;n++){if(!OK[n]||(skip&&skip.has(n)))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}return b}
+function nearestNode(x,y,skip){const M=ngrid(),cx=Math.floor(x/NGC),cy=Math.floor(y/NGC);let b=-1,bd=1e18;
+  for(let r=0;r<=40;r++){for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){if(r&&i>cx-r&&i<cx+r&&j>cy-r&&j<cy+r)continue;const a=M.get(i*100000+j);if(!a)continue;for(const n of a){if(skip&&skip.has(n))continue;const d=(NX[n]-x)**2+(NY[n]-y)**2;if(d<bd){bd=d;b=n}}}
+    if(b>=0&&Math.sqrt(bd)<=r*NGC)return b}
+  return b>=0?b:nearestNodeFull(x,y,skip)}
+// bostadspunkter (patrullmål) i rutnät
+let HGR=null,HGN=-1;function homeNear(x,y,R){if(!HGR||HGN!==POOL.home.length){HGR=new Map();HGN=POOL.home.length;for(const n of POOL.home){const k=Math.floor(NX[n]/NGC)*100000+Math.floor(NY[n]/NGC);let a=HGR.get(k);if(!a)HGR.set(k,a=[]);a.push(n)}}
+  const out=[],r=Math.ceil(R/NGC),cx=Math.floor(x/NGC),cy=Math.floor(y/NGC);for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){const a=HGR.get(i*100000+j);if(!a)continue;for(const n of a)if((NX[n]-x)**2+(NY[n]-y)**2<R*R)out.push(n)}return out}
 
 // Dijkstra-träd mot ett mål, med enkelriktade vägar
 const treeCache=new Map();let ROUTE_EMG=false;
 // utryckning prio 1 får köra på spårväg, bussgator och gågator samt mot enkelriktat (till en kostnad) om det går fortare
 const PF={d:null,pv:null,pe:null,st:null,stamp:0,hk:[],hv:[]};
-function pathFast(from,t){const em=ROUTE_EMG;if(!PF.d||PF.d.length!==NN){PF.d=new Float64Array(NN);PF.pv=new Int32Array(NN);PF.pe=new Int32Array(NN);PF.st=new Int32Array(NN);PF.stamp=0}
-  const S=++PF.stamp,dist=PF.d,pv=PF.pv,pe=PF.pe,st=PF.st,hk=PF.hk,hv=PF.hv;hk.length=0;hv.length=0;
-  const D=n=>st[n]===S?dist[n]:Infinity;
+let RMIN=-1;function rmin(){if(RMIN>=0)return RMIN;let r=Infinity;for(let e=0;e<EC;e++){const L=Math.hypot(NX[EA[e]]-NX[EB[e]],NY[EA[e]]-NY[EB[e]]);if(L>1)r=Math.min(r,EW[e]/L)}RMIN=isFinite(r)?r*.999:0;return RMIN}
+function pathFast(from,t){const em=ROUTE_EMG;if(!PF.d||PF.d.length!==NN){PF.d=new Float64Array(NN);PF.pv=new Int32Array(NN);PF.pe=new Int32Array(NN);PF.st=new Int32Array(NN);PF.se=new Int32Array(NN);PF.stamp=0}
+  const S=++PF.stamp,dist=PF.d,pv=PF.pv,pe=PF.pe,st=PF.st,se=PF.se,hk=PF.hk,hv=PF.hv,R=rmin(),fx=NX[from],fy=NY[from];hk.length=0;hv.length=0;
+  const H=n=>R*Math.hypot(NX[n]-fx,NY[n]-fy);
   const push=(k,v)=>{hk.push(k);hv.push(v);let i=hk.length-1;while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;let x=hk[p];hk[p]=hk[i];hk[i]=x;x=hv[p];hv[p]=hv[i];hv[i]=x;i=p}};
-  dist[t]=0;st[t]=S;pv[t]=-1;pe[t]=-1;push(0,t);let found=from===t;
-  while(hk.length&&!found){const d=hk[0],u=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;let x=hk[m];hk[m]=hk[i];hk[i]=x;x=hv[m];hv[m]=hv[i];hv[i]=x;i=m}}
-    if(d>D(u))continue;if(u===from){found=true;break}
-    for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k],w=EA[e]===u?EB[e]:EA[e],dr=EDIR[e];
+  dist[t]=0;st[t]=S;pv[t]=-1;pe[t]=-1;push(H(t),t);let found=from===t;
+  while(hk.length&&!found){const u=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;let x=hk[m];hk[m]=hk[i];hk[i]=x;x=hv[m];hv[m]=hv[i];hv[i]=x;i=m}}
+    if(se[u]===S)continue;se[u]=S;if(u===from){found=true;break}const d=dist[u];
+    for(let k=deg[u];k<deg[u+1];k++){const e=ADJ[k],w=EA[e]===u?EB[e]:EA[e],dr=EDIR[e];if(se[w]===S)continue;
       const wrong=(dr===1&&EA[e]!==w)||(dr===2&&EB[e]!==w);if(wrong&&!em)continue;if(ECL[e]>=30&&!em)continue;
-      const nd=d+EW[e]*EMUL[e]*(wrong?4:1);if(nd<D(w)){dist[w]=nd;st[w]=S;pv[w]=u;pe[w]=e;push(nd,w)}}}
+      const nd=d+EW[e]*EMUL[e]*(wrong?4:1);if(st[w]!==S||nd<dist[w]){dist[w]=nd;st[w]=S;pv[w]=u;pe[w]=e;push(nd+H(w),w)}}}
   if(!found){dist[from]=Infinity;st[from]=S}return{dist,pv,pe}}
 // en rutt: använd ett färdigt träd om det finns, annars en sökning som stannar när den hittat fram
 function treeFor(t,from){const key=ROUTE_EMG?-1-t:t;return treeCache.has(key)?tree(t):pathFast(from,t)}
@@ -1830,7 +1840,7 @@ function sectorOf(v){if(v.cover){const r=pregOf(v.cover),L=r?pregList(r):[];cons
   return list.find(d=>d.n===v.secN)}
 function patrol(v){
   let n=TRAFT.has(v.type)?majPick():-1;const d=n<0?sectorOf(v):null;
-  if(d)for(let k=0;k<40;k++){const c=POOL.home[Math.floor(Math.random()*POOL.home.length)];if(Math.hypot(NX[c]-d.x,NY[c]-d.y)<1600&&c!==v.node){n=c;break}}
+  if(d){const L=homeNear(d.x,d.y,1600);for(let k=0;k<12&&L.length;k++){const c=L[Math.floor(Math.random()*L.length)];if(c!==v.node){n=c;break}}}
   if(n<0)n=nearestNode(d.x,d.y);
   // undvik U-sväng: fortsätt först på den gata som pekar mest framåt
   const u=v.node;let fe=-1,fw=-1,best=1.7;
@@ -2189,7 +2199,7 @@ function renderReports(){
 
 // ===================== Realism: beredskap, sjukhus, väder, utfall, utvärdering =====================
 // ---- datum i spelet (veckodag och månad styr larmmönster och väder) ----
-function gameDate(){if(!G.d0){const d=new Date();d.setHours(0,0,0,0);G.d0=d.getTime()}return new Date(G.d0+Math.floor((G.t0+G.t)/86400)*864e5)}
+let GDC={k:'',d:null};function gameDate(){if(!G.d0){const d=new Date();d.setHours(0,0,0,0);G.d0=d.getTime()}const day=Math.floor((G.t0+G.t)/86400),k=G.d0+':'+day;if(GDC.k!==k)GDC={k,d:new Date(G.d0+day*864e5)};return GDC.d}
 const hourF=()=>((G.t0+G.t)%86400)/3600;
 const isWeekend=()=>{const d=gameDate().getDay();return d===0||d===6};
 const isFriSatNight=()=>{const d=gameDate().getDay(),h=hourF();return (d===5||d===6)&&h>=20||(d===6||d===0)&&h<5};
@@ -2206,7 +2216,8 @@ const CELL=500,CELLS=[];
 let covAt=-1,covWarnT=0;
 function covETA(x,y,types){let best=Infinity;for(const v of G.vehicles){if(!types.includes(v.type)||!free(v)||v.res&&!v.lent)continue;const p=v.path.length?[v.x,v.y]:[v.x,v.y];
   const e=Math.hypot(p[0]-x,p[1]-y)*1.38/(VEH[v.type].speed*SPD*.9*trafficF(v,true))+(atBase(v)?turnout(v):0);if(e<best)best=e}return best}
-function calcCov(k){const T=COVT[k];for(const c of CELLS)c.e=covETA(c.x,c.y,T);covAt=G.t}
+function calcCov(k){const T=COVT[k],C=[];for(const v of G.vehicles){if(!T.includes(v.type)||!free(v)||v.res&&!v.lent)continue;C.push([v.x,v.y,1.38/(VEH[v.type].speed*SPD*.9*trafficF(v,true)),atBase(v)?turnout(v):0])}
+  for(const c of CELLS){let best=Infinity;for(const q of C){const e=Math.hypot(q[0]-c.x,q[1]-c.y)*q[2]+q[3];if(e<best)best=e}c.e=best}covAt=G.t}
 function covShare(k,lim){calcCov(k);let a=0,t=0;for(const c of CELLS){t+=c.w;if(c.e>lim)a+=c.w}return t?a/t:0}
 function drawCov(ctx,z){if(!UI.cov)return;if(Math.abs(G.t-covAt)>1.5||UI.covK!==UI.cov){calcCov(UI.cov);UI.covK=UI.cov}
   ctx.save();for(const c of CELLS){const [x0,y0]=toScreen(c.x-CELL/2,c.y-CELL/2),[x1,y1]=toScreen(c.x+CELL/2,c.y+CELL/2);if(x1<0||y1<0||x0>cw||y0>ch)continue;
