@@ -2286,7 +2286,7 @@ const WXC={klart:{n:'Klart',fly:1,sp:1},mulet:{n:'Mulet',fly:1,sp:1},regn:{n:'Re
 function wxWeights(){const m=gameDate().getMonth(),h=hourF(),winter=m===11||m<=2,autumn=m>=9&&m<=10,summer=m>=5&&m<=7;
   const w={klart:summer?4:2,mulet:3,regn:autumn?3.5:2,dimma:(autumn||winter?1.4:.4)*(h>=3&&h<10?2.2:.7),halka:winter?2.2:autumn?.9:0,sno:winter?1.2:0,storm:autumn||winter?.8:.15,varme:summer?1.2:0};return w}
 function wxTick(){if(!G.wx.c)G.wx.c='mulet';if(G.t<G.wx.next)return;const w=wxWeights();let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),c='mulet';for(const k in w){r-=w[k];if(r<=0){c=k;break}}
-  const was=G.wx.fly,old=G.wx.c;G.wx.c=c;G.wx.fly=!!WXC[c].fly&&!(c==='regn'&&Math.random()<.2);G.wx.next=G.t+(1+Math.random()*3)*3600;
+  const was=G.wx.fly,old=G.wx.c;G.wx.c=c;G.wx.fly=!!WXC[c].fly||Math.random()>=.15;G.wx.next=G.t+(1+Math.random()*3)*3600;
   if(c!==old)log(`SMHI: ${{klart:'Uppklarnande väder.',mulet:'Mulet väder.',regn:'Regn i Göteborgsområdet, våta vägbanor.',dimma:'Tät dimma, sikten under 200 meter.',halka:'Varning för halka, minusgrader och isbildning på vägarna.',sno:'Snöfall, vägarna blir snabbt dåliga.',storm:'Varning för storm, vindbyar upp mot 25 m/s.',varme:'Höga temperaturer.',skyfall:'Varning för skyfall – mycket kraftigt regn och risk för översvämningar.',aska:'Åskväder med kraftiga blixtar i området.'}[c]}`);
   if(was!==G.wx.fly)log(G.wx.fly?'SOS Alarm: Flygväder igen, ambulanshelikoptern och polishelikoptern är tillgängliga.':`SOS Alarm: Flygförbud (${WXC[c].n.toLowerCase()}). Ambulanshelikoptern står, besättningen kan köra DIMBIL.`);sideDirty=true}
 // rusningstrafik och väglag påverkar framkomligheten (blåljus hjälper mot köer men inte mot halka)
@@ -2636,7 +2636,12 @@ function exTick(){const h=hourF();
   if(nEx>=4)return;G.exPlanUse=PL;try{exStart(true)}finally{G.exPlanUse=null}}
 // övningarna planeras i förväg (dagtid 07–22) så att schemat kan visa exakt vad som ska ske
 function exDay(t){const h=((G.t0+t)%86400)/3600;if(h>=22)return t+(24-h+7+Math.random()*2)*3600;if(h<7)return t+(7-h+Math.random()*2)*3600;return t}
-function mkExPlan(){const r=Math.random(),org=r<.45?'fire':r<.75?'pol':'amb',kd=RND(org==='fire'?EXF:org==='pol'?EXP:EXA);let loc=null;
+function exFeasible(org,kd,loc){const types=kd[1],need={};for(const t of types)need[t]=(need[t]||0)+1;const usable=v=>!v.res&&!v.away&&!homeOf(v).off&&!stOut(homeOf(v))&&!isAirFire(stById(v.st))&&!isGrans(stById(v.st));
+  if(!loc){if(org==='pol')return false;return G.stations.some(s=>s.type===org&&!s.off&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&usable(v)).length>=n))}
+  const [lx,ly]=llxy(loc);if(org==='pol')return Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.type===t&&usable(v)&&stD(homeOf(v),lx,ly)<EXR).length>=n);
+  return G.stations.some(s=>s.type===org&&!s.off&&stD(s,lx,ly)<EXR&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&usable(v)).length>=n))}
+function mkExPlan(){for(let tr=0;tr<25;tr++){const p=mkExPlan0();if(exFeasible(p.org,p.kd,p.loc))return p}return mkExPlan0()}
+function mkExPlan0(){const r=Math.random(),org=r<.45?'fire':r<.75?'pol':'amb',kd=RND(org==='fire'?EXF:org==='pol'?EXP:EXA);let loc=null;
   const pick=()=>{for(let i=0;i<10;i++){const l=RND(EXLOC);if(!ALT||!window.LC_VG)return l;const [x,y]=proj(l[1],l[2]);if(komAt(x,y)==='1480'||Math.random()<.15)return l}return RND(EXLOC)};
   if(org==='pol'||org==='fire'&&kd[2]===1&&Math.random()<.6||org==='amb'&&Math.random()<.5)loc=pick();return{org,kd,loc}}
 function exPlanTxt(P){const c={};for(const t of P.kd[1])c[t]=(c[t]||0)+1;const u=Object.entries(c).map(([t,n])=>n+' '+((VEH[t]&&VEH[t].name)||t).toLowerCase()).join(', ');
@@ -3123,16 +3128,18 @@ const EXORG={fire:'Räddningstjänsten',pol:'Polisen',amb:'Ambulanssjukvården'}
 // vilken kommun en punkt ligger i (länskartan)
 function komAt(x,y){if(!window.LC_VG)return null;const lo=x/GR.kx+GR.lon0,la=GR.lat0-y/GR.ky,k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));return k?k.id:null}
 function exStart(force){const h=hourF();if(!force&&(h<7||h>=23))return false;for(let i=0;i<(force?10:2);i++)if(exTry())return true;return false}
+const EXR=25000;const llxy=l=>proj(l[1],l[2]);const stD=(s,x,y)=>Math.hypot(NX[s.node]-x,NY[s.node]-y);
+function exNearLoc(st){const L=EXLOC.map(l=>{const [x,y]=llxy(l);return[l,stD(st,x,y)]}).filter(a=>a[1]<EXR).sort((a,b)=>a[1]-b[1]).slice(0,3);return L.length?RND(L)[0]:null}
 function exTry(){const ok=v=>!isAirFire(stById(v.st))&&!isGrans(stById(v.st))&&free(v)&&!v.inc&&!v.exer&&!v.res&&!homeOf(v).off&&!stOut(homeOf(v))&&(!VEH[v.type].fly||G.wx.fly)&&!(v.inneT&&G.t<v.inneT);
   const P=G.exPlanUse||null,r=Math.random(),org=P?P.org:(r<.45?'fire':r<.75?'pol':'amb'),dur=(1+Math.random()*2)*3600;let U=[],nm,x,y,node,kind;
-  const pickSt=(type,types)=>{const need={};for(const t of types)need[t]=(need[t]||0)+1;const sts=G.stations.filter(s=>s.type===type&&!s.off&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&ok(v)&&atBase(v)).length>=n));return sts.length?RND(sts):null};
+  const pickSt=(type,types)=>{const need={};for(const t of types)need[t]=(need[t]||0)+1;const sts=G.stations.filter(s=>s.type===type&&!s.off&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&ok(v)&&atBase(v)).length>=n));if(P&&P.loc){const [lx,ly]=llxy(P.loc);const n=sts.filter(s=>stD(s,lx,ly)<EXR).sort((a,b)=>stD(a,lx,ly)-stD(b,lx,ly));return n[0]||null}return sts.length?RND(sts):null};
   const take=(st,types)=>{const tk=new Set();for(const t of types){const v=G.vehicles.find(u=>u.st===st.id&&u.type===t&&ok(u)&&atBase(u)&&!tk.has(u));if(v){tk.add(v);U.push(v)}}};
   if(org==='fire'){const [k,types,where]=(P&&P.org==='fire'?P.kd:RND(EXF));const st=pickSt('fire',types);if(!st)return false;take(st,types);kind=k;
     if(where===2&&WSPOT.length){let bd=1e9,bi=0;for(let i=0;i<WSPOT.length;i+=3){const d=Math.hypot(NX[WSPOT[i]]-NX[st.node],NY[WSPOT[i]]-NY[st.node]);if(d<bd){bd=d;bi=i}}node=WSPOT[bi];nm='kajen vid '+addrOf(node)}
-    else if(where===1&&(P?!!P.loc:Math.random()<.6)){const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
-  else if(org==='pol'){const [k,types]=(P&&P.org==='pol'?P.kd:RND(EXP));const tk=new Set();for(const t of types){const v=G.vehicles.filter(u=>u.type===t&&ok(u)&&!tk.has(u)).sort(()=>Math.random()-.5)[0];if(v){tk.add(v);U.push(v)}}
-    if(U.length<types.length)return false;kind=k;const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}
-  else{const [k,types]=(P&&P.org==='amb'?P.kd:RND(EXA));const st=pickSt('amb',types);if(!st)return false;take(st,types);kind=k;if((P?!!P.loc:Math.random()<.5)){const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
+    else if(where===1&&(P?!!P.loc:Math.random()<.6)&&(P&&P.loc||exNearLoc(st))){const [n2,la,lo]=(P&&P.loc||exNearLoc(st));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
+  else if(org==='pol'){const [k,types]=(P&&P.org==='pol'?P.kd:RND(EXP));const LC=P&&P.loc||RND(EXLOC);const [lx,ly]=llxy(LC);const tk=new Set();for(const t of types){const v=G.vehicles.filter(u=>u.type===t&&ok(u)&&!tk.has(u)&&stD(homeOf(u),lx,ly)<EXR).sort((a,b)=>stD(homeOf(a),lx,ly)-stD(homeOf(b),lx,ly))[0];if(v){tk.add(v);U.push(v)}}
+    if(U.length<types.length)return false;kind=k;const [n2]=LC;x=lx;y=ly;node=nearestNode(x,y);nm=n2}
+  else{const [k,types]=(P&&P.org==='amb'?P.kd:RND(EXA));const st=pickSt('amb',types);if(!st)return false;take(st,types);kind=k;if((P?!!P.loc:Math.random()<.5)&&(P&&P.loc||exNearLoc(st))){const [n2,la,lo]=(P&&P.loc||exNearLoc(st));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
   if(!U.length||node==null||node<0)return false;if(!P&&ALT&&komAt(NX[node],NY[node])!=='1480'&&Math.random()<.85)return false;const id=G.id++;
   const ex={id,start:G.t,name:nm,x:NX[node],y:NY[node],node,until:G.t+dur,org,kind};(G.ex=G.ex||[]).push(ex);
   for(const v of U){v.exer=id;v.inneT=0;if(node===homeOf(v).node&&atBase(v)){v.status=1;continue}v.status=4;if(VEH[v.type].fly)flyTo(v,NX[node],NY[node],node);else reroute(v,node);if(!v.path.length)v.status=1}
