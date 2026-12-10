@@ -1969,8 +1969,8 @@ function buildInc(def){
 const isBig=d=>Object.values(d.req).reduce((a,n)=>a+n,0)>=6;
 const SCARCE=new Set(['PLE','INS','NIH','NBS','PRIL','PHKP','HKP','DIM','DOC','DIVE','BOAT','CBRN','DOG','SPT','UAS','ROBOT','PIV','NEO']);
 const BIGT=['INS','NBS','PLE','PRIL','PHKP','CBRN','DIVE','SPT'];
-const BIGRX=/PDV|skott|gisslan|bomb|sprängladdning|farligt föremål|handgranat|explosion|skogsbrand|brand i skola|storbrand|industribrand|brand på äldreboende|brand i flerbostadshus|fartyg|kemikalie|ammoniak|gasutsläpp|masskade|bussolycka|tågolycka|flygplan|terror|knivattack|med vapen|genom isen|tillslag|husrannsakan|insatsstyrkan|SÄPO|kolonn/i,
-  NOTBIG=/oroligheter|stenkast|upplopp|demonstration|bråk|ordningsstörning|berusad|fylla|klotter|smällare|ryggskott|trafikfarligt/i,
+const BIGRX=/PDV|skott|gisslan|bomb|sprängladdning|farligt föremål|handgranat|explosion|skogsbrand|brand i skola|storbrand|industribrand|brand på äldreboende|brand i flerbostadshus|fartyg|kemikalie|ammoniak|gasutsläpp|masskade|bussolycka|tågolycka|flygplan|terror|knivattack|med vapen|tillslag|husrannsakan|insatsstyrkan|SÄPO|kolonn/i,
+  NOTBIG=/vattnet|drunkn|genom isen|oroligheter|stenkast|upplopp|demonstration|bråk|ordningsstörning|berusad|fylla|klotter|smällare|ryggskott|trafikfarligt/i,
   BIGK=['insstop','insstopgang','nisearch','nisearchri','nisearchbig'];
 const isBigEv=d=>d.where!=='lvt'&&!['standby','eventcover','stop'].includes(d.k)&&!NOTBIG.test(d.name)&&(BIGK.includes(d.k)||BIGRX.test(d.name)||Object.keys(d.req).some(k=>k.split('|').some(t=>['INS','NIH','NBS','PLE','CBRN'].includes(t))));
 function bigSpawn(){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i));if(act.length>=3||Math.random()>.45)return;
@@ -2061,6 +2061,7 @@ const orgOf=t=>{const c=CAT.find(c=>c[2].includes(t));return !c||c[0]==='rtj'?'f
 function leadOf(cat,types){if(cat==='pol')return'pol';if(cat==='med')return'med';
   if(cat==='car'){if(types.some(t=>orgOf(t)==='fire'))return'fire';if(types.some(t=>orgOf(t)==='pol'))return'pol';return'med'}return'fire'}
 const tPri=v=>v.type==='BUSS'?0:v.type==='POL'&&!v.civ?1:v.type==='POL'?2:v.type==='YB'?3:4;
+function isWaterRescue(d){return !!d&&(d.where==='water'||d.where==='ferry'||/vattnet|drunkn|genom isen|vid vatten/i.test(d.name))&&Object.keys(d.req).some(k=>k.split('|').some(t=>t==='DIVE'||t==='BOAT'))}
 function finish(inc){
   if(inc.rep)return;inc.ending=true;
   const def=INCK[inc.k],cat=INCCAT[inc.k]||'fire';
@@ -5484,6 +5485,8 @@ function step(dt){
     if(chaseOn(inc)){chaseTick(inc,dt);continue}
     partTick(inc);if(!G.incidents.includes(inc))continue;
     const def=INCK[inc.k],c=counts(inc);worsenTick(inc,c);lateTick(inc,c);
+    // vattenlivräddning: när ambulansen har tagit personen avslutar räddningstjänsten sökandet
+    if(!inc.patEnd&&inc.ambGone&&!((inc.pat||0)>0)&&!inc.falsk&&isWaterRescue(def)){inc.patEnd=1;log(`${INCK[inc.k].name}, ${inc.addr}: Personen är omhändertagen av ambulansen – räddningstjänsten avslutar sökandet och återgår.`);inc.progress=1;finish(inc);continue}
     if(c.anyArr&&!inc.falsk&&inc.reqT&&G.t>=inc.reqT&&hiddenLeft(inc)){requestMore(inc);inc.reqT=G.t+(3+Math.random()*3)*60}
     if(c.anyArr){
       // arbetet går fortare ju fler av de begärda resurserna som är på plats, men blir inte klart förrän alla är där
