@@ -1847,7 +1847,12 @@ const AREAS=ALT?{}:{'Polisen Hisingen':['Lundby','Lindholmen','Kvillebäcken','R
   'Polisen Nordost':['Angered','Hjällbo','Kortedala','Bergsjön','Gamlestaden','Kviberg','Utby','Lövgärdet','Gunnared','Sävenäs']};
 // Hisingen och Nordost har egna områden; City tar resten av staden (centrum, väster, söder). Hundarna rör sig över hela staden.
 // länskartan: varje polisstation har orterna som ligger närmast den
-let VOR=null,VORK='';function vorArea(st){const P0=G.stations.filter(s=>s.type==='pol'&&!(s.off>90)),P1=P0.filter(s=>!stOut(s)),P=P1.length?P1:P0,k=P.map(s=>s.id+':'+s.node).join(',');if(!VOR||VORK!==k){VORK=k;VOR=new Map();for(const d of DIN){let b=null,bd=1e18;for(const s of P){const q=(NX[s.node]-d.x)**2+(NY[s.node]-d.y)**2;if(q<bd){bd=q;b=s}}if(b){if(!VOR.has(b.id))VOR.set(b.id,[]);VOR.get(b.id).push(d)}}}return VOR.get(st.id)||[]}
+let VOR=null,VORK='',VORG=null;function vorArea(st){const P0=G.stations.filter(s=>s.type==='pol'&&!(s.off>90)&&G.vehicles.some(v=>v.st===s.id&&(v.type==='POL'||v.type==='BUSS'))),P1=P0.filter(s=>!stOut(s)),P=P1.length?P1:P0,k=P.map(s=>s.id+':'+s.node).join(',')+(window.LC_VG?'k':'');
+  if(!VOR||VORK!==k){VORK=k;VOR=new Map();VORG=new Map();const KS=new Map(P.map(s=>[s.id,typeof komAt==='function'?komAt(NX[s.node],NY[s.node]):null]));
+    for(const s of P){const o=P.find(q=>Math.hypot(NX[q.node]-NX[s.node],NY[q.node]-NY[s.node])<1500);VORG.set(s.id,o.id)}
+    for(const d of DIN){const dk=typeof komAt==='function'?komAt(d.x,d.y):null,C=P.filter(s=>dk&&KS.get(s.id)===dk),L=C.length?C:P;let b=null,bd=1e18;for(const s of L){const q=(NX[s.node]-d.x)**2+(NY[s.node]-d.y)**2;if(q<bd){bd=q;b=s}}
+      if(b){const g=VORG.get(b.id);if(!VOR.has(g))VOR.set(g,[]);VOR.get(g).push(d)}}}
+  return VOR.get(VORG.get(st.id))||[]}
 function areaOf(st){if(ALT&&st){const a=vorArea(st);if(a.length)return a}const own=st&&AREAS[st.orig||st.name];if(own)return DIN.filter(d=>own.includes(d.n));const taken=new Set(Object.values(AREAS).flat());return DIN.filter(d=>!taken.has(d.n))}
 const FROL=ALT?[]:['Västra Frölunda','Tynnered','Högsbo','Järnbrott','Askim','Älvsborg','Kungsladugård','Sisjön'];
 function sectorOf(v){if(v.cover){const r=pregOf(v.cover),L=r?pregList(r):[];const d=DIN.find(x=>x.n===v.secN&&L.includes(x.n))||DIN.find(x=>L.includes(x.n));if(d)return d}
@@ -3100,7 +3105,11 @@ const VI={id:null,follow:false,t:0};
 function orgName(v){const s=stById(v.st)||{},n=s.orig||s.name||'',o=orgOf(v.type);
   if(o==='fire')return ALT?((window.LC_VG&&stRtj(stById(v.st)))?window.LC_VG.rtj[stRtj(stById(v.st))]:CFG.orgFire||'Räddningstjänsten Halmstad'):/Kungälv/.test(n)?'Räddningstjänsten Bohus':'Räddningstjänsten Storgöteborg';
   if(o==='amb')return ALT?(CFG.orgAmb||'Ambulanssjukvården i Halland'):/Kungälv/.test(n)?'Ambulanssjukvården, Kungälvs sjukhus':v.type==='HKP'||v.type==='DIM'?'Ambulanshelikoptern Västra Götaland':'Ambulanssjukvården Storgöteborg';
-  return {NBS:'Polisen – Nationella bombskyddet',SPT:'Polisen – Särskild polistaktik',TRAF:'Polisen – Trafikpolisen Region Väst',TRAFB:'Polisen – Trafikpolisen Region Väst',INS:'Polisen – Nationella insatsstyrkan/RI',PHKP:'Polisen – Polisflyget',PRIL:'Polisen – Regionledningscentralen'}[v.type]||(ALT?(CFG.orgPol||'Polisen – Polisområde Halland'):'Polisen – Polisområde Storgöteborg')}
+  return {NBS:'Polisen – Nationella bombskyddet',SPT:'Polisen – Särskild polistaktik',TRAF:'Polisen – Trafikpolisen Region Väst',TRAFB:'Polisen – Trafikpolisen Region Väst',INS:'Polisen – Nationella insatsstyrkan/RI',PHKP:'Polisen – Polisflyget',PRIL:'Polisen – Regionledningscentralen'}[v.type]||polOrg(s,n)}
+function polOrg(s,n){const lpo=stShort(n.startsWith('Polisen ')?n.slice(8):n);let po=ALT?(CFG.polpo&&CFG.polpo[n]):'Storgöteborg';if(po==='Göteborg')po='Storgöteborg';
+  if(!po&&ALT&&window.LC_VG&&s&&s.node!=null){const kid=stKom(s),k=kid&&window.LC_VG.kommuner.find(x=>x.id===kid);po=k&&{GR:'Storgöteborg',FB:'Fyrbodal',BR:'Älvsborg',SK:'Skaraborg'}[k.kf]}
+  if(!po&&ALT){const m=String(CFG.orgPol||'').split('Polisområde ')[1];if(m&&!window.LC_VG)po=m}
+  return 'Polisen – '+(po?'Polisområde '+po+', ':'')+'LPO '+lpo}
 function vTask(v){const inc=v.inc&&incById(v.inc),ex=exOf(v);
   if(inc)return `${INCK[inc.k].name}, ${inc.addr}${inc.prio?' · prio '+inc.prio:''}`;
   if(v.job)return `Sjuktransport (${v.job.txt}): ${v.job.a.name} → ${v.job.b.name}`;
