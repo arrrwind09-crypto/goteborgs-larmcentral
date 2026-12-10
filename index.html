@@ -1963,7 +1963,10 @@ function buildInc(def){
 const isBig=d=>Object.values(d.req).reduce((a,n)=>a+n,0)>=6;
 const SCARCE=new Set(['PLE','INS','NIH','NBS','PRIL','PHKP','HKP','DIM','DOC','DIVE','BOAT','CBRN','DOG','SPT','UAS','ROBOT','PIV','NEO']);
 const BIGT=['INS','NBS','PLE','PRIL','PHKP','CBRN','DIVE','SPT'];
-const isBigEv=d=>d.where!=='lvt'&&!['standby','eventcover','stop'].includes(d.k)&&(isBig(d)||['insstop','insstopgang','pursuit','nisearch','nisearchri','nisearchbig'].includes(d.k)||Object.keys(d.req).some(k=>k.split('|').some(t=>BIGT.includes(t)))||/PDV|skogsbrand|brand i skola|bombhot|gisslan|masskade|explosion|tågolycka|flygplan|storbrand|industribrand/i.test(d.name));
+const BIGRX=/PDV|skott|gisslan|bomb|sprängladdning|farligt föremål|handgranat|explosion|skogsbrand|brand i skola|storbrand|industribrand|brand på äldreboende|brand i flerbostadshus|fartyg|kemikalie|ammoniak|gasutsläpp|masskade|bussolycka|tågolycka|flygplan|terror|knivattack|med vapen|genom isen|tillslag|husrannsakan|insatsstyrkan|SÄPO|kolonn/i,
+  NOTBIG=/oroligheter|stenkast|upplopp|demonstration|bråk|ordningsstörning|berusad|fylla|klotter|smällare|ryggskott|trafikfarligt/i,
+  BIGK=['insstop','insstopgang','nisearch','nisearchri','nisearchbig'];
+const isBigEv=d=>d.where!=='lvt'&&!['standby','eventcover','stop'].includes(d.k)&&!NOTBIG.test(d.name)&&(BIGK.includes(d.k)||BIGRX.test(d.name)||Object.keys(d.req).some(k=>k.split('|').some(t=>['INS','NIH','NBS','PLE','CBRN'].includes(t))));
 function bigSpawn(){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i));if(act.length>=3||Math.random()>.45)return;
   if(Math.random()<.2&&lvtSpawn(true))return;
   const used=new Set();for(const i of act)for(const r of reqOf(i))for(const t of r.types)if(SCARCE.has(t))used.add(t);
@@ -4818,7 +4821,7 @@ const WAVEONLY=new Set(['roofstorm','floodbase','floodroad','lightning']);
 {const o=wxWeights;wxWeights=function(){const w=o.apply(this,arguments),m=gameDate().getMonth(),h=hourF(),summer=m>=5&&m<=7,autumn=m>=8&&m<=10;w.skyfall=summer?.45:autumn?.3:0;w.aska=summer&&h>=11&&h<22?.6:0;return w}}
 {const o=wxTick;wxTick=function(){const old=G.wx&&G.wx.c,r=o.apply(this,arguments);const c=G.wx&&G.wx.c;if(c&&c!==old&&WAVE[c])waveStart(c);return r}}
 function waveStart(c,hrs){const W=WAVE[c];if(!W)return;const h=hrs||W.h[0]+Math.random()*(W.h[1]-W.h[0]);G.wave={c,until:G.t+h*3600,next:G.t+90};log(`Larmcentralen: Räkna med många larm under ${W.n} de närmaste timmarna.`)}
-function spawnForce(k){if(!INCK[k])return false;G.forceK=k;const n=G.incidents.length;try{spawn()}finally{G.forceK=null}return G.incidents.length>n||(G.calls||[]).length>0}
+function spawnForce(k){if(!INCK[k])return false;if(G.bigMode&&!isBigEv(INCK[k]))return false;G.forceK=k;const n=G.incidents.length;try{spawn()}finally{G.forceK=null}return G.incidents.length>n||(G.calls||[]).length>0}
 {const o=timeW;timeW=function(d){if(G.forceK)return d.k===G.forceK?1:0;if(WAVEONLY.has(d.k))return 0;return o.apply(this,arguments)}}
 {const o=evSpawn;evSpawn=function(){if(G.forceK)return false;return o.apply(this,arguments)}}
 function waveTick(){const W=G.wave;if(!W)return;if(G.t>=W.until){log(WAVE[W.c].end);G.wave=null;return}
