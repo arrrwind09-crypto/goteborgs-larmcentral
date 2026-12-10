@@ -4084,6 +4084,8 @@ function shiftEnd(next){if(!G||G.shiftOff)return;const now=G.t0+G.t,start=G.shif
   sideDirty=true;intraDirty=true;try{shiftUI()}catch(_){}}
 function shiftStart(hm){if(!G||!G.shiftOff)return;const [hh,mm]=String(hm||G.shiftOff.next||'07:00').split(':').map(Number),tgt=((hh||0)*3600+(mm||0)*60)%86400,cur=Math.floor(G.t0+G.t)%86400;
   const d=(tgt-cur+86400)%86400;G.t+=d;G.shiftOff=null;G.shiftStart=G.t;G.shiftT=G.t;
+  // som ett vanligt skiftbyte: patrullerna är redan ute, kollegorna lämnar över bilarna ute på stan
+  try{for(const v of G.vehicles)if(VEH[v.type].patrol&&!v.inc){v.inneT=0;v.inneWhy=null;if(v.status===4&&!v.inc){v.status=1;v.path=[]}}spreadPatrols()}catch(_){}
   log(`Larmcentralen: Nytt pass startat ${hhmm(G.t0+G.t)}${d>0?` (${Math.floor(d/3600)} h ${Math.round(d%3600/60)} min senare)`:''}. Alla enheter är i tjänst.`);
   sideDirty=true;intraDirty=true;try{shiftUI()}catch(_){}}
 {const o=step;step=function(dt){if(G&&G.shiftOff)return;return o.apply(this,arguments)}}
