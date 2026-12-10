@@ -2528,6 +2528,18 @@ function shiftTick(){const idx=Math.floor((G.t0+G.t-7*3600)/43200);if(G.shIdx===
 {const o=shiftTick;shiftTick=function(){const idx=Math.floor((G.t0+G.t-7*3600)/43200),chg=G.shIdx!==undefined&&idx!==G.shIdx;const r=o.apply(this,arguments);
   if(chg){const L=[];for(const v of G.vehicles)if(STAYT.has(v.type)&&v.status===1&&!v.inc&&v.stayAt&&!atBase(v)){v.homeNow=1;sendHome(v);v.homeNow=0;v.stayAt=0;L.push(v.name)}if(L.length)log(`Larmcentralen: Skiftbyte – ${joinSv(L)} kör tillbaka till stationen.`)}return r}}
 function otHome(v){if(v.ot){v.ot=0;v.shiftT=G.t+(4+Math.random()*6)*60;log(`${v.name}: Hemma efter övertid, skiftbyte.`)}}
+// ---- planerade husrannsakningar med Nationella insatsstyrkan ----
+function hsPlan(at){const pool=NIS_INC.map(d=>INCK[d.k]).filter(d=>d&&unlocked(d));if(!pool.length)return null;const def=RND(pool);let g=null;
+  for(let k=0;k<12&&!g;k++){const c=buildInc(def);if(c&&(!ALT||!window.LC_VG||komAt(c.px,c.py)==='1480'||k>8)&&(ALT||inGbg(c.px,c.py)))g=c}if(!g)return null;
+  const p={id:G.id++,k:def.k,t:at,g,done:0};(G.hs=G.hs||[]).push(p);
+  log(`Polisen: Nationella insatsstyrkan planerar husrannsakan på ${g.addr}, ${g.dist} kl ${tod(at)} och kommer att begära förstärkning (${def.name.split('– ')[1]||'RI/FRI och patruller'}).`);sideDirty=true;return p}
+function hsTick(){const h=hourF();if(G.hsDay!==Math.floor((G.t0+G.t)/86400)){G.hsDay=Math.floor((G.t0+G.t)/86400);
+    const base=G.t-((G.t0+G.t)%86400);const n=Math.random()<.55?1+(Math.random()<.2?1:0):0;
+    for(let i=0;i<n;i++){const hh=Math.random()<.7?4.5+Math.random()*2.5:10+Math.random()*9;let at=base+hh*3600;if(at<G.t+3600)at+=86400;hsPlan(Math.round(at/60)*60)}}
+  for(const p of G.hs||[]){if(p.done||G.t<p.t-20*60)continue;p.done=1;const def=INCK[p.k];if(!def)continue;
+    const inc=Object.assign({},p.g,{id:G.id++,k:def.k,created:G.t,prio:def.prio,pat:0,extra:{},call:RND(def.calls),progress:0,working:false,onRoad:false,plan:p.id});inc.trueP=def.prio;if(G.selfPrio)inc.prio=0;
+    initVis(inc);G.incidents.push(inc);afterSpawn(inc,def);log(`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}. Tillslag kl ${tod(p.t)}.`);beep();sideDirty=true}
+  if(G.hs&&G.hs.length>20)G.hs=G.hs.filter(p=>!p.done||G.t-p.t<6*3600)}
 // ---- Nationella insatsstyrkan: tre bilar (9 operatörer) som ibland övar i Göteborg ----
 const NIG=['1 79-8910','1 79-8920','1 79-8240'];
 function niEx(NI){const ok=v=>free(v)&&!v.inc&&!v.exer&&atBase(v);if(!NI.every(ok))return false;const U=NI.slice();
@@ -2557,7 +2569,7 @@ function arriveExt(v){const inc=incById(v.inc);if(!inc)return false;
   if(inc.dupOf){const o=incById(inc.dupOf);if(o&&!o.rep){mergeInc(inc,o,`${v.name}: Det här är samma händelse som ${o.addr}, ansluter dit.`);return true}}
   if(inc.unc){if(!v.searchT){v.searchT=G.t+(60+inc.unc.r/300*120*(.6+Math.random()*.8))*(VEH[v.type].fly?.4:1);radio(v,'search')}return true}
   return false}
-function extTick(){roadTick();evTick();shiftTick();askTick();phTick();niTick();
+function extTick(){roadTick();evTick();shiftTick();askTick();phTick();niTick();hsTick();
   for(const inc of G.incidents)if(inc.unc){const f=G.vehicles.find(v=>v.inc===inc.id&&v.searchT&&G.t>=v.searchT);if(f)uncFound(inc,f.name)}
   if(G.dupQ&&G.dupQ.length){const due=G.dupQ.filter(q=>G.t>=q.t);G.dupQ=G.dupQ.filter(q=>G.t<q.t);for(const q of due){const o=incById(q.of);if(o&&!o.rep&&!chaseOn(o))makeDup(o)}}
   if(G.reQ&&G.reQ.length){const due=G.reQ.filter(q=>G.t>=q.t);G.reQ=G.reQ.filter(q=>G.t<q.t);for(const q of due){const i=q.inc;i.id=G.id++;i.created=G.t;i.call='Inringaren ringer igen: ingen har kommit hit! '+i.call;i.progress=0;i.working=false;i.worse=1;delete i.dupOf;initVis(i);G.incidents.push(i);log(`SOS Alarm: Nytt samtal från ${i.addr} – ingen enhet har kommit dit. Det var en separat händelse.`);beep()}}
@@ -2921,6 +2933,7 @@ function schedItems(){const I=[],add=(cat,org,title,detail,from,to,open)=>{if(or
     if(v.short&&G.t<v.short.until)add('pers',og,`${v.name} en person kort`,`${v.short.why} · ${s.name}`,v.short.from,v.short.until);
     if(v.post!=null&&!v.lent)add('bered',og,`${v.name} i beredskap`,`Från ${s.name} till ${homeOf(v).name} · tills vidare`,v.postT||G.t,G.t+4*3600,true);
     if(v.type==='PHKP'&&!v.away&&v.awayT)add('vader','pol',`${v.name} på Säve`,'Polishelikopter från Stockholm, tillfälligt baserad i Göteborg',v.awayT-6*3600,v.awayT)}
+  for(const p of G.hs||[]){const d=INCK[p.k];if(!d||G.t>p.t+(d.dur||0))continue;add('bered','pol',`Husrannsakan – Nationella insatsstyrkan`,`${p.g.addr}, ${p.g.dist} · begär ${Object.entries(d.req).map(([k,n])=>n+' '+({POL:'patruller',YB:'yttre befäl',INS:'RI/FRI',PRIL:'polisinsatschef',DOG:'hund'}[k]||k)).join(', ')}`,p.t-20*60,p.t+(d.dur||5400))}
   for(const e of G.ev||[]){add('ev',null,e.n,e.v,e.from,e.to);add('bered','pol',`Polisbevakning – ${e.n}`,'Patruller, polisbuss och yttre befäl',e.from-3600,e.to+1800)}
   for(const ex of G.ex||[]){const U=G.vehicles.filter(v=>v.exer===ex.id).map(v=>v.name);add(ex.tk?'trafik':'ovn',ex.org,`${ex.kind}`,`${ex.name}${U.length?' · '+U.join(', '):''}`,ex.start||G.t,ex.until)}
   if(G.exNext&&G.exNext>G.t)add('ovn',null,'Möjlig övning','Övningar planeras dagtid 08–21 för polisens FRI/RI, hund och polisflyg samt räddningstjänsten',G.exNext,G.exNext+2*3600);
@@ -4373,6 +4386,11 @@ const LVT_INC=[
   {k:'lvtobj',name:'Misstänkt farligt föremål i terminalen',where:'lvt',prio:1,req:{POL:2,YB:1,NBS:1,FIRE:1},see:['NBS'],dur:70*MIN,w:0,lw:.3,cat:'pol',calls:['Det står en övergiven resväska vid incheckningen och ingen vet vems den är.']},
   {k:'lvtpdv',name:'PDV – Landvetter flygplats',where:'lvt',prio:1,req:{POL:5,YB:1,INS:3,PRIL:1,AMB:2},dur:120*MIN,pat:2,w:0,lw:.04,cat:'pol',calls:['Det skjuts i ankomsthallen, folk springer ut överallt!']}];
 INC2.push(...LVT_INC);
+const NIS_INC=[
+  {k:'nisearch',name:'Husrannsakan – NI begär patruller',where:'apt',prio:2,req:{POL:3,YB:1},dur:90*MIN,w:0,cat:'pol',calls:['Nationella insatsstyrkan: Vi går in på adressen för husrannsakan och behöver patruller till yttre avspärrning.','Nationella insatsstyrkan: Tillslag om en kort stund, vi begär tre patruller och ett yttre befäl för avspärrning och transport av gripna.']},
+  {k:'nisearchri',name:'Husrannsakan – NI begär RI/FRI',where:'apt',prio:2,req:{INS:2,POL:2,PRIL:1},dur:100*MIN,w:0,cat:'pol',calls:['Nationella insatsstyrkan: Vi behöver fler operatörer från RI eller FRI till husrannsakan, flera dörrar ska forceras samtidigt.','Nationella insatsstyrkan: Begär två enheter RI/FRI och en polisinsatschef, misstänkta kan vara beväpnade.']},
+  {k:'nisearchbig',name:'Husrannsakan i flera lägenheter – NI',where:'apt',prio:1,req:{INS:3,POL:4,YB:1,DOG:1,PRIL:1},dur:120*MIN,w:0,cat:'pol',calls:['Nationella insatsstyrkan: Samordnat tillslag mot flera lägenheter i samma hus, vi behöver RI/FRI, patruller och hund för sök.'],esc:[{p:.3,text:'Vapen har hittats i en av lägenheterna, bombskyddet begärs för kontroll.',add:{NBS:1}}]}];
+INC2.push(...NIS_INC);
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
 // larm på Landvetter flygplats (när flygplatsen är med i spelet)
 function lvtSpawn(){if(!ALT)return false;const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st)return false;
