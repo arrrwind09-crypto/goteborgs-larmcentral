@@ -1585,6 +1585,14 @@ function syncReal(){fixLbl();
   if(added)log(`Larmcentralen: ${added} nya fordon har lagts till från fordonslistan.`);
   stTidy();
 }
+function spreadPatrols(){try{polTick()}catch(_){}const OUT=ALT?new Map():null;let n=0;
+  for(const v of G.vehicles){if(!VEH[v.type].patrol||v.inc||v.status!==1||v.path.length||v.cover)continue;const h=homeOf(v);if(!h||h.off||stOut(h)||!patrolling(v))continue;
+    if(v.type==='POL'&&Math.random()<.1){v.inneT=G.t+(10+Math.random()*40)*60;v.inneWhy=RND(INNE);continue}
+    if((v.type==='BUSS'||v.type==='DOG')&&Math.random()<.25)continue;
+    if(OUT&&PATT(v)){const c=patCap(v.st),o=OUT.get(v.st)||0;if(o>=c)continue;OUT.set(v.st,o+1)}
+    let nd=TRAFT.has(v.type)?majPick():-1;if(nd<0){const d=sectorOf(v);if(!d)continue;const L=mainNear(d.x,d.y,1600).concat(homeNear(d.x,d.y,1600));nd=L.length?L[Math.floor(Math.random()*L.length)]:nearestNode(d.x,d.y)}
+    if(nd==null||nd<0||nd===h.node)continue;v.node=nd;v.x=NX[nd];v.y=NY[nd];v.hd=Math.random()*6.283;v.path=[];n++}
+  return n}
 function stTidy(){for(const s of G.stations){if(!s.orig)s.orig=s.name;if(s.name===s.orig)s.name=stShort(s.orig)}}
 function newGame(){
   const now=new Date();
@@ -1595,7 +1603,7 @@ function newGame(){
     const cf=CONTS[name];if(cf){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&isLV(v))v.cont=cf.def[v.name]||cf.list[0]}}
   for(const s of G.stations)s.orig=s.name;for(const v of G.vehicles)v.orig=v.name;G.seen=G.vehicles.map(v=>v.name);G.rcV=1;G.molV=1;G.posV=1;
   for(const v of G.vehicles)if((v.type==='TRAF'||v.type==='NBS')&&v.sty&&VSTYLE[v.sty]&&VSTYLE[v.sty].civil)v.civ=true;
-  stTidy();log('Pass påbörjat. Välkommen till larmcentralen i '+CITYN+'.');
+  stTidy();spreadPatrols();log('Pass påbörjat. Välkommen till larmcentralen i '+CITYN+'.');
 }
 function addStation(type,node,realName,approx){
   const d=districtOf(NX[node],NY[node]),same=G.stations.filter(s=>s.type===type&&s.d===d).length;
@@ -2547,7 +2555,7 @@ function polTick(){if(G.t<(G.polT||0))return;G.polT=G.t+60;G.yb=G.yb||{};
   // radiobilar, bussar och hundar går in på stationen ibland
   for(const v of G.vehicles){if(!['POL','BUSS','DOG'].includes(v.type)||v.inc||v.exer||homeOf(v).off)continue;
     if(v.inneT&&G.t>=v.inneT){v.inneT=0;v.inneWhy=null}
-    if(!v.inneT&&v.status===1&&Math.random()<.006){v.inneT=G.t+(20+Math.random()*70)*60;v.inneWhy=RND(INNE);goStation(v)}
+    if(!v.inneT&&v.status===1&&Math.random()<(v.type==='POL'?.004:.006)){v.inneT=G.t+(v.type==='POL'?10+Math.random()*40:20+Math.random()*70)*60;v.inneWhy=RND(INNE);goStation(v)}
     else if(v.inneT&&v.status===1&&!v.path.length&&!atBase(v))goStation(v)}
   exTick()}
 // ---- övningar ----
@@ -5295,7 +5303,7 @@ function stJob(v){const hs=THOSP(),pick=()=>hs[Math.floor(Math.random()*hs.lengt
 let patrolAcc=0;
 // hur många radiobilar/bussar per station som är ute på patrull samtidigt (övriga står inne och kan larmas från stationen)
 const PATT=v=>v.type==='POL'||v.type==='BUSS';
-function patCap(stId){const n=G.vehicles.filter(v=>v.st===stId&&PATT(v)&&!v.res).length,h=hourF(),f=2/3;return Math.max(1,Math.round(n*f))}
+function patCap(stId){const n=G.vehicles.filter(v=>v.st===stId&&PATT(v)&&!v.res).length,h=hourF(),f=.9;return Math.max(1,Math.round(n*f))}
 function patOutMap(){const m=new Map();for(const v of G.vehicles)if(PATT(v)&&!v.inc&&!v.cover&&(v.status===1||v.status===4)&&!atBase(v))m.set(v.st,(m.get(v.st)||0)+1);return m}
 function patAllowed(v,OUT){if(!PATT(v))return true;const cap=patCap(v.st),out=OUT.get(v.st)||0;
   if(atBase(v)){if(out<cap){OUT.set(v.st,out+1);return true}return false}
