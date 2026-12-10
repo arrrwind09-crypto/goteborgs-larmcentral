@@ -1984,7 +1984,7 @@ function bigSpawn(){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i));if(ac
   const wt=d=>{let o=0;for(const k of Object.keys(d.req))for(const t of ktypes(k))if(used.has(t)){o++;break}return Math.max(.05,d.w)*timeW(d)*Math.pow(.08,o)};
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   G.forceK=def.k;try{spawn()}finally{G.forceK=null}}
-function spawn(){if(lvtOn()&&!G.forceK){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length;if(act<4&&Math.random()<.4)lvtSpawn('only');return}if(G.bigMode&&!G.forceK){bigSpawn();return}if(!G.forceK&&(evSpawn()||lvtSpawn()))return;
+function spawn(){if(lvtOn()&&!G.forceK){const act=G.incidents.filter(i=>!i.rep&&i.k!=='standby').length;if(act<4)lvtSpawn('only');return}if(G.bigMode&&!G.forceK){bigSpawn();return}if(!G.forceK&&(evSpawn()||lvtSpawn()))return;
   const nBig=G.incidents.filter(i=>!i.rep&&isBig(INCK[i.k])).length,maxBig=(G.rate>=4?4:G.rate>=2?3:2)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
   const pool=INC.filter(d=>(G.forceK?d.k===G.forceK&&unlocked(d):unlocked(d)&&poiOk(d)&&(!isBig(d)||nBig<maxBig))&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
   const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.7:sz(d)>=4?.6:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
@@ -5580,6 +5580,7 @@ function step(dt){
     }
   }
   G.nextSpawn-=dt;
+  if(lvtOn()&&!G.bigMode){if(G.nextSpawn>0)return;const act=G.incidents.filter(i=>!i.rep&&i.k!=='standby').length;if(act<4)lvtSpawn('only');const a2=G.incidents.filter(i=>!i.rep&&i.k!=='standby').length,r=Math.max(.5,G.rate||1);G.nextSpawn=(a2===0?40+Math.random()*80:a2===1?120+Math.random()*180:a2<4?240+Math.random()*360:120)/r;return}
   if(G.nextSpawn<=0){const sz=areaScale(),av=availScale();if(G.incidents.length<Math.max(4,Math.round(30*sz)))spawn();G.nextSpawn=Math.max(20,240/(G.rate*DIURNAL[hourNow()]*sz*av)*-Math.log(1-Math.random()))}
 }
 let last=performance.now(),acc=0,saveAcc=0;
