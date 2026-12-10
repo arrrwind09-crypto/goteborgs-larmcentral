@@ -2061,6 +2061,13 @@ const orgOf=t=>{const c=CAT.find(c=>c[2].includes(t));return !c||c[0]==='rtj'?'f
 function leadOf(cat,types){if(cat==='pol')return'pol';if(cat==='med')return'med';
   if(cat==='car'){if(types.some(t=>orgOf(t)==='fire'))return'fire';if(types.some(t=>orgOf(t)==='pol'))return'pol';return'med'}return'fire'}
 const tPri=v=>v.type==='BUSS'?0:v.type==='POL'&&!v.civ?1:v.type==='POL'?2:v.type==='YB'?3:4;
+// sök efter person: patruller, hundar och polishelikopter rör sig runt i området i stället för att stå still
+const SEARCHT=new Set(['POL','YB','DOG','BUSS','TRAF','PHKP']);
+const isSearch=d=>!!d&&/försvunnen|saknad|jakt på|efterlyst|rymt|bortsprungen|sök efter/i.test(d.name)&&!/narkotika/i.test(d.name);
+function searchTick(){for(const inc of G.incidents){if(inc.rep||inc.ending||chaseOn(inc)||!isSearch(INCK[inc.k]))continue;
+  for(const v of G.vehicles){if(v.inc!==inc.id||v.status!==3||!SEARCHT.has(v.type)||v.path.length||G.t<(v.srchT||0))continue;v.srchT=G.t+20+Math.random()*40;
+    if(VEH[v.type].fly){const a=Math.random()*6.283,rr=200+Math.random()*500;flyTo(v,inc.bx+Math.cos(a)*rr,inc.by+Math.sin(a)*rr,inc.node);continue}
+    const L=homeNear(inc.bx,inc.by,900).concat(mainNear(inc.bx,inc.by,900));if(!L.length)continue;const n=L[Math.floor(Math.random()*L.length)];if(n===v.node)continue;v.park=null;reroute(v,n)}}}
 function isWaterRescue(d){return !!d&&(d.where==='water'||d.where==='ferry'||/vattnet|drunkn|genom isen|vid vatten/i.test(d.name))&&Object.keys(d.req).some(k=>k.split('|').some(t=>t==='DIVE'||t==='BOAT'))}
 function finish(inc){
   if(inc.rep)return;inc.ending=true;
@@ -3082,11 +3089,11 @@ function partTick(inc){if(inc.rep||inc.ending)return;
     const ready=on.filter(v=>orgOf(v.type)==='amb'&&G.t-v.onT>=inc.careT).sort((a,b)=>(b.type==='HKP')-(a.type==='HKP'));
     for(const v of ready){if(!inc.falsk&&(inc.pat||0)>0&&MEDT.includes(v.type)){inc.pat--;inc.ambGone=(inc.ambGone||0)+1;toHospital(v,inc);(inc.ePats=inc.ePats||[]).push({v:v.name,t:v.type,h:v.hosp,p:v.tprio});sideDirty=true}}
     if(inc.falsk||!((inc.pat||0)>0)){const rest=G.vehicles.filter(v=>v.inc===inc.id&&v.status===3&&orgOf(v.type)==='amb'&&G.t-v.onT>=inc.careT*.6);
-      for(const v of rest){if(STAYT.has(v.type))stayHere(v);else{radio(v,'leave');sendHome(v)}}
+      /* ambulanser utan patient stannar på platsen tills ärendet är klart eller du skickar hem dem */
       if(!G.vehicles.some(v=>v.inc===inc.id&&orgOf(v.type)==='amb')){inc.ambDone=true;sideDirty=true}}}
   if(leadOrg!=='fire'&&orgs.has('fire')&&!inc.fireDone){
     const fs=on.filter(v=>orgOf(v.type)==='fire');inc.fireT=inc.fireT||Math.min(def.dur*.55,(12+Math.random()*16)*60);const first=Math.min(...fs.map(v=>v.onT));
-    if(G.t-first>=inc.fireT){for(const v of fs)sendHome(v);inc.fireDone=true;radio(fs[0],'leave');sideDirty=true}}}
+    /* räddningstjänsten stannar tills ärendet är klart eller du skickar hem dem */}}
 // krav som redan är avklarade tas bort så att larmet inte ber om nya enheter
 function reqDone(inc,list){if(!inc.ambDone&&!inc.fireDone&&!inc.ambGone)return list;
   return list.map(r=>{const o=new Set(r.types.map(orgOf));if(o.size===1){const g=[...o][0];if(g==='amb'&&inc.ambDone||g==='fire'&&inc.fireDone)return null;if(g==='amb'&&inc.ambGone&&r.types.includes('AMB'))return{...r,n:Math.max(0,r.n-inc.ambGone)}}return r}).filter(r=>r&&r.n>0)}
@@ -5470,7 +5477,7 @@ function step(dt){
       if(em&&!emg(u)){v.ovtT=G.t+2.5;u.yieldT=G.t+2.5;if(al<6)v.fol=Math.min(v.fol,.85)}
       else v.fol=Math.min(v.fol,al<7?.15:al<11?.5:.8)}}}}
   for(const v of G.vehicles){if(VEH[v.type].fly)continue;const tgt=v.ovtT>G.t?-1.6:v.yieldT>G.t?3.1:1.7;if(v.lane===undefined)v.lane=1.7;v.lane+=(tgt-v.lane)*Math.min(1,dt*2.2);if(v.yieldT>G.t)v.fol=Math.min(v.fol||1,.55)}
-  for(const v of G.vehicles)moveVeh(v,dt);fuelTick(dt);
+  for(const v of G.vehicles)moveVeh(v,dt);searchTick();fuelTick(dt);
   patrolAcc+=dt;coverTick(dt);
   if(patrolAcc>(NN>60000?.6:NN>30000?.4:.25)){patrolAcc=0;let n=0;const OUT=ALT?patOutMap():null;for(const v of G.vehicles)if(v.status===1&&!v.path.length&&VEH[v.type].patrol&&(!homeOf(v).off||v.cover)&&(v.cover||!stOut(homeOf(v)))&&patrolling(v)&&n<8){if(OUT&&!v.cover&&!patAllowed(v,OUT))continue;patrol(v);n++}}
   // fordon på skadeplatsen rullar sakta fram till sin parkeringsplats
