@@ -599,7 +599,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
     <div class="stat"><small>Klockan</small><b id="clock">08:00</b></div>
     <div class="stat"><small>Arbetsläge</small><b id="modeB" title="Byt läge under Inställningar i intranätet">SOS Alarm</b></div>
     <div class="spacer"></div>
-    <label class="ratesel" title="Hur ofta nya larm kommer in. Påverkar inte spelhastigheten."><span class="segl">Larmtakt</span><select id="rateSel" aria-label="Larmtakt"><option value="0.25">Mycket lugnt</option><option value="0.5">Lugnt</option><option value="1" selected>Normalt</option><option value="2">Hektiskt</option><option value="4">Storlarm</option><option value="big">Större händelser</option><option value="lvt">Endast Landvetter</option></select></label>
+    <label class="ratesel" title="Hur ofta nya larm kommer in. Påverkar inte spelhastigheten."><span class="segl">Larmtakt</span><select id="rateSel" aria-label="Larmtakt"><option value="0.25">Mycket lugnt</option><option value="0.5">Lugnt</option><option value="1" selected>Normalt</option><option value="2">Hektiskt</option><option value="4">Storlarm</option><option value="big">Större händelser</option></select></label>
     <div class="seg" id="speed" aria-label="Spelhastighet"><span class="segl">Tid</span>
       <button data-sp="0">II</button><button data-sp="1" class="on">1×</button><button data-sp="3">3×</button><button data-sp="10">10×</button>
     </div>
@@ -796,7 +796,7 @@ window.__LCBOOT=function(main,layout){
       try{const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
         const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=await Promise.all(ids.map(id=>get('vg/'+id+'/vec.json').catch(()=>({}))));
         if(msg)msg.textContent='Sätter ihop vägnätet …';await new Promise(r=>setTimeout(r,30));
-        const M=vgMerge(ks,vs);window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
+        const M=vgMerge(ks,vs);if(opts.start==='lvt')M.cfg.key=(M.cfg.key||'vg')+'-lvt';window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
         const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL).';
       }catch(e){if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
@@ -808,6 +808,7 @@ window.__LCBOOT=function(main,layout){
     if(step==='start'){
       h+=`<h1>Larmcentralen</h1><p class="sub">Välj hur du vill spela.</p><div class="cards">
         <button class="card" data-go="career"><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp ännu en grannkommun i Västra Götalands län.</small></button>
+        <button class="card" data-go="landvetter"><b>Landvetter</b><small>Arbeta bara med larm på Göteborg Landvetter Airport. Kartan visar flygplatsen med omnejd, men du kan larma enheter från Härryda och grannkommunerna.</small></button>
         <button class="card" data-go="free"><b>Frispel</b><small>Välj själv vilka kommuner du vill ansvara för och vilket arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>`;
       if(adm)h+=`<div class="cards" style="margin-top:14px"><button class="card" data-go="halmstad"><b>Halmstad</b><small>Endast admin. Halmstads kommun i Halland, tills hela Västra Götaland är klart.</small></button></div>`;
       if(!document.getElementById('auth')&&window.__LCADMINS.length&&!adm)h+=`<div class="adm" style="max-width:320px"><b>Admin</b><br><input id="smU" placeholder="Användarnamn" autocomplete="username"><input id="smP" type="password" placeholder="Lösenord" autocomplete="current-password"><button data-go="adminlogin">Logga in</button><div class="msg" id="smA"></div></div>`;
@@ -854,6 +855,7 @@ window.__LCBOOT=function(main,layout){
       if(g==='career'||g==='free'){step=g;sel=new Set(g==='free'?ls.get('lc-free-kom',['1480']).filter(id=>K(id)):unlocked().slice(-1));render()}
       else if(g==='back'){step='start';sel=new Set();render()}
       else if(g==='halmstad')launch('halmstad',{start:'free'});
+      else if(g==='landvetter')launch('vg',{start:'lvt',mode:'SOS',kom:['1401','1480','1481','1402','1441','1443']});
       else if(g==='adminlogin')adminLogin();
       else if(g==='play'){const L=[...sel];if(step==='free')ls.set('lc-free-kom',L);const city=L.length>1?'vg':PLAY[L[0]];launch(city,{start:step,mode:step==='free'?mode:null,kom:L})}});
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();pick(e.target.dataset.k)}});
@@ -1982,7 +1984,7 @@ function bigSpawn(){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i));if(ac
   const wt=d=>{let o=0;for(const k of Object.keys(d.req))for(const t of ktypes(k))if(used.has(t)){o++;break}return Math.max(.05,d.w)*timeW(d)*Math.pow(.08,o)};
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   G.forceK=def.k;try{spawn()}finally{G.forceK=null}}
-function spawn(){if(G.lvtMode&&!G.forceK){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length;if(act<4&&Math.random()<.4)lvtSpawn('only');return}if(G.bigMode&&!G.forceK){bigSpawn();return}if(!G.forceK&&(evSpawn()||lvtSpawn()))return;
+function spawn(){if(lvtOn()&&!G.forceK){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length;if(act<4&&Math.random()<.4)lvtSpawn('only');return}if(G.bigMode&&!G.forceK){bigSpawn();return}if(!G.forceK&&(evSpawn()||lvtSpawn()))return;
   const nBig=G.incidents.filter(i=>!i.rep&&isBig(INCK[i.k])).length,maxBig=(G.rate>=4?4:G.rate>=2?3:2)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
   const pool=INC.filter(d=>(G.forceK?d.k===G.forceK&&unlocked(d):unlocked(d)&&poiOk(d)&&(!isBig(d)||nBig<maxBig))&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
   const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.7:sz(d)>=4?.6:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
@@ -2580,7 +2582,7 @@ function hsPlan(at){const pool=NIS_INC.map(d=>INCK[d.k]).filter(d=>d&&unlocked(d
   for(let k=0;k<12&&!g;k++){const c=buildInc(def);if(c&&(!ALT||!window.LC_VG||komAt(c.px,c.py)==='1480'||k>8)&&(ALT||inGbg(c.px,c.py)))g=c}if(!g)return null;
   const p={id:G.id++,k:def.k,t:at,g,done:0};(G.hs=G.hs||[]).push(p);
   log(`Polisen: Nationella insatsstyrkan planerar husrannsakan på ${g.addr}, ${g.dist} kl ${tod(at)} och kommer att begära förstärkning (${def.name.split('– ')[1]||'RI/FRI och patruller'}).`);sideDirty=true;return p}
-function hsTick(){if(G.lvtMode)return;const h=hourF();if(G.hsDay!==Math.floor((G.t0+G.t)/86400)){G.hsDay=Math.floor((G.t0+G.t)/86400);
+function hsTick(){if(lvtOn())return;const h=hourF();if(G.hsDay!==Math.floor((G.t0+G.t)/86400)){G.hsDay=Math.floor((G.t0+G.t)/86400);
     const base=G.t-((G.t0+G.t)%86400);const n=Math.random()<.55?1+(Math.random()<.2?1:0):0;
     for(let i=0;i<n;i++){const hh=Math.random()<.7?4.5+Math.random()*2.5:10+Math.random()*9;let at=base+hh*3600;if(at<G.t+3600)at+=86400;hsPlan(Math.round(at/60)*60)}}
   for(const p of G.hs||[]){if(p.done||G.t<p.t-20*60)continue;p.done=1;const def=INCK[p.k];if(!def)continue;
@@ -2724,7 +2726,7 @@ function reqOnArrive(v,inc){if(!inc||inc.reqd||inc.rep||inc.falsk||!myOrg(v))ret
   if(['POL','YB','BUSS','DOG'].includes(v.type)&&(cat==='pol'||cat==='car')&&inc.k!=='eventcover'){const p=reqChance(inc,['POL','YB','BUSS','DOG','INS'])*.09;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+20+Math.random()*90,inc:inc.id,v:v.id,type:cat==='car'||['pursuit','dogdrugs'].includes(inc.k)?'trafik':'person'})}
   else if(['AMB','LVA','NEO','PIV'].includes(v.type)&&cat==='med'){const p=reqChance(inc,['AMB','LVA','NEO','PIV','DOC','DIM','HKP','PLE'])*.1;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+30+Math.random()*120,inc:inc.id,v:v.id,type:'journal'})}}
 // patrullen stoppar själv ett fordon (trafikkontroll)
-function stopTick(){if(G.bigMode||G.lvtMode)return;if(G.t<(G.stopT||0))return;G.stopT=G.t+60;if(!myT('POL'))return;if(Math.random()>.05*G.rate)return;
+function stopTick(){if(G.bigMode||lvtOn())return;if(G.t<(G.stopT||0))return;G.stopT=G.t+60;if(!myT('POL'))return;if(Math.random()>.05*G.rate)return;
   const c=G.vehicles.filter(v=>v.type==='POL'&&v.status===1&&!v.inc&&v.path.length&&patrolling(v)&&free(v)&&NAMEOF[v.node]>=0&&OK[v.node]);if(!c.length)return;const v=RND(c),def=INCK.stop,n=v.node,g=nodeGeom(n);
   const inc=Object.assign(g,{bx:g.px,by:g.py,land:spotOk(NL[n]),addr:addrOf(n),dist:districtOf(NX[n],NY[n]),onRoad:true,id:G.id++,k:'stop',created:G.t,prio:3,trueP:3,pat:0,extra:{},call:`${v.name}: Trafikkontroll.`,progress:0,working:false,resp:0,fa:v.name});
   initVis(inc);G.incidents.push(inc);v.inc=inc.id;v.status=3;v.prio=3;v.path=[];inc.U={[v.name]:{t:v.type,d:G.t,a:G.t,civ:!!v.civ}};parkAt(v,inc);inc.reqd=1;
@@ -4890,7 +4892,7 @@ const WAVEONLY=new Set(['roofstorm','floodbase','floodroad','lightning']);
 {const o=wxWeights;wxWeights=function(){const w=o.apply(this,arguments),m=gameDate().getMonth(),h=hourF(),summer=m>=5&&m<=7,autumn=m>=8&&m<=10;w.skyfall=summer?.45:autumn?.3:0;w.aska=summer&&h>=11&&h<22?.6:0;return w}}
 {const o=wxTick;wxTick=function(){const old=G.wx&&G.wx.c,r=o.apply(this,arguments);const c=G.wx&&G.wx.c;if(c&&c!==old&&WAVE[c])waveStart(c);return r}}
 function waveStart(c,hrs){const W=WAVE[c];if(!W)return;const h=hrs||W.h[0]+Math.random()*(W.h[1]-W.h[0]);G.wave={c,until:G.t+h*3600,next:G.t+90};log(`Larmcentralen: Räkna med många larm under ${W.n} de närmaste timmarna.`)}
-function spawnForce(k){if(!INCK[k])return false;if(G.lvtMode)return false;if(G.bigMode&&!isBigEv(INCK[k]))return false;G.forceK=k;const n=G.incidents.length;try{spawn()}finally{G.forceK=null}return G.incidents.length>n||(G.calls||[]).length>0}
+function spawnForce(k){if(!INCK[k])return false;if(lvtOn())return false;if(G.bigMode&&!isBigEv(INCK[k]))return false;G.forceK=k;const n=G.incidents.length;try{spawn()}finally{G.forceK=null}return G.incidents.length>n||(G.calls||[]).length>0}
 {const o=timeW;timeW=function(d){if(G.forceK)return d.k===G.forceK?1:0;if(WAVEONLY.has(d.k))return 0;return o.apply(this,arguments)}}
 {const o=evSpawn;evSpawn=function(){if(G.forceK)return false;return o.apply(this,arguments)}}
 function waveTick(){const W=G.wave;if(!W)return;if(G.t>=W.until){log(WAVE[W.c].end);G.wave=null;return}
@@ -4997,7 +4999,9 @@ function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio
 new ResizeObserver(resize).observe(cv);
 const toWorld=(px,py)=>[(px-cw/2)/cam.z+cam.x,(py-ch/2)/cam.z+cam.y];
 const toScreen=(x,y)=>[(x-cam.x)*cam.z+cw/2,(y-cam.y)*cam.z+ch/2];
-function clampCam(){cam.x=Math.max(GBB[0],Math.min(GBB[2],cam.x));cam.y=Math.max(GBB[1],Math.min(GBB[3],cam.y))}
+const lvtC=()=>proj(57.6663,12.2900);
+function lvtOn(){return window.LC_START==='lvt'}
+function clampCam(){if(lvtOn()){const [lx,ly]=lvtC(),d=Math.hypot(cam.x-lx,cam.y-ly),R=8000;if(d>R){cam.x=lx+(cam.x-lx)/d*R;cam.y=ly+(cam.y-ly)/d*R}const zmin=Math.min(cw,ch)/(2*12000);if(cam.z<zmin)cam.z=zmin;return}cam.x=Math.max(GBB[0],Math.min(GBB[2],cam.x));cam.y=Math.max(GBB[1],Math.min(GBB[3],cam.y))}
 function zoomAt(px,py,f){const [wx,wy]=toWorld(px,py);cam.z=Math.max(ALT?.008:.03,Math.min(3,cam.z*f));cam.x=wx-(px-cw/2)/cam.z;cam.y=wy-(py-ch/2)/cam.z;clampCam()}
 
 // Bildlager: Sentinel-2 (reserv), Göteborgs Stads ortofoto 2025 i tre nivåer
@@ -5227,7 +5231,7 @@ function draw(now){
   if(ALT?(z<.2&&z>.008):(z<.3&&z>.04)){ctx.font='600 14px "Barlow Condensed", "Arial Narrow", sans-serif';ctx.textBaseline='middle';
     for(const d of (ALT&&CFG.labels?DIN.filter(d=>CFG.labels.includes(d.n)&&(z>.04||CFG.labels.indexOf(d.n)<CFG.labels.length*.5)):DIN)){const[sx,sy]=toScreen(d.x,d.y);if(sx>-80&&sx<cw+80&&sy>-20&&sy<ch+20){if(ALT){ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(d.n.toUpperCase(),sx,sy);ctx.fillStyle='rgba(40,52,58,.9)'}else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(d.n.toUpperCase(),sx+1,sy+1);ctx.fillStyle='rgba(235,242,244,.75)'};ctx.fillText(d.n.toUpperCase(),sx,sy)}}}
   drawRoads(ctx,z);drawCov(ctx,z);drawEx(ctx,z);
-  for(const s of G.stations){if(!mode().org.includes(s.type))continue;const [x,y]=toScreen(...stIconXY(s)),sel=intraOpen()&&IPS().page==='stationer'&&UI.st===s.id;
+  for(const s of G.stations){if(lvtOn()||!mode().org.includes(s.type))continue;const [x,y]=toScreen(...stIconXY(s)),sel=intraOpen()&&IPS().page==='stationer'&&UI.st===s.id;
     if(s.off>90||x<-40||x>cw+40||y<-40||y>ch+40)continue;if(!sel&&stOut(s))continue;if(s.type==='amb'&&!sel&&mode().org.includes('fire')&&coFire(s))continue;drawStationIcon(ctx,x,y,s.type,sel,1,s)}
   const hOut=h=>{if(h._out===undefined){const x=h.x,y=h.y;h._out=!inGbg(x,y)&&!inGbg(x+60,y)&&!inGbg(x-60,y)&&!inGbg(x,y+60)&&!inGbg(x,y-60)}return h._out};
   for(const h of HNODE){if(hOut(h))continue;const [x,y]=toScreen(NX[h.node],NY[h.node]);if(x<-40||x>cw+40||y<-40||y>ch+40)continue;drawHosp(ctx,x,y,24,h.name,cam.z)}
@@ -5285,6 +5289,7 @@ function draw(now){
   ctx.globalAlpha=1;
   vinfoTick(now);
   drawChase(ctx,z,now);
+  if(lvtOn()){const [lx,ly]=lvtC(),[cx,cy]=toScreen(lx,ly),rr=10000*cam.z;ctx.save();ctx.fillStyle='rgba(8,14,16,.9)';ctx.beginPath();ctx.rect(0,0,cw,ch);ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.fill('evenodd');ctx.strokeStyle='rgba(120,200,255,.5)';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.stroke();ctx.restore()}
   if(UI.build&&hover){const key=Math.round(hover[0]/8)+','+Math.round(hover[1]/8);if(key!==hoverKey){hoverKey=key;hoverNode=nearestNode(hover[0],hover[1])}
     if(hoverNode>=0){const b=BLD[UI.build],[x,y]=toScreen(NX[hoverNode],NY[hoverNode]);ctx.globalAlpha=.65;ctx.fillStyle=b.color;ctx.fillRect(x-10,y-10,20,20);ctx.globalAlpha=1;ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.strokeRect(x-14,y-14,28,28)}}
 }
@@ -5480,10 +5485,10 @@ const RATEN={0.25:'Mycket lugnt',0.5:'Lugnt',1:'Normalt',2:'Hektiskt',4:'Storlar
 let ASC={t:-1e9,v:1};function areaScale(){if(!ALT)return 1;if(G.t-ASC.t<300)return ASC.v;const n=G.vehicles.filter(v=>['FIRE','AMB','POL'].includes(v.type)&&!v.res&&!ownOut(v)&&!stOut(stById(v.st))).length;ASC={t:G.t,v:Math.max(.08,Math.min(1.4,n/80))};return ASC.v}
 // färre nya larm när få enheter är lediga
 function availScale(){const f=freeShare();return f<.25?.3:f<.4?.55:f<.55?.8:1}
-function syncRate(){const s=document.getElementById('rateSel');if(!s)return;const D=DIURNAL[hourNow()];for(const o of Array.from(s.options||[])){if(o.value==='big'){o.textContent='Större händelser · högst 3 samtidigt';continue}if(o.value==='lvt'){o.textContent='Endast Landvetter · flygplatslarm';continue}const r=+o.value;o.textContent=RATEN[r]+' · ca '+Math.max(1,Math.round(15*r*D*areaScale()))+' larm/h'}s.value=G.lvtMode?'lvt':G.bigMode?'big':String(G.rate)}
+function syncRate(){const s=document.getElementById('rateSel');if(!s)return;const D=DIURNAL[hourNow()];for(const o of Array.from(s.options||[])){if(o.value==='big'){o.textContent='Större händelser · högst 3 samtidigt';continue}if(o.value==='lvt'){o.textContent='Endast Landvetter · flygplatslarm';continue}const r=+o.value;o.textContent=RATEN[r]+' · ca '+Math.max(1,Math.round(15*r*D*areaScale()))+' larm/h'}s.value=G.bigMode?'big':String(G.rate)}
 setInterval(()=>{try{syncRate()}catch(_){}},60000);
-document.getElementById('rateSel').onchange=e=>{const big=e.target.value==='big',lvt=e.target.value==='lvt';G.bigMode=big?1:0;G.lvtMode=lvt?1:0;G.rate=big||lvt?1:+e.target.value;
-  if(lvt){const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st){flash('Landvetter finns inte i de valda kommunerna – välj Härryda för att spela på flygplatsen.');log('Larmcentralen: Läget Endast Landvetter kräver att Härryda är med.')}else{log('Larmcentralen: Läge Endast Landvetter – alla larm kommer från Göteborg Landvetter Airport.');try{const [x,y]=proj(57.6663,12.2900);cam.x=x;cam.y=y;cam.z=Math.max(cam.z,1.1)}catch(_){}}}if(big)log('Larmcentralen: Läge Större händelser – färre men större och särskilda händelser, som inte konkurrerar om samma specialresurser.');G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate();sideDirty=true};
+document.getElementById('rateSel').onchange=e=>{const big=e.target.value==='big',lvt=e.target.value==='lvt';G.bigMode=big?1:0;G.rate=big||lvt?1:+e.target.value;
+  if(false&&lvt){const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st){flash('Landvetter finns inte i de valda kommunerna – välj Härryda för att spela på flygplatsen.');log('Larmcentralen: Läget Endast Landvetter kräver att Härryda är med.')}else{log('Larmcentralen: Läge Endast Landvetter – alla larm kommer från Göteborg Landvetter Airport.');try{const [x,y]=proj(57.6663,12.2900);cam.x=x;cam.y=y;cam.z=Math.max(cam.z,1.1)}catch(_){}}}if(big)log('Larmcentralen: Läge Större händelser – färre men större och särskilda händelser, som inte konkurrerar om samma specialresurser.');G.nextSpawn=Math.min(G.nextSpawn,240/G.rate);syncRate();sideDirty=true};
 document.getElementById('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))};
 
 // ---------- Sjuktransporter (automatiska: mellan sjukhus, hem och till sjukhus) ----------
@@ -5612,7 +5617,8 @@ function start(data){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 setTimeout(()=>{try{if(ALT){const pw=Math.min(330,cw*.26),w=GBB[2]-GBB[0],h=GBB[3]-GBB[1],vw=Math.max(200,cw-2*pw),vh=Math.max(200,ch-60);cam.z=Math.max(.008,Math.min(.6,.92*Math.min(vw/w,vh/h)));cam.x=(GBB[0]+GBB[2])/2;cam.y=(GBB[1]+GBB[3])/2+30/cam.z}}catch(_){}
-try{if(window.LC_START==='career')careerStart();else if(window.LC_MODE&&MODES[window.LC_MODE]&&G.mode!==window.LC_MODE)setMode(window.LC_MODE)}catch(e){console.warn(e)}},400);
+try{G.lvtMode=window.LC_START==='lvt'?1:0;if(lvtOn()){const [x,y]=lvtC();cam.x=x;cam.y=y;cam.z=Math.min(cw,ch)/(2*10500);if(!G.lvtLog){G.lvtLog=1;log('Larmcentralen: Spelläge Landvetter – alla larm kommer från Göteborg Landvetter Airport. Du kan larma enheter från Härryda och grannkommunerna.')}}}catch(_){}
+  try{if(window.LC_START==='career')careerStart();else if(window.LC_MODE&&MODES[window.LC_MODE]&&G.mode!==window.LC_MODE)setMode(window.LC_MODE)}catch(e){console.warn(e)}},400);
 };
 
 const __LCLAYOUT=function(){
