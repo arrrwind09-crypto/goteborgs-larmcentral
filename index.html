@@ -1557,7 +1557,7 @@ function syncReal(){fixLbl();
   for(const [type,name,la,lo,approx,veh] of REAL){let s=G.stations.find(x=>x.orig===name||x.name===name);
     if(!s){const[x,y]=proj(la,lo);const n=stNode(approx,x,y,used);used.add(n);s=addStation(type,n,name,approx===1);s.orig=name;s.off=offOf(approx,x,y,n);if(CONTS[name])s.cont=CONTS[name].list.slice();newSt.push(name)}
     // sparade spel från före containrarna: ge stationen sin containerlista och lastväxlarna en container
-    if(s.cont&&CONTS[name]&&(G.contV||0)<1){const want={};for(const k of CONTS[name].list)want[k]=(want[k]||0)+1;const have={};for(const k of s.cont)have[k]=(have[k]||0)+1;for(const [k,n] of Object.entries(want))for(let i=(have[k]||0);i<n;i++){s.cont.push(k);contAdd=1}}
+    if(s.cont&&CONTS[name]){const want={};for(const k of CONTS[name].list)want[k]=(want[k]||0)+1;const have={};for(const k of s.cont)have[k]=(have[k]||0)+1;for(const [k,n] of Object.entries(want))for(let i=(have[k]||0);i<n;i++){s.cont.push(k);contAdd=1}}
     if(!s.cont&&CONTS[name]){const cf=CONTS[name];s.cont=cf.list.slice();contAdd=1;for(const v of G.vehicles)if(v.st===s.id&&isLV(v)&&!(v.cont&&cf.list.includes(v.cont)))v.cont=cf.def[v.orig||v.name]||cf.list.find(k=>contFree(s,k,v)>0)||cf.list[0]}
     for(const [t,sg,lb,res,sty] of veh){if(G.seen.includes(sg))continue;const v=addVehicle(s,t,sg,lb,res,sty);v.orig=sg;G.seen.push(sg);added++;if(t==='TANK'&&s.cont&&isLV(v))v.cont=(CONTS[name]&&CONTS[name].def[sg])||s.cont[0]}}
   if(ALT&&(G.stV||0)<1){const home=new Map();for(const r of REAL)for(const v of r[5])home.set(v[1],r[1]);let mvd=0;
@@ -4438,6 +4438,8 @@ INC2.push(
   {k:'schoolunc',name:'Elev medvetslös på skola',where:'school',prio:1,req:{AMB:1},dur:20*MIN,pat:1,w:.7,cat:'med',calls:['En elev har svimmat i matsalen och vaknar inte ordentligt.']},
   {k:'schoolintruder',name:'Obehörig person på skolgården',where:'school',prio:2,req:{POL:2},dur:30*MIN,w:.6,cat:'pol',calls:['Det står en okänd vuxen man på skolgården och pratar med barnen, han vägrar gå därifrån.']});
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
+// kemikalie- och explosionslarm var för vanliga – lägre vikt
+for(const d of INC)if(/kemikal|explosion|ammoniak|farligt gods|detonation|sprängladdning|pulver|kemisal|gasutsläpp|gasläcka|gasexplosion|handgranat|farligt föremål|ammunition/i.test(d.name)&&!d._chemW){d._chemW=1;d.w*=.35}
 // larm på Landvetter flygplats (när flygplatsen är med i spelet)
 function lvtSpawn(big){if(!ALT)return false;if(G.bigMode&&!big)return false;const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st)return false;
   const nF=G.stations.filter(s=>s.type==='fire'&&!stOut(s)).length;if(!big&&Math.random()>Math.min(.2,1.2/Math.max(1,nF)))return false;
