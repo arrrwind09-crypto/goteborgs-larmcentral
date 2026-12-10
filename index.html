@@ -1889,7 +1889,7 @@ function patrol(v){
 
 // ---------- Larm ----------
 // varje fordon räknas bara mot ett behov; de mest specifika behoven (t.ex. yttre befäl) fylls först
-function counts(inc){const asg={},arr={},mine=G.vehicles.filter(v=>v.inc===inc.id),uA=new Set(),uR=new Set();
+function counts(inc){const SB=isStandby(inc)?null:G.incidents.filter(i=>i.k==='standby'&&i.sbFor===inc.id).map(i=>i.id);const asg={},arr={},mine=G.vehicles.filter(v=>v.inc===inc.id||SB&&SB.length&&SB.includes(v.inc)),uA=new Set(),uR=new Set();
   for(const r of bySpec(reqOf(inc))){asg[r.k]=0;arr[r.k]=0;
     for(const v of mine){if(asg[r.k]>=r.n)break;if(uA.has(v.id)||!matches(v,r))continue;uA.add(v.id);asg[r.k]++}
     for(const v of mine){if(arr[r.k]>=r.n)break;if(v.status!==3||uR.has(v.id)||!matches(v,r))continue;uR.add(v.id);arr[r.k]++}}
@@ -2566,7 +2566,7 @@ function evSpawn(){const a=evActive().filter(e=>G.t>=e.from&&G.t<=e.to+1800);if(
   let n=-1;for(let k=0;k<40;k++){const c=POOL.any[Math.floor(Math.random()*POOL.any.length)];if(Math.hypot(NX[c]-e.x,NY[c]-e.y)<650){n=c;break}}if(n<0)n=nearestNode(e.x,e.y);
   const g=nodeGeom(n),inc=Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:addrOf(n)+' (vid '+e.n.replace(/^(Konsert|Fotbollsmatch|Hockeymatch|Mässa) (på|i) /,'')+')',dist:districtOf(NX[n],NY[n]),onRoad:false,id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
   inc.trueP=isFireK(def.k)?1:def.prio;if(G.selfPrio)inc.prio=0;initVis(inc);G.incidents.push(inc);log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}.`);afterSpawn(inc,def);beep();sideDirty=true;return true}
-function evHTML(){const L=(G.ev||[]).filter(e=>G.t<=e.to);if(!L.length)return '';return `<h3>Evenemang i dag</h3>`+L.map(e=>`<div class="card"><div class="hd"><b>${e.n}</b><span class="spacer"></span><span class="price">${tod(e.from)}–${tod(e.to)}</span></div><div class="muted">${e.v}. ${G.t>=e.from?'Pågår nu – fler larm i området och trängre vägar.':'Polisen begär förstärkt bevakning en timme innan.'}</div><div class="row"><button class="btn sm" data-sbev="${G.ev.indexOf(e)}">Upprätta beredskapsplats</button></div></div>`).join('')}
+function evHTML(){const L=(G.ev||[]).filter(e=>G.t<=e.to);if(!L.length)return '';return `<h3>Evenemang i dag</h3>`+L.map(e=>`<div class="card"><div class="hd"><b>${e.n}</b><span class="spacer"></span><span class="price">${tod(e.from)}–${tod(e.to)}</span></div><div class="muted">${e.v}. ${G.t>=e.from?'Pågår nu – fler larm i området och trängre vägar.':'Polisen begär förstärkt bevakning en timme innan.'}</div><div class="row"><button class="btn sm" data-sbev="${G.ev.indexOf(e)}">Upprätta brytpunkt</button></div></div>`).join('')}
 // ---- skiftbyte, personalbrist och övertid ----
 function shiftTick(){const idx=Math.floor((G.t0+G.t-7*3600)/43200);if(G.shIdx===undefined){G.shIdx=idx;return}if(idx===G.shIdx)return;G.shIdx=idx;const day=hourF()<12;
   let n=0;for(const v of G.vehicles){if(!['AMB','LVA','NEO','PIV'].includes(v.type)||v.res)continue;if(atBase(v)){if(Math.random()<.6){v.shiftT=G.t+(3+Math.random()*10)*60;n++}}else if(v.status>=2)v.ot=1}
@@ -2916,9 +2916,9 @@ function renderIntra(){const e=intraEl();if(!e||e.hidden)return;const P=IPS();co
   const b=document.getElementById('intraBtn');if(b)b.onclick=()=>{if(intraOpen())intraEl().hidden=true;else openIntra(null)}}}
 function reqCard(inc){const L=(G.reqs||[]).filter(q=>q.inc===inc.id);return L.map(q=>`<div class="note ask"><b>Förfrågan från ${q.who}:</b> ${q.text} <div class="row"><button class="btn sm" data-openreq>Öppna intranätet</button><span class="muted">${mmss(Math.max(0,q.due-G.t))} kvar</span></div></div>`).join('')}
 // ---- beredskap vid evenemang och större händelser ----
-function makeStandby(x,y,name,until,forInc){const n=nearestNode(x,y),g=nodeGeom(n);const inc=Object.assign(g,{bx:g.px+g.nx*14,by:g.py+g.ny*14,land:spotOk(NL[n]),addr:name,dist:districtOf(x,y),onRoad:false,id:G.id++,k:'standby',created:G.t,prio:3,trueP:3,pat:0,extra:{},call:'Beredskap: enheter står redo på platsen.',progress:0,working:false,until:until||0,sbFor:forInc||0});
-  initVis(inc);G.incidents.push(inc);log(`Larmcentralen: Beredskapsplats upprättad – ${name}. Skicka de enheter som ska stå redo.`);openInc(inc);sideDirty=true;return inc}
-function endStandby(inc,why){for(const v of G.vehicles)if(v.inc===inc.id){sendHome(v)}G.incidents=G.incidents.filter(x=>x!==inc);if(UI.inc===inc.id)UI.inc=null;log(`Larmcentralen: Beredskapen vid ${inc.addr} är avslutad${why?' ('+why+')':''}.`);sideDirty=true}
+function makeStandby(x,y,name,until,forInc){const n=nearestNode(x,y),g=nodeGeom(n);const inc=Object.assign(g,{bx:g.px+g.nx*14,by:g.py+g.ny*14,land:spotOk(NL[n]),addr:name,dist:districtOf(x,y),onRoad:false,id:G.id++,k:'standby',created:G.t,prio:3,trueP:3,pat:0,extra:{},call:'Brytpunkt: enheter står redo på platsen.',progress:0,working:false,until:until||0,sbFor:forInc||0});
+  initVis(inc);G.incidents.push(inc);log(`Larmcentralen: Brytpunkt upprättad – ${name}. Skicka de enheter som ska stå redo${forInc?' – de räknas mot larmets behov':''}.`);openInc(inc);sideDirty=true;return inc}
+function endStandby(inc,why){for(const v of G.vehicles)if(v.inc===inc.id){sendHome(v)}G.incidents=G.incidents.filter(x=>x!==inc);if(UI.inc===inc.id)UI.inc=null;log(`Larmcentralen: Brytpunkten ${inc.addr} är avslutad${why?' ('+why+')':''}.`);sideDirty=true}
 function standbyTick(inc){if(inc.until&&G.t>=inc.until)endStandby(inc,'evenemanget är slut');else if(inc.sbFor&&!incById(inc.sbFor))endStandby(inc,'händelsen är avslutad')}
 const isStandby=inc=>inc&&inc.k==='standby';
 
@@ -3001,7 +3001,7 @@ function schedItems(){const I=[],add=(cat,org,title,detail,from,to,open)=>{if(or
   if(G.exNext&&G.exNext>G.t&&G.exPlan)add('ovn',G.exPlan.org,'Planerad övning: '+G.exPlan.kd[0],exPlanTxt(G.exPlan),G.exNext,G.exNext+2*3600);
   for(const z of G.zones||[]){if(z.until)add('trafik',null,z.name,z.f>=100?'Avstängd för trafik':'Kö och trängsel',z.start||G.t,z.until)}
   if(G.brNext&&G.brNext>G.t){const h=((G.t0+G.brNext)%86400)/3600;if(h>=6&&h<22)add('trafik',null,'Hisingsbron öppnas (prognos)','Broöppning för fartyg, ca 10–15 min',G.brNext,G.brNext+15*60)}
-  for(const z of G.incidents.filter(i=>i.k==='standby'&&i.until))add('bered',null,z.addr,'Beredskapsplats',z.created,z.until);
+  for(const z of G.incidents.filter(i=>i.k==='standby'&&i.until))add('bered',null,z.addr,'Brytpunkt',z.created,z.until);
   for(const h of [7,19]){const t=nextAt(h);add('pers','amb',`Skiftbyte ${h===7?'dagpass':'nattpass'}`,'Ambulanserna kan larmas men kommer iväg någon minut senare under överlämningen',t,t+15*60)}
   {const t7=nextAt(7)-86400,t19=nextAt(19);const dag=G.vehicles.filter(v=>DAYV.has(v.orig||v.name)).map(v=>v.name);if(dag.length){const f=hourF()>=7&&hourF()<19?t7:nextAt(7),to=f+12*3600;add('pers','amb','Dagbilar i tjänst',dag.join(', ')+' · bemannade 07–19',f,to)}}
   add('vader',null,'Ny väderbedömning',`Nu: ${WXC[G.wx.c||'mulet'].n}, ${G.wx.fly?'flygväder':'flygförbud'}`,G.wx.next,G.wx.next+10*60);
@@ -5108,6 +5108,7 @@ document.getElementById('zin').onclick=()=>zoomAt(cw/2,ch/2,1.4);
 document.getElementById('zout').onclick=()=>zoomAt(cw/2,ch/2,1/1.4);
 let hoverNode=-1,hoverKey='';
 function clickMap(x,y){
+  if(UI.sbPlace){const i=incById(UI.sbPlace.inc);UI.sbPlace=null;cv.classList.remove('build');if(i){const n=nearestNode(x,y);makeStandby(x,y,'Brytpunkt '+(addrOf(n)||'')+' ('+INCK[i.k].name.toLowerCase()+')',0,i.id)}sideDirty=true;return}
   if(UI.move){const s=stById(UI.move),n=nearestNode(x,y,new Set(G.stations.filter(o=>o!==s).map(o=>o.node)));if(s&&n>=0){const old=s.node;
       s.node=n;for(const v of G.vehicles)if(homeOf(v)===s&&v.status===1&&!v.path.length&&!v.inc&&!v.exer){v.x=NX[n];v.y=NY[n];v.node=n}
       s.d=districtOf(NX[n],NY[n]);s.approx=false;log(`${s.name} flyttad till ${GR.names[NAMEOF[n]]||s.d}.`);stMoved(s)}
@@ -5340,7 +5341,7 @@ function renderInc(){
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
   <div><h2><span class="prio p${inc.prio}">${inc.prio?'Prio '+inc.prio:'Ej prioriterat'}</span>${def.name}</h2><div class="muted">${inc.addr}, ${inc.dist} · inkom för ${mmss(G.t-inc.created)} sedan${inc.resp!==undefined?' · första enhet framme efter '+mmss(inc.resp):''}${inc.pat&&!inc.falsk?' · '+inc.pat+' patient'+(inc.pat>1?'er':'')+' till sjukhus':''} · ${inc.land>=0?'helikopter kan landa i närheten':'ingen landningsplats för helikopter'}</div>${rkLine(inc)}</div>
   <div class="call">”${inc.call}”</div>${inc.desc||inc.opName?`<div class="note"><b>Din registrering:</b> ${esc(inc.opName||'')}${inc.desc?' – '+esc(inc.desc):''}</div>`:''}
-  ${inc.unc?`<div class="note"><b>Osäker position:</b> mobilposition med ca ${inc.unc.r} m osäkerhet. Enheterna får söka när de kommer fram. <button class="btn sm" data-callback>Ring tillbaka till inringaren</button></div>`:''}${dupHTML(inc)}${reqCard(inc)}${isStandby(inc)?'<div class="row"><button class="btn sm" data-endsb>Avsluta beredskapen</button><span class="muted">Enheterna här kan larmas vidare direkt.</span></div>':'<div class="row"><button class="btn sm" data-mksb title="Skapa en beredskapsplats i närheten där polis, räddningstjänst och ambulans kan stå redo">Upprätta beredskapsplats här</button></div>'}${dqHTML(inc)}${inc.ask?`<div class="note ask"><b>Anrop från ${inc.ask.who}:</b> ${inc.ask.text}<div class="row"><button class="btn sm" data-ask="1">${inc.ask.kind==='heli'?'Ja, skicka helikopter':'Ja, ordnar det'}</button><button class="btn sm" data-ask="0">${inc.ask.kind==='heli'?'Nej, ingen helikopter':'Nej'}</button></div></div>`:''}
+  ${inc.unc?`<div class="note"><b>Osäker position:</b> mobilposition med ca ${inc.unc.r} m osäkerhet. Enheterna får söka när de kommer fram. <button class="btn sm" data-callback>Ring tillbaka till inringaren</button></div>`:''}${dupHTML(inc)}${reqCard(inc)}${isStandby(inc)?'<div class="row"><button class="btn sm" data-endsb>Avsluta brytpunkten</button><span class="muted">Enheterna här kan larmas vidare direkt.</span></div>':'<div class="row"><button class="btn sm" data-mksb title="Skapa en brytpunkt i närheten där polis, räddningstjänst och ambulans kan stå redo">Brytpunkt här</button><button class="btn sm" data-placesb title="Klicka sedan på kartan där brytpunkten ska ligga">Välj plats för brytpunkt på kartan</button></div>'}${dqHTML(inc)}${inc.ask?`<div class="note ask"><b>Anrop från ${inc.ask.who}:</b> ${inc.ask.text}<div class="row"><button class="btn sm" data-ask="1">${inc.ask.kind==='heli'?'Ja, skicka helikopter':'Ja, ordnar det'}</button><button class="btn sm" data-ask="0">${inc.ask.kind==='heli'?'Nej, ingen helikopter':'Nej'}</button></div></div>`:''}
   ${!inc.prio?`<div class="note prioset"><b>Bedöm prioritet:</b><button class="btn sm" data-setp="1">Prio 1 – livshotande</button><button class="btn sm" data-setp="2">Prio 2 – brådskande</button><button class="btn sm" data-setp="3">Prio 3 – ej brådskande</button></div>`:''}
   ${inc.note?`<div class="note"><b>Lägesrapport:</b> ${inc.note}</div>`:''}
   <div class="chips">${chips}</div>
@@ -5406,11 +5407,12 @@ panel.addEventListener('change',onPanelChange);
 panel.addEventListener('input',e=>{if(e.target.id==='vq'){UI.q=e.target.value;sideDirty=true}});
 const onPanelClick=e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='OPTION')return;
-  const t=e.target.closest('[data-edit],[data-save],[data-cancel],[data-stname],[data-move],[data-row],[data-vtab],[data-sort],[data-addkey],[data-next],[data-showinc],[data-quick],[data-all],[data-add],[data-unsel],[data-clear],[data-gonext],[data-cat],[data-grp],[data-inc],[data-back],[data-auto],[data-go],[data-home],[data-st],[data-buy],[data-build],[data-reset],[data-del],[data-rate],[data-rep],[data-repback],[data-cv],[data-setp],[data-iopen],[data-endsb],[data-mksb],[data-sbev],[data-openreq],[data-callback],[data-merge],[data-ask],[data-dq],[data-newpass],[data-sugg],[data-selfp],[data-unpost]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-edit],[data-save],[data-cancel],[data-stname],[data-move],[data-row],[data-vtab],[data-sort],[data-addkey],[data-next],[data-showinc],[data-quick],[data-all],[data-add],[data-unsel],[data-clear],[data-gonext],[data-cat],[data-grp],[data-inc],[data-back],[data-auto],[data-go],[data-home],[data-st],[data-buy],[data-build],[data-reset],[data-del],[data-rate],[data-rep],[data-repback],[data-cv],[data-setp],[data-iopen],[data-endsb],[data-mksb],[data-placesb],[data-sbev],[data-openreq],[data-callback],[data-merge],[data-ask],[data-dq],[data-newpass],[data-sugg],[data-selfp],[data-unpost]');if(!t)return;const d=t.dataset;
   if(d.iopen){openIntra(d.iopen)}
   else if('endsb' in d){const i=incById(UI.inc);if(i)endStandby(i)}
-  else if('mksb' in d){const i=incById(UI.inc);if(i)makeStandby(i.bx+110,i.by+70,'Beredskap vid '+i.addr,0,i.id)}
-  else if(d.sbev!==undefined){const e=(G.ev||[])[+d.sbev];if(e)makeStandby(e.x+80,e.y+60,'Beredskap – '+e.n,e.to+1800)}
+  else if('placesb' in d){const i=incById(UI.inc);if(i){UI.sbPlace={inc:i.id};cv.classList.add('build');flash('Klicka på kartan där brytpunkten ska ligga.')}}
+   else if('mksb' in d){const i=incById(UI.inc);if(i)makeStandby(i.bx+110,i.by+70,'Brytpunkt vid '+i.addr,0,i.id)}
+  else if(d.sbev!==undefined){const e=(G.ev||[])[+d.sbev];if(e)makeStandby(e.x+80,e.y+60,'Brytpunkt – '+e.n,e.to+1800)}
   else if('openreq' in d){openIntra('req')}
   else if('callback' in d){callback(incById(UI.inc))}
   else if(d.merge){const a=incById(UI.inc),o=incById(+d.merge);if(a&&o)mergeInc(a,o)}
