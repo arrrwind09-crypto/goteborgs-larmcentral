@@ -1226,7 +1226,7 @@ const INCK=Object.fromEntries(INC.map(x=>[x.k,x]));
 const CNAME={ATV:'Skogsbrands-ATV',FORV:'Förorenat vatten',BAT:'Räddningsbåt (på lastväxlare)',VATTEN:'Vattencontainer',VATTEN_IND:'Vattencontainer industri',KEM:'Kemcontainer',RAS:'Ras- och tung räddning',SKUM_IND:'Skumcontainer industri',PUMP_IND:'Industripumpcontainer',PUMP_IND2:'Industripumpcontainer (förstärkt)',LEDN:'Ledningsstödscontainer',ROBOT_IND:'Släckningsrobot industri'};
 const CKEY={'C:VATTEN':['VATTEN','VATTEN_IND'],'C:KEM':['KEM'],'C:RAS':['RAS'],'C:SKUM':['SKUM_IND'],'C:PUMP':['PUMP_IND','PUMP_IND2'],'C:LEDN':['LEDN']};
 const CONTS=ALT?CFG.conts:{'Angereds brandstation':{list:['RAS','VATTEN','KEM'],def:{'2 51-1540':'VATTEN'}},
-  'Kungälvs brandstation':{list:['VATTEN','KEM','ATV','FORV','FORV','BAT'],def:{'2 51-7040':'VATTEN'}},'Mölndals brandstation':{list:['VATTEN','RAS'],def:{'2 51-1840':'VATTEN'}},'Öjersjö brandstation':{list:['VATTEN'],def:{'2 51-6140':'VATTEN'}},'Kortedala brandstation':{list:['KEM','VATTEN'],def:{'2 51-1440':'VATTEN'}},
+  'Kungälvs brandstation':{list:['VATTEN','KEM','RAS','ATV','FORV','FORV','BAT'],def:{'2 51-7040':'VATTEN'}},'Mölndals brandstation':{list:['VATTEN','RAS'],def:{'2 51-1840':'VATTEN'}},'Öjersjö brandstation':{list:['VATTEN'],def:{'2 51-6140':'VATTEN'}},'Kortedala brandstation':{list:['KEM','VATTEN'],def:{'2 51-1440':'VATTEN'}},
   'Lundby brandstation':{list:['KEM','VATTEN_IND'],def:{'2 51-1740':'VATTEN_IND'}},
   'Torslanda brandstation':{list:['VATTEN','PUMP_IND','PUMP_IND','PUMP_IND','ROBOT_IND','ROBOT_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND','SKUM_IND'],def:{'2 51-1640':'VATTEN','2 51-2640':'PUMP_IND'}},
   'Gårda brandstation':{list:['VATTEN','VATTEN','LEDN'],def:{'2 51-1240':'VATTEN','2 51-2240':'VATTEN'}},'Frölunda brandstation':{list:['VATTEN_IND'],def:{'2 51-1140':'VATTEN_IND'}}};
@@ -1556,6 +1556,7 @@ function syncReal(){fixLbl();
   for(const [type,name,la,lo,approx,veh] of REAL){let s=G.stations.find(x=>x.orig===name||x.name===name);
     if(!s){const[x,y]=proj(la,lo);const n=stNode(approx,x,y,used);used.add(n);s=addStation(type,n,name,approx===1);s.orig=name;s.off=offOf(approx,x,y,n);if(CONTS[name])s.cont=CONTS[name].list.slice();newSt.push(name)}
     // sparade spel från före containrarna: ge stationen sin containerlista och lastväxlarna en container
+    if(s.cont&&CONTS[name]&&(G.contV||0)<1){const want={};for(const k of CONTS[name].list)want[k]=(want[k]||0)+1;const have={};for(const k of s.cont)have[k]=(have[k]||0)+1;for(const [k,n] of Object.entries(want))for(let i=(have[k]||0);i<n;i++){s.cont.push(k);contAdd=1}}
     if(!s.cont&&CONTS[name]){const cf=CONTS[name];s.cont=cf.list.slice();contAdd=1;for(const v of G.vehicles)if(v.st===s.id&&isLV(v)&&!(v.cont&&cf.list.includes(v.cont)))v.cont=cf.def[v.orig||v.name]||cf.list.find(k=>contFree(s,k,v)>0)||cf.list[0]}
     for(const [t,sg,lb,res,sty] of veh){if(G.seen.includes(sg))continue;const v=addVehicle(s,t,sg,lb,res,sty);v.orig=sg;G.seen.push(sg);added++;if(t==='TANK'&&s.cont&&isLV(v))v.cont=(CONTS[name]&&CONTS[name].def[sg])||s.cont[0]}}
   if(ALT&&(G.stV||0)<1){const home=new Map();for(const r of REAL)for(const v of r[5])home.set(v[1],r[1]);let mvd=0;
@@ -1574,7 +1575,7 @@ function syncReal(){fixLbl();
     // alla civila IGV får en modell efter fördelningen (ersätter tidigare Amarok)
     const cp=G.vehicles.filter(v=>v.type==='POL'&&v.civ).sort((a,c)=>hs(a)-hs(c));cp.forEach((v,i)=>{const m=pick(i,cp.length);v.sty=m[0];v.label='IGV civil ('+m[1]+')'});
     G.civV=3;G.civDone=1;const nc=G.vehicles.filter(v=>v.civ).length;log(`Larmcentralen: ${nc} polisfordon kör civilt.`)}
-  if(contAdd)log('Larmcentralen: containrar finns nu på stationerna. Byt container på lastväxlaren under Enheter när den står hemma.');
+  G.contV=1;if(contAdd)log('Larmcentralen: containrar finns nu på stationerna. Byt container på lastväxlaren under Enheter när den står hemma.');
   if((G.fixV||0)<1){
     for(const s of G.stations){const cf=CONTS[s.orig||s.name];if(cf&&s.cont&&s.cont.slice().sort().join()!==cf.list.slice().sort().join()){s.cont=cf.list.slice();for(const v of G.vehicles)if(v.st===s.id&&isLV(v)&&!cf.list.includes(v.cont))v.cont=cf.def[v.orig||v.name]||cf.list[0]}}
     for(const v of G.vehicles){const sg=v.orig||v.name;if(RESFIX.has(sg)&&!v.res){v.res=true;v.label='Reservsläckbil'}}
