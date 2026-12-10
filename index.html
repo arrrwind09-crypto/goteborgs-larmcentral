@@ -1073,9 +1073,9 @@ const INC=[
   {k:'riot',name:'Oroligheter',where:'bld',prio:1,req:{POL:3,'BUSS|SPT':2,YB:1,PRIL:1},dur:90*MIN,w:.7,calls:['Ett stort gäng kastar sten mot bilar och bränner däck.'],esc:[{p:.3,text:'Flera bilar har satts i brand.',add:{FIRE:2,CMD:1}}]},
   {k:'shoot',name:'Skottlossning',where:'bld',prio:1,req:{POL:4,YB:1,INS:2,DOG:1,AMB:2,'DOC|DIM|HKP':1,PLE:1},dur:120*MIN,pat:2,w:.4,calls:['Jag hörde flera skott, en person ligger på marken!']},
   {k:'gas',name:'Gasläcka',where:'res',prio:1,req:{FIRE:2,CMD:1,POL:1},dur:50*MIN,w:2,calls:['Det luktar starkt av gas i trapphuset.'],esc:[{p:.4,falsk:true,text:'Ingen gaskoncentration uppmätt, sannolikt avloppslukt.'}]},
-  {k:'water',name:'Person i vattnet',where:'water',prio:1,req:{FIRE:1,DIVE:1,BOAT:1,AMB:1},dur:60*MIN,pat:1,w:1.5,calls:['Någon har ramlat i vattnet vid kajen och syns inte längre!','En person har gått genom isen!']},
+  {k:'water',name:'Person i vattnet',where:'water',prio:1,req:{FIRE:1,DIVE:1,BOAT:1,AMB:1},dur:60*MIN,pat:1,w:1.5,calls:['Någon har ramlat i vattnet och syns inte längre!','En person har gått genom isen!']},
   {k:'boat',name:'Båt i sjönöd',where:'water',prio:2,req:{BOAT:1,FIRE:1,CMD:1},dur:60*MIN,w:1,calls:['En segelbåt har fått motorstopp och driver mot klipporna.']},
-  {k:'oil',name:'Utsläpp i vatten',where:'water',prio:2,req:{FIRE:1,'C:KEM':1,BOAT:1},dur:90*MIN,w:1,calls:['Det flyter en stor oljefläck i vattnet vid kajen.']},
+  {k:'oil',name:'Utsläpp i vatten',where:'water',prio:2,req:{FIRE:1,'C:KEM':1,BOAT:1},dur:90*MIN,w:1,calls:['Det flyter en stor oljefläck i vattnet.']},
   {k:'villa',name:'Villabrand',where:'house',prio:1,req:{FIRE:2,'C:VATTEN':1,CMD:1,AMB:1},dur:90*MIN,pat:.3,w:2,calls:['Det brinner i ett hus, lågorna syns från taket!'],esc:[{p:.25,text:'Fullt utvecklad brand, risk för spridning till granntomten.',add:{FIRE:1,'C:VATTEN':1,RIL:1}}],spread:{after:10*MIN,text:'Branden har slagit igenom taket.',add:{FIRE:1,LADDER:1}}},
   {k:'apt',name:'Lägenhetsbrand',where:'apt',prio:1,req:{FIRE:2,LADDER:1,CMD:1,AMB:1},dur:75*MIN,pat:.5,w:2,calls:['Det ryker ur ett fönster på femte våningen, folk står på balkongen.'],esc:[{p:.3,text:'Rökfyllt trapphus, personer kvar i lägenheter ovanför.',add:{LADDER:1,RIL:1,AMB:1},pat:1}],spread:{after:10*MIN,text:'Branden har spridit sig till lägenheten ovanför.',add:{FIRE:1}}},
   {k:'bigfire',name:'Brand i flerbostadshus',where:'apt',prio:1,req:{FIRE:4,LADDER:2,CMD:1,RIL:1,AMB:2,PLE:1,POL:2},dur:150*MIN,pat:2,w:.4,calls:['Det brinner i flera lägenheter, trapphuset är fullt av rök och folk är instängda!']},
@@ -1125,7 +1125,7 @@ const INC=[
   {k:'barricade',name:'Barrikaderad person med vapen',where:'apt',prio:1,req:{POL:3,INS:3,PRIL:1,YB:1,DOG:1},see:['INS'],dur:150*MIN,w:.2,calls:['En man har låst in sig i lägenheten och skjuter genom dörren.']},
   {k:'raid',name:'Tillslag mot narkotikalager',where:'indb',prio:2,req:{INS:3,POL:2,DOG:1,PRIL:1},see:['INS','PRIL'],dur:120*MIN,w:.2,calls:['Planerat tillslag: insatsstyrkan ska gå in i en lagerlokal.']},
   {k:'demo',name:'Demonstration',where:'square',prio:2,req:{PRIL:1,'BUSS|SPT':2,YB:1,POL:2},see:['PRIL','BUSS'],dur:120*MIN,w:.3,calls:['En demonstration med flera hundra deltagare samlas på torget, motdemonstranter är på väg.']},
-  {k:'carwater',name:'Bil i vattnet',where:'water',prio:1,req:{FIRE:1,DIVE:1,BOAT:1,POL:1,AMB:1},see:['DIVE','BOAT'],dur:70*MIN,pat:1,w:.4,calls:['En bil har kört ner i vattnet vid kajen, någon sitter kvar i den!']},
+  {k:'carwater',name:'Bil i vattnet',where:'water',prio:1,req:{FIRE:1,DIVE:1,BOAT:1,POL:1,AMB:1},see:['DIVE','BOAT'],dur:70*MIN,pat:1,w:.4,calls:['En bil har kört ner i vattnet, någon sitter kvar i den!']},
   {k:'smokesearch',name:'Rök i skogen, spaning',where:'forest',prio:1,req:{FIRE:1,UAS:1},see:['UAS'],dur:40*MIN,w:.8,calls:['Det ryker någonstans i skogen men vi ser inte var.']},
   {k:'bomb',name:'Misstänkt farligt föremål',where:'crowd',prio:1,req:{POL:3,YB:1,NBS:2,FIRE:1},see:['NBS'],dur:90*MIN,w:.3,calls:['Det står en övergiven väska med sladdar vid entrén.'],esc:[{p:.6,falsk:true,text:'Väskan innehöll bara kläder.'}]},
   {k:'dizzy',name:'Yrsel',where:'res',prio:3,req:{'AMB|LVA':1},dur:20*MIN,pat:.5,w:3,calls:['Min man blir yr när han reser sig och har svårt att gå.'],esc:[{p:.4,falsk:true,text:'Har druckit för lite i värmen, mår bättre. Ingen transport.'}]},
@@ -1149,7 +1149,7 @@ const INC=[
   {k:'fireworks',name:'Fyrverkeriskada',where:'square',prio:1,req:{AMB:1},dur:25*MIN,pat:1,w:4,calls:['En raket har exploderat i handen på min kompis!','Ett barn har fått en smällare i ansiktet.']},
   {k:'heatstroke',name:'Värmeslag',where:'crowd',prio:2,req:{AMB:1},dur:20*MIN,pat:.7,w:2,calls:['En äldre man har svimmat i värmen och är varm och förvirrad.']},
   {k:'hypo',name:'Nedkyld person',where:'bld',prio:1,req:{AMB:1,POL:1},dur:25*MIN,pat:1,w:1,calls:['En man ligger utomhus och är iskall, han svarar knappt.']},
-  {k:'ammonia',name:'Ammoniaklarm i ishall',where:'biz',prio:1,req:{FIRE:2,'C:KEM':1,CBRN:1,CMD:1,AMB:1},dur:90*MIN,w:.5,calls:['Automatlarm: ammoniakgivaren i ishallens kylmaskinrum har löst ut.','Personal i idrottshallen: det luktar stickande i maskinrummet och ammoniaklarmet tjuter.'],esc:[{p:.55,falsk:true,text:'Fel på ammoniakgivaren, inga förhöjda halter vid mätning. Återställer larmet.'},{p:.15,text:'Ammoniakläckage bekräftat, flera personer har andningsbesvär.',add:{AMB:2,PLE:1,RIL:1,POL:1},pat:2}]},
+  {k:'ammonia',name:'Ammoniaklarm i kylanläggning',where:'biz',prio:1,req:{FIRE:2,'C:KEM':1,CBRN:1,CMD:1,AMB:1},dur:90*MIN,w:.5,calls:['Automatlarm: ammoniakgivaren i ishallens kylmaskinrum har löst ut.','Personal i idrottshallen: det luktar stickande i maskinrummet och ammoniaklarmet tjuter.'],esc:[{p:.55,falsk:true,text:'Fel på ammoniakgivaren, inga förhöjda halter vid mätning. Återställer larmet.'},{p:.15,text:'Ammoniakläckage bekräftat, flera personer har andningsbesvär.',add:{AMB:2,PLE:1,RIL:1,POL:1},pat:2}]},
   {k:'powder',name:'Misstänkt farligt pulver',where:'biz',prio:2,req:{FIRE:1,POL:2,CBRN:1},see:['CBRN'],dur:70*MIN,w:.25,calls:['Ett brev med vitt pulver har öppnats på kontoret, två personer har fått det på händerna.'],esc:[{p:.8,falsk:true,text:'Indikeringen visar ett ofarligt ämne, troligen bakpulver.'}]},
   {k:'eventcover',name:'Evenemangsbevakning',where:'crowd',prio:3,req:{POL:3,BUSS:1,YB:1},see:['POL','BUSS','YB'],dur:30*MIN,w:0,calls:['Bevakning av evenemang.']},
   {k:'stop',name:'Trafikkontroll',where:'road',prio:3,req:{POL:1},dur:15*MIN,w:0,calls:['Trafikkontroll.']},
@@ -1241,7 +1241,8 @@ const CAPN={FIRE:'släckbil',LADDER:'höjdfordon',TANK:'tankbil/lastväxlare',CM
 const reqName=r=>{const s=CAPN[r.k]||r.types.map(t=>VEH[t].name.replace(/ \(.*\)/,'')).join(' eller ');return s[0].toUpperCase()+s.slice(1)};
 const STATUS={1:'Ledig på station',2:'Utlarmad',3:'Framme',4:'Ledig, på väg till station',5:'Transport till sjukhus',6:'Överlämnar på sjukhus',7:'Transport till polisstation',8:'Inskrivning i arresten'};
 // krav för ett pågående ärende = grundkrav + tillägg från lägesrapporter
-function reqOf(inc){const m=Object.assign({},INCK[inc.k].req);if(ALT&&m.CMD&&!isBig(INCK[inc.k]))delete m.CMD;for(const [k,n] of Object.entries(inc.extra||{}))m[k]=(m[k]||0)+n;if(!G.wx.fly)for(const k of Object.keys(m)){const P=k.split('|'),fl=P.filter(t=>t==='PHKP'||t==='NIH');if(!fl.length)continue;const n=m[k],rest=P.filter(t=>!fl.includes(t));delete m[k];if(rest.length){const k2=rest.join('|');m[k2]=(m[k2]||0)+n}}if(ALT&&window.LC_VG){if(inc._kom===undefined)inc._kom=komAt(inc.px,inc.py)||'';if(inc._kom!=='1480')for(const k of Object.keys(m))if(k.split('|').some(t=>t==='DOC'||t==='PLE'))delete m[k]}return reqDone(inc,Object.entries(m).filter(([k,n])=>n>0).map(([k,n])=>({k,types:ktypes(k),n})))}
+function reqOf(inc){const m=Object.assign({},INCK[inc.k].req);if(ALT&&m.CMD&&!isBig(INCK[inc.k]))delete m.CMD;for(const [k,n] of Object.entries(inc.extra||{}))m[k]=(m[k]||0)+n;if(m.YB&&G.vehicles.some(v=>v.inc===inc.id&&v.type==='PRIL'))delete m.YB;
+  if(!G.wx.fly)for(const k of Object.keys(m)){const P=k.split('|'),fl=P.filter(t=>t==='PHKP'||t==='NIH');if(!fl.length)continue;const n=m[k],rest=P.filter(t=>!fl.includes(t));delete m[k];if(rest.length){const k2=rest.join('|');m[k2]=(m[k2]||0)+n}}if(ALT&&window.LC_VG){if(inc._kom===undefined)inc._kom=komAt(inc.px,inc.py)||'';if(inc._kom!=='1480')for(const k of Object.keys(m))if(k.split('|').some(t=>t==='DOC'||t==='PLE'))delete m[k]}return reqDone(inc,Object.entries(m).filter(([k,n])=>n>0).map(([k,n])=>({k,types:ktypes(k),n})))}
 const HOSP=ALT?CFG.hosp:[['Sahlgrenska',57.68273,11.96132],['Östra sjukhuset',57.72067,12.05153]];
 
 // ---------- Fordonsikoner ovanifrån (front åt +x) ----------
@@ -1596,7 +1597,7 @@ function spreadPatrols(){try{polTick()}catch(_){}const OUT=ALT?new Map():null;le
     if((v.type==='BUSS'||v.type==='DOG')&&Math.random()<.25)continue;
     if(OUT&&PATT(v)){const c=patCap(v.st),o=OUT.get(v.st)||0;if(o>=c)continue;OUT.set(v.st,o+1)}
     let nd=TRAFT.has(v.type)?majPick():-1;if(nd<0){const d=sectorOf(v);if(!d)continue;const L=mainNear(d.x,d.y,1600).concat(homeNear(d.x,d.y,1600));nd=L.length?L[Math.floor(Math.random()*L.length)]:nearestNode(d.x,d.y)}
-    if(nd==null||nd<0)continue;if(!OK[nd])nd=nearestNode(NX[nd],NY[nd]);if(nd<0||nd===h.node)continue;v.node=nd;v.x=NX[nd];v.y=NY[nd];v.hd=Math.random()*6.283;v.path=[];try{patrol(v)}catch(_){}n++}
+    if(nd==null||nd<0)continue;if(!OK[nd])nd=nearestNode(NX[nd],NY[nd]);if(nd<0||nd===h.node)continue;const o0=[v.node,v.x,v.y];v.node=nd;v.x=NX[nd];v.y=NY[nd];v.hd=Math.random()*6.283;v.path=[];try{patrol(v)}catch(_){}if(v.path.length<=1&&v.node!==h.node){[v.node,v.x,v.y]=o0;v.path=[];continue}n++}
   return n}
 function stTidy(){for(const s of G.stations){if(/Arlanda/.test(stNm(s)||''))s.off=4900;if(!s.orig)s.orig=s.name;if(s.name===s.orig)s.name=stShort(s.orig)}}
 function newGame(){
@@ -1883,6 +1884,7 @@ function patrol(v){
   // målet gick inte att nå (t.ex. bortom en färja): välj ett annat mål i närheten direkt i stället för att stå still
   for(let k=0;k<5&&v.path.length<=1;k++){const L=homeNear(v.x,v.y,1200).concat(mainNear(v.x,v.y,1500));if(!L.length)break;const c=L[Math.floor(Math.random()*L.length)];if(c!==v.node)reroute(v,c)}
   if(v.path.length<=1&&!OK[v.node]){const nn=nearestNode(v.x,v.y);if(nn>=0&&nn!==v.node){v.node=nn;v.x=NX[nn];v.y=NY[nn];reroute(v,n)}}
+  if(v.path.length<=1){const h=homeOf(v);if(h&&h.node!==v.node){reroute(v,h.node);if(v.path.length<=1){v.node=h.node;v.x=NX[h.node];v.y=NY[h.node];v.path=[]}}}
 }
 
 // ---------- Larm ----------
@@ -4392,13 +4394,13 @@ const INC2=[
   {k:'schoolfire',name:'Brand i skola',where:'school',prio:1,req:{FIRE:3,LADDER:1,CMD:1,AMB:1,POL:1},dur:120*MIN,w:.5,cat:'fire',calls:['Det brinner i skolans matsal, vi utrymmer hela skolan!','Det kommer svart rök ur taket på skolan, alla elever är inte ute.']},
   {k:'nursingfire',name:'Brand på äldreboende',where:'apt',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:3,PLE:1},dur:140*MIN,pat:2,w:.35,cat:'fire',calls:['Det brinner på äldreboendet, många boende kan inte gå själva!','Brandlarmet går och det ryker kraftigt i korridoren på avdelning 3.']},
   {k:'gasexpl',name:'Gasexplosion i flerbostadshus',where:'apt',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:3,PLE:1,POL:2},dur:180*MIN,pat:3,w:.2,cat:'fire',calls:['Det small jättehögt, en hel vägg har rasat ut och det brinner!','Det har exploderat i trapphuset, fönster har blåst ut och folk skriker.']},
-  {k:'shipfire',name:'Brand ombord på fartyg',where:'water',prio:1,req:{FIRE:3,BOAT:1,CMD:1,RIL:1,AMB:1},dur:180*MIN,w:.25,cat:'fire',calls:['Det brinner ombord på ett fartyg vid kajen, besättningen har gått i land.','Det kommer rök ur maskinrummet på en färja vid terminalen.']},
+  {k:'shipfire',name:'Brand ombord på fartyg',where:'port',prio:1,req:{FIRE:3,BOAT:1,CMD:1,RIL:1,AMB:1},dur:180*MIN,w:.25,cat:'fire',calls:['Det brinner ombord på ett fartyg vid kajen, besättningen har gått i land.','Det kommer rök ur maskinrummet på ett fartyg i hamnen.']},
   {k:'indexpl',name:'Explosion i industrilokal',where:'indb',prio:1,req:{FIRE:3,CMD:1,RIL:1,AMB:3,PLE:1,POL:2},dur:180*MIN,pat:3,w:.2,cat:'fire',calls:['Det har exploderat i fabriken, flera arbetare är skadade!','En kraftig smäll i verkstaden, taket har delvis rasat och det brinner.']},
   {k:'knifecrowd',name:'Knivattack i folkmassa',where:'crowd',prio:1,req:{POL:4,YB:1,AMB:3,PLE:1,'DOC|DIM|HKP':1},see:['DOC|DIM|HKP'],dur:120*MIN,pat:3,w:.2,cat:'pol',calls:['En man springer runt med en kniv och har huggit flera personer!','Det har varit en knivattack, tre personer ligger och blöder!']},
   {k:'riot',name:'Upplopp med stenkastning',where:'night',prio:1,req:{POL:5,'BUSS|SPT':2,YB:1,FIRE:1},dur:150*MIN,w:.3,cat:'pol',calls:['Ett stort gäng kastar sten mot bilar och har satt eld på en container.','Det är upplopp, ungdomar kastar sten mot bussarna och det brinner i soptunnor.']},
   {k:'chemtruck',name:'Tankbil med farligt gods har vält',where:'road',prio:1,req:{FIRE:3,'C:KEM':1,CBRN:1,CMD:1,RIL:1,AMB:1,POL:2},dur:200*MIN,w:.2,cat:'hazard',calls:['En tankbil har vält på motorvägen, det läcker och luktar starkt kemiskt!','En lastbil med orangea skyltar har kört av vägen och det läcker vätska.']},
   {k:'mallfire',name:'Brand i köpcentrum',where:'crowd',prio:1,req:{FIRE:3,LADDER:1,CMD:1,RIL:1,AMB:1,POL:2},dur:150*MIN,w:.25,cat:'fire',calls:['Det brinner i en butik i köpcentret, hela gallerian fylls med rök!','Brandlarmet går i köpcentret och det ryker ur ventilationen, massor av folk.']},
-  {k:'ferryground',name:'Passagerarfartyg på grund',where:'water',prio:1,req:{BOAT:1,DIVE:1,FIRE:2,CMD:1,AMB:2,POL:1},dur:160*MIN,pat:1,w:.15,cat:'water',calls:['Skärgårdsbåten har gått på grund, den lutar och det är många passagerare ombord.']},
+  {k:'ferryground',name:'Passagerarfartyg på grund',where:'water',prio:1,req:{BOAT:1,DIVE:1,FIRE:2,CMD:1,AMB:2,POL:1},dur:160*MIN,pat:1,w:.15,cat:'water',calls:['En passagerarbåt har gått på grund, den lutar och det är många passagerare ombord.']},
   {k:'massfood',name:'Matförgiftning, många sjuka',where:'school',prio:1,req:{AMB:4,PLE:1,'DOC|DIM|HKP':1,POL:1},see:['DOC|DIM|HKP'],dur:100*MIN,pat:3,w:.25,cat:'med',calls:['Ett tjugotal elever har kräkts och mår väldigt dåligt efter lunchen.','Många barn på förskolan har plötsligt blivit sjuka med kramper och kräkningar.']},
   {k:'scaffold',name:'Byggnadsställning har rasat',where:'bld',prio:1,req:{FIRE:3,CMD:1,RIL:1,AMB:3,PLE:1,POL:1},dur:150*MIN,pat:2,w:.2,cat:'hazard',calls:['En byggnadsställning har rasat över trottoaren, folk ligger under den!']},
   {k:'stormdamage',name:'Stormskador, träd över vägar och ledningar',where:'forest',prio:2,req:{FIRE:3,CMD:1,POL:2},dur:180*MIN,w:.3,cat:'tree',calls:['Flera träd har blåst ner över vägen och en elledning ligger på marken.']},
@@ -4459,6 +4461,7 @@ INC2.push(
   {k:'schoolintruder',name:'Obehörig person på skolgården',where:'school',prio:2,req:{POL:2},dur:30*MIN,w:.6,cat:'pol',calls:['Det står en okänd vuxen man på skolgården och pratar med barnen, han vägrar gå därifrån.']});
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
 // kemikalie- och explosionslarm var för vanliga – lägre vikt
+for(const d of INC)if(/ammoniak/i.test(d.name)&&!d._amW){d._amW=1;d.w*=.3}
 for(const d of INC)if(/kemikal|explosion|ammoniak|farligt gods|detonation|sprängladdning|pulver|kemisal|gasutsläpp|gasläcka|gasexplosion|handgranat|farligt föremål|ammunition/i.test(d.name)&&!d._chemW){d._chemW=1;d.w*=.35}
 // larm på Landvetter flygplats (när flygplatsen är med i spelet)
 function lvtSpawn(big){if(!ALT)return false;if(G.bigMode&&!big)return false;const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st)return false;
