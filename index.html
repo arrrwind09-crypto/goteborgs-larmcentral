@@ -4506,11 +4506,16 @@ for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
 for(const d of INC)if(/ammoniak/i.test(d.name)&&!d._amW){d._amW=1;d.w*=.3}
 for(const d of INC)if(/kemikal|explosion|ammoniak|farligt gods|detonation|sprängladdning|pulver|kemisal|gasutsläpp|gasläcka|gasexplosion|handgranat|farligt föremål|ammunition/i.test(d.name)&&!d._chemW){d._chemW=1;d.w*=.35}
 // larm på Landvetter flygplats (när flygplatsen är med i spelet)
+// vägpunkter vid flygplatsen: plattan/gaterna (taxibanor och flygplatsens servicevägar nära terminalen) och terminalens framsida
+let LVTN=null;function lvtNodes(){if(LVTN)return LVTN;const [tx,ty]=proj(57.66813,12.29422);const air=[],land=[];
+  for(let n=0;n<NN;n++){if(!OK[n])continue;const d=Math.hypot(NX[n]-tx,NY[n]-ty);if(d>700)continue;let a=false,l=false;for(let k=deg[n];k<deg[n+1];k++){const nm=GR.names[EN[ADJ[k]]]||'';if(/Taxibana/.test(nm))a=true;else if(/Flygplatsvägen|Terminal/i.test(nm))l=true}
+    if(a&&d<550)air.push(n);else if(l&&d<220)land.push(n)}
+  if(!land.length){let b=-1,bd=1e18;for(let n=0;n<NN;n++){if(!OK[n])continue;const d=Math.hypot(NX[n]-tx,NY[n]-ty);if(d<bd){bd=d;b=n}}if(b>=0)land.push(b)}if(!air.length)air.push(...land);LVTN={air,land};return LVTN}
 function lvtSpawn(big){if(!ALT)return false;if(G.bigMode&&!big)return false;const st=G.stations.find(s=>(isAirFire(s)||isGrans(s))&&!stOut(s));if(!st)return false;
   const nF=G.stations.filter(s=>s.type==='fire'&&!stOut(s)).length;if(!big&&Math.random()>Math.min(.2,1.2/Math.max(1,nF)))return false;
   const pool=LVT_INC.map(d=>INCK[d.k]).filter(d=>d&&unlocked(d)&&timeW(d)>0&&(big!==true||['lvtsapo','lvtarrive','lvtgate','lvtbomb','lvtobj','lvtpdv'].includes(d.k)));if(!pool.length)return false;let r=Math.random()*pool.reduce((a,d)=>a+d.lw,0),def=pool[0];for(const d of pool){r-=d.lw;if(r<=0){def=d;break}}
-  const [x,y]=proj(57.66813,12.29422);let n=-1;for(let k=0;k<60;k++){const c=POOL.any[Math.floor(Math.random()*POOL.any.length)];if(Math.hypot(NX[c]-x,NY[c]-y)<500){n=c;break}}if(n<0)n=nearestNode(x,y);
-  const where=RND(['terminalen','avgångshallen','ankomsthallen','incheckningen','gate '+(10+Math.floor(Math.random()*30))]);
+  const AIRK=['lvtplane','lvtdrunk','lvtgate','lvtarrive'].includes(def.k),P=lvtNodes(),L=AIRK?P.air:P.land;let n=L.length?L[Math.floor(Math.random()*L.length)]:-1;if(n<0){const [x,y]=proj(57.66813,12.29422);n=nearestNode(x,y)}
+  const where=AIRK?'gate '+(10+Math.floor(Math.random()*30)):RND(['terminalen','avgångshallen','ankomsthallen','incheckningen','säkerhetskontrollen']);
   const g=nodeGeom(n),inc=Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:'Göteborg Landvetter Airport, '+where,dist:districtOf(NX[n],NY[n]),onRoad:false,id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
   inc.trueP=isFireK(def.k)?1:def.prio;if(G.selfPrio)inc.prio=0;initVis(inc);G.incidents.push(inc);log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}.`);afterSpawn(inc,def);beep();sideDirty=true;return true}
 // skum och pump finns i alla vattenförande fordon – inga skum- eller pumpcontainrar behövs
