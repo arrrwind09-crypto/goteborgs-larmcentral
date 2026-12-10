@@ -773,7 +773,7 @@ window.__LCBOOT=function(main,layout){
   const allowed=()=>{const c=career();return c.done?49:1+c.lvl};
   const unlocked=()=>ls.get('gbg-career-kom',[]);
   // ---- start av spelet ----
-  const launch=async(city,opts)=>{
+  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
     const msg=el&&el.querySelector('.msg');
     window.LC_VG=VG;window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
     if(city==='halmstad'){if(msg)msg.textContent='Laddar kartan över Halmstad kommun …';
@@ -791,7 +791,7 @@ window.__LCBOOT=function(main,layout){
         const M=vgMerge(ks,vs,extra);window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
         const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL). Satellitbild: Esri, Maxar, Earthstar Geographics.';
-      }catch(e){if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
+      }catch(e){window.__lcLaunched=false;try{document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=false;b.style.pointerEvents='';b.style.opacity=''})}catch(_){}if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
     if(city==='vg'){const ids=opts.kom||[];if(msg)msg.textContent='Laddar kartan över '+ids.map(id=>K(id).n).join(', ')+' …';
       try{const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
         const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=await Promise.all(ids.map(id=>get('vg/'+id+'/vec.json').catch(()=>({}))));
@@ -799,7 +799,7 @@ window.__LCBOOT=function(main,layout){
         const M=vgMerge(ks,vs);if(opts.start==='lvt')M.cfg.key=(M.cfg.key||'vg')+'-lvt';window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
         const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL).';
-      }catch(e){if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
+      }catch(e){window.__lcLaunched=false;try{document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=false;b.style.pointerEvents='';b.style.opacity=''})}catch(_){}if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
     try{localStorage.setItem('lc-city',city)}catch(_){}
     window.LC_CITY=city;if(el)el.remove();main();layout()};
   // ---- vy ----
@@ -875,7 +875,7 @@ window.__LCBOOT=function(main,layout){
 };
 </script>
 <script>
-const __LCMAIN=function(){
+const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
 'use strict';
 const ALT=!!window.LC_CITY&&window.LC_CITY!=='goteborg',HAL=window.LC_CITY==='halmstad',CFG=window.LC_CFG||{},CITYN=ALT?(CFG.name||'Halmstad'):'Göteborg';
 // ---------- Vägnät (OpenStreetMap, Storgöteborg) ----------
