@@ -2614,14 +2614,14 @@ function makeReq(inc,v,type){const R=G.reqs||(G.reqs=[]);const q={id:G.id++,inc:
 // sannolikheten styrs av hur många enheter som är på plats: ensam patrull ber oftast larmcentralen, flera enheter slår själva
 function reqChance(inc,types){const n=G.vehicles.filter(v=>v.inc===inc.id&&types.includes(v.type)).length;return n<=1?.65:n===2?.38:n===3?.2:.08}
 function reqOnArrive(v,inc){if(!inc||inc.reqd||inc.rep||inc.falsk||!myOrg(v))return;const cat=INCCAT[inc.k];
-  if(['POL','YB','BUSS','DOG'].includes(v.type)&&(cat==='pol'||cat==='car')&&inc.k!=='eventcover'){const p=reqChance(inc,['POL','YB','BUSS','DOG','INS'])*.25;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+20+Math.random()*90,inc:inc.id,v:v.id,type:cat==='car'||['pursuit','dogdrugs'].includes(inc.k)?'trafik':'person'})}
-  else if(['AMB','LVA','NEO','PIV'].includes(v.type)&&cat==='med'){const p=reqChance(inc,['AMB','LVA','NEO','PIV','DOC','DIM','HKP','PLE'])*.3;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+30+Math.random()*120,inc:inc.id,v:v.id,type:'journal'})}}
+  if(['POL','YB','BUSS','DOG'].includes(v.type)&&(cat==='pol'||cat==='car')&&inc.k!=='eventcover'){const p=reqChance(inc,['POL','YB','BUSS','DOG','INS'])*.09;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+20+Math.random()*90,inc:inc.id,v:v.id,type:cat==='car'||['pursuit','dogdrugs'].includes(inc.k)?'trafik':'person'})}
+  else if(['AMB','LVA','NEO','PIV'].includes(v.type)&&cat==='med'){const p=reqChance(inc,['AMB','LVA','NEO','PIV','DOC','DIM','HKP','PLE'])*.1;inc.reqd=1;if(Math.random()<p)(G.reqQ=G.reqQ||[]).push({t:G.t+30+Math.random()*120,inc:inc.id,v:v.id,type:'journal'})}}
 // patrullen stoppar själv ett fordon (trafikkontroll)
 function stopTick(){if(G.t<(G.stopT||0))return;G.stopT=G.t+60;if(!myT('POL'))return;if(Math.random()>.05*G.rate)return;
   const c=G.vehicles.filter(v=>v.type==='POL'&&v.status===1&&!v.inc&&v.path.length&&patrolling(v)&&free(v)&&NAMEOF[v.node]>=0&&OK[v.node]);if(!c.length)return;const v=RND(c),def=INCK.stop,n=v.node,g=nodeGeom(n);
   const inc=Object.assign(g,{bx:g.px,by:g.py,land:spotOk(NL[n]),addr:addrOf(n),dist:districtOf(NX[n],NY[n]),onRoad:true,id:G.id++,k:'stop',created:G.t,prio:3,trueP:3,pat:0,extra:{},call:`${v.name}: Trafikkontroll.`,progress:0,working:false,resp:0,fa:v.name});
   initVis(inc);G.incidents.push(inc);v.inc=inc.id;v.status=3;v.prio=3;v.path=[];inc.U={[v.name]:{t:v.type,d:G.t,a:G.t,civ:!!v.civ}};parkAt(v,inc);inc.reqd=1;
-  log(`${v.name}: Gör en trafikkontroll på ${inc.addr}.`);if(Math.random()<.75)(G.reqQ=G.reqQ||[]).push({t:G.t+25+Math.random()*60,inc:inc.id,v:v.id,type:'trafik'});sideDirty=true}
+  log(`${v.name}: Gör en trafikkontroll på ${inc.addr}.`);if(Math.random()<.3)(G.reqQ=G.reqQ||[]).push({t:G.t+25+Math.random()*60,inc:inc.id,v:v.id,type:'trafik'});sideDirty=true}
 function reqTick(){stopTick();if(G.lateQ&&G.lateQ.length){const due=G.lateQ.filter(q=>G.t>=q.t);G.lateQ=G.lateQ.filter(q=>G.t<q.t);for(const q of due)log(q.txt)}
   if(G.reqQ&&G.reqQ.length){const due=G.reqQ.filter(q=>G.t>=q.t);G.reqQ=G.reqQ.filter(q=>G.t<q.t);for(const q of due){const inc=incById(q.inc),v=vById(q.v);if(inc&&v&&!inc.rep&&v.inc===inc.id)makeReq(inc,v,q.type)}}
   for(const q of [...(G.reqs||[])]){if(G.t>=q.due){G.reqs=G.reqs.filter(x=>x!==q);const inc=incById(q.inc);if(inc&&!inc.rep){inc.extraDur=(inc.extraDur||0)+240;(inc.notes=inc.notes||[]).push([G.t,q.who,'Larmcentralen hann inte svara, enheten gjorde slagningen själv.'])}
