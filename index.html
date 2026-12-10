@@ -5001,7 +5001,7 @@ const toWorld=(px,py)=>[(px-cw/2)/cam.z+cam.x,(py-ch/2)/cam.z+cam.y];
 const toScreen=(x,y)=>[(x-cam.x)*cam.z+cw/2,(y-cam.y)*cam.z+ch/2];
 const lvtC=()=>proj(57.6663,12.2900);
 function lvtOn(){return window.LC_START==='lvt'}
-function clampCam(){if(lvtOn()){const [lx,ly]=lvtC(),d=Math.hypot(cam.x-lx,cam.y-ly),R=8000;if(d>R){cam.x=lx+(cam.x-lx)/d*R;cam.y=ly+(cam.y-ly)/d*R}const zmin=Math.min(cw,ch)/(2*12000);if(cam.z<zmin)cam.z=zmin;return}cam.x=Math.max(GBB[0],Math.min(GBB[2],cam.x));cam.y=Math.max(GBB[1],Math.min(GBB[3],cam.y))}
+function clampCam(){if(lvtOn()){const [lx,ly]=lvtC(),d=Math.hypot(cam.x-lx,cam.y-ly),R=8000;if(d>R){cam.x=lx+(cam.x-lx)/d*R;cam.y=ly+(cam.y-ly)/d*R}const zmin=Math.max(cw,ch)/(2*13000);if(cam.z<zmin)cam.z=zmin;return}cam.x=Math.max(GBB[0],Math.min(GBB[2],cam.x));cam.y=Math.max(GBB[1],Math.min(GBB[3],cam.y))}
 function zoomAt(px,py,f){const [wx,wy]=toWorld(px,py);cam.z=Math.max(ALT?.008:.03,Math.min(3,cam.z*f));cam.x=wx-(px-cw/2)/cam.z;cam.y=wy-(py-ch/2)/cam.z;clampCam()}
 
 // Bildlager: Sentinel-2 (reserv), Göteborgs Stads ortofoto 2025 i tre nivåer
@@ -5231,7 +5231,7 @@ function draw(now){
   if(ALT?(z<.2&&z>.008):(z<.3&&z>.04)){ctx.font='600 14px "Barlow Condensed", "Arial Narrow", sans-serif';ctx.textBaseline='middle';
     for(const d of (ALT&&CFG.labels?DIN.filter(d=>CFG.labels.includes(d.n)&&(z>.04||CFG.labels.indexOf(d.n)<CFG.labels.length*.5)):DIN)){const[sx,sy]=toScreen(d.x,d.y);if(sx>-80&&sx<cw+80&&sy>-20&&sy<ch+20){if(ALT){ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(d.n.toUpperCase(),sx,sy);ctx.fillStyle='rgba(40,52,58,.9)'}else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(d.n.toUpperCase(),sx+1,sy+1);ctx.fillStyle='rgba(235,242,244,.75)'};ctx.fillText(d.n.toUpperCase(),sx,sy)}}}
   drawRoads(ctx,z);drawCov(ctx,z);drawEx(ctx,z);
-  for(const s of G.stations){if(lvtOn()||!mode().org.includes(s.type))continue;const [x,y]=toScreen(...stIconXY(s)),sel=intraOpen()&&IPS().page==='stationer'&&UI.st===s.id;
+  for(const s of G.stations){if(!mode().org.includes(s.type))continue;if(lvtOn()&&!(isAirFire(s)||isGrans(s)))continue;const [x,y]=toScreen(...stIconXY(s)),sel=intraOpen()&&IPS().page==='stationer'&&UI.st===s.id;
     if(s.off>90||x<-40||x>cw+40||y<-40||y>ch+40)continue;if(!sel&&stOut(s))continue;if(s.type==='amb'&&!sel&&mode().org.includes('fire')&&coFire(s))continue;drawStationIcon(ctx,x,y,s.type,sel,1,s)}
   const hOut=h=>{if(h._out===undefined){const x=h.x,y=h.y;h._out=!inGbg(x,y)&&!inGbg(x+60,y)&&!inGbg(x-60,y)&&!inGbg(x,y+60)&&!inGbg(x,y-60)}return h._out};
   for(const h of HNODE){if(hOut(h))continue;const [x,y]=toScreen(NX[h.node],NY[h.node]);if(x<-40||x>cw+40||y<-40||y>ch+40)continue;drawHosp(ctx,x,y,24,h.name,cam.z)}
@@ -5289,7 +5289,7 @@ function draw(now){
   ctx.globalAlpha=1;
   vinfoTick(now);
   drawChase(ctx,z,now);
-  if(lvtOn()){const [lx,ly]=lvtC(),[cx,cy]=toScreen(lx,ly),rr=10000*cam.z;ctx.save();ctx.fillStyle='rgba(8,14,16,.9)';ctx.beginPath();ctx.rect(0,0,cw,ch);ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.fill('evenodd');ctx.strokeStyle='rgba(120,200,255,.5)';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  if(lvtOn()){const [lx,ly]=lvtC(),[cx,cy]=toScreen(lx,ly),rr=10000*cam.z;ctx.save();const gr=ctx.createRadialGradient(cx,cy,rr*.72,cx,cy,rr*1.12);gr.addColorStop(0,'rgba(15,26,29,0)');gr.addColorStop(.55,'rgba(15,26,29,.55)');gr.addColorStop(1,'rgba(15,26,29,.97)');ctx.fillStyle=gr;ctx.fillRect(0,0,cw,ch);ctx.restore()}
   if(UI.build&&hover){const key=Math.round(hover[0]/8)+','+Math.round(hover[1]/8);if(key!==hoverKey){hoverKey=key;hoverNode=nearestNode(hover[0],hover[1])}
     if(hoverNode>=0){const b=BLD[UI.build],[x,y]=toScreen(NX[hoverNode],NY[hoverNode]);ctx.globalAlpha=.65;ctx.fillStyle=b.color;ctx.fillRect(x-10,y-10,20,20);ctx.globalAlpha=1;ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.strokeRect(x-14,y-14,28,28)}}
 }
@@ -5617,7 +5617,7 @@ function start(data){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 setTimeout(()=>{try{if(ALT){const pw=Math.min(330,cw*.26),w=GBB[2]-GBB[0],h=GBB[3]-GBB[1],vw=Math.max(200,cw-2*pw),vh=Math.max(200,ch-60);cam.z=Math.max(.008,Math.min(.6,.92*Math.min(vw/w,vh/h)));cam.x=(GBB[0]+GBB[2])/2;cam.y=(GBB[1]+GBB[3])/2+30/cam.z}}catch(_){}
-try{G.lvtMode=window.LC_START==='lvt'?1:0;if(lvtOn()){const [x,y]=lvtC();cam.x=x;cam.y=y;cam.z=Math.min(cw,ch)/(2*10500);if(!G.lvtLog){G.lvtLog=1;log('Larmcentralen: Spelläge Landvetter – alla larm kommer från Göteborg Landvetter Airport. Du kan larma enheter från Härryda och grannkommunerna.')}}}catch(_){}
+try{G.lvtMode=window.LC_START==='lvt'?1:0;if(lvtOn()){const [x,y]=lvtC();cam.x=x;cam.y=y;cam.z=Math.max(cw,ch)/(2*9000);if(!G.lvtLog){G.lvtLog=1;log('Larmcentralen: Spelläge Landvetter – alla larm kommer från Göteborg Landvetter Airport. Du kan larma enheter från Härryda och grannkommunerna.')}}}catch(_){}
   try{if(window.LC_START==='career')careerStart();else if(window.LC_MODE&&MODES[window.LC_MODE]&&G.mode!==window.LC_MODE)setMode(window.LC_MODE)}catch(e){console.warn(e)}},400);
 };
 
