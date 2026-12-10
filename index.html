@@ -1968,7 +1968,7 @@ function spawn(){if(evSpawn()||lvtSpawn())return;
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   const inc=Object.assign(buildInc(def),{id:G.id++,k:def.k,created:G.t,prio:isFireK(def.k)?1:def.prio,pat:def.pat?Math.floor(def.pat+Math.random()):0,extra:{},call:def.calls[Math.floor(Math.random()*def.calls.length)],progress:0,working:false});
   inc.trueP=isFireK(def.k)?1:def.prio;if(G.selfPrio)inc.prio=0;
-  initVis(inc);G.incidents.push(inc);if(def.k==='pursuit')startChase(inc);afterSpawn(inc,def);
+  initVis(inc);G.incidents.push(inc);if(def.k==='pursuit'||def.k==='insstop'||def.k==='insstopgang')startChase(inc);afterSpawn(inc,def);
   log(G.selfPrio?`Nytt ärende, ej prioriterat: ${def.name} – ${inc.addr}, ${inc.dist}.`:`Nytt ärende (prio ${def.prio}): ${def.name} – ${inc.addr}, ${inc.dist}.`);
   beep();sideDirty=true;
 }
@@ -2364,7 +2364,8 @@ function chaseRoute(ch){
   // nödväg: närmaste granne
   const p=pathTo(ch.node,POOL.any[Math.floor(Math.random()*POOL.any.length)]);ch.path=p.length?smooth(p,ch.x,ch.y):[]}
 function chaseTarget(ch){for(const p of ch.path)if(p[2]>=0)return p[2];return ch.node}
-function startChase(inc){inc.chase={x:inc.px,y:inc.py,node:inc.node,hd:0,v:14+Math.random()*4.5,path:[],t:0,km:0,contact:null,lastClose:G.t,logT:G.t+30,done:false,rt:0};chaseRoute(inc.chase)}
+function startChase(inc){const op=inc.k==='insstop'||inc.k==='insstopgang';inc.chase={x:inc.px,y:inc.py,node:inc.node,hd:0,v:op?11+Math.random()*3:14+Math.random()*4.5,path:[],t:0,km:0,contact:null,lastClose:G.t,logT:G.t+30,done:false,rt:0};
+  if(op){const d=INCK[inc.k];inc.chase.op=1;inc.chase.n=inc.k==='insstopgang'?3+(Math.random()<.5?1:0):1;inc.chase.need=Object.entries(d.req).filter(([k])=>k!=='PHKP').reduce((a,[,n])=>a+n,0)}chaseRoute(inc.chase)}
 function chaseFollow(v,inc){const ch=inc.chase,tn=chaseTarget(ch);
   if(VEH[v.type].fly){flyTo(v,ch.x+Math.cos(ch.hd)*-60,ch.y+Math.sin(ch.hd)*-60,tn);return}
   if(v.node!==tn)reroute(v,tn);if(!v.path.length)v.path=[[ch.x-Math.cos(ch.hd)*14,ch.y-Math.sin(ch.hd)*14,-1,1]]}
@@ -2382,19 +2383,25 @@ function chaseTick(inc,dt){const ch=inc.chase;ch.t+=dt;
   for(const v of mine){if(v.wait&&G.t<v.wait)continue;const dd=Math.hypot(v.x-ch.x,v.y-ch.y);if(VEH[v.type].fly){if(dd<400)heli=true;continue}
     if(dd<70){close++;first=first||v;if(inc.U&&inc.U[v.name]&&!inc.U[v.name].a)inc.U[v.name].a=G.t}}
   if(heli&&!ch.heliLog){ch.heliLog=1;log(`Polisflyget: Har ögonkontakt med det flyende fordonet över ${inc.dist}, följer med värmekamera.`)}
-  if(close){ch.lastClose=G.t;if(!ch.contact){ch.contact=G.t;if(inc.resp===undefined)firstArrival(inc,first);log(`${first.name}: Har kontakt med fordonet på ${inc.addr}, följer efter med blåljus och siren.`)}}
-  if(ch.contact&&G.t>=ch.logT){ch.logT=G.t+40+Math.random()*35;const u=first||mine.find(v=>!VEH[v.type].fly);if(u)log(RND([`${u.name}: Följer efter, nu ${inc.addr} i ${inc.dist}, hög hastighet.`,`${u.name}: Fordonet fortsätter på ${inc.addr} mot ${districtOf(NX[ch.dest]||ch.x,NY[ch.dest]||ch.y)}, kör mot rött.`,`${u.name}: Vi ligger bakom, ${inc.addr}. Föraren kör om i hög fart.`,`${u.name}: Passerar ${inc.dist}, fordonet kör vårdslöst bland annan trafik.`]))}
+  if(close){ch.lastClose=G.t;if(!ch.contact){ch.contact=G.t;if(inc.resp===undefined)firstArrival(inc,first);log(ch.op?`${first.name}: Har ögonkontakt med ${ch.n>1?'kolonnen':'fordonet'} på ${inc.addr}, följer diskret efter utan blåljus.`:`${first.name}: Har kontakt med fordonet på ${inc.addr}, följer efter med blåljus och siren.`)}}
+  if(ch.op&&ch.contact&&G.t>=ch.logT){ch.logT=G.t+45+Math.random()*35;const u=first||mine.find(v=>!VEH[v.type].fly);if(u)log(RND([`${u.name}: Ligger bakom ${ch.n>1?'kolonnen':'fordonet'} på ${inc.addr}, de verkar inte ha märkt oss. ${close} av ${ch.need} enheter på plats.`,`${u.name}: Följer efter i ${inc.dist}, väntar på resten av enheterna innan vi går in.`]))}
+  else if(ch.contact&&G.t>=ch.logT){ch.logT=G.t+40+Math.random()*35;const u=first||mine.find(v=>!VEH[v.type].fly);if(u)log(RND([`${u.name}: Följer efter, nu ${inc.addr} i ${inc.dist}, hög hastighet.`,`${u.name}: Fordonet fortsätter på ${inc.addr} mot ${districtOf(NX[ch.dest]||ch.x,NY[ch.dest]||ch.y)}, kör mot rött.`,`${u.name}: Vi ligger bakom, ${inc.addr}. Föraren kör om i hög fart.`,`${u.name}: Passerar ${inc.dist}, fordonet kör vårdslöst bland annan trafik.`]))}
   // slut på jakten
   const lostFor=G.t-ch.lastClose;let end=null;
+  if(ch.op){if(close>=ch.need&&ch.t>45&&!ch.boxing){ch.boxing=G.t+15+Math.random()*20;log(`${first.name}: Alla enheter på plats – vi boxar in ${ch.n>1?'kolonnen':'fordonet'} nu!`)}
+    if(ch.boxing&&G.t>=ch.boxing){endChase(inc,Math.random()<.75?'box':'shots',first||mine[0]);return}
+    if(ch.contact&&lostFor>600)endChase(inc,'lost',first||mine[0]);else if(ch.t>3600)endChase(inc,close?'box':'lost',first||mine[0]);return}
   if(close&&ch.t>60&&Math.random()<(.0035*Math.min(close,4)+(heli?.002:0))*dt){const r=Math.random();end=r<.55?'stop':r<.85?'crash':'run'}
   else if(ch.contact&&lostFor>(heli?600:360))end='lost';else if(ch.t>900)end=close?'stop':'lost';
   if(end)endChase(inc,end,first||mine[0])}
 function endChase(inc,kind,who){const ch=inc.chase;ch.done=true;inc.worse=1;inc.extra=inc.extra||{};if(INCK[inc.k].req.PHKP)inc.extra.PHKP=(inc.extra.PHKP||0)-INCK[inc.k].req.PHKP;
   const g=nodeGeom(ch.node);Object.assign(inc,g,{bx:ch.x,by:ch.y,px:g.px,py:g.py,onRoad:true,line:null,rs:[],occ:null,stg:null,stgLog:0,nAt:0});inc.addr=addrOf(ch.node);inc.dist=districtOf(ch.x,ch.y);
-  const sum=`Förföljelsen pågick i ${Math.max(1,Math.round(ch.t/60))} min över ca ${ch.km.toFixed(1)} km.`;
+  const sum=ch.op?`Polisen följde efter i ${Math.max(1,Math.round(ch.t/60))} min över ca ${ch.km.toFixed(1)} km.`:`Förföljelsen pågick i ${Math.max(1,Math.round(ch.t/60))} min över ca ${ch.km.toFixed(1)} km.`;
   const E={stop:{text:RND(['Polisen stoppade fordonet med kontrollerad påkörning, föraren greps.','Fordonet stoppades med spikmatta, föraren gav upp och greps.','Föraren tvärnitade och gav upp, föraren greps.'])+' '+sum,arr:1},
     crash:{text:RND(['Det flyende fordonet har kört av vägen och krockat med en lyktstolpe, föraren är skadad.','Fordonet har voltat i en rondell, föraren sitter fast.','Det flyende fordonet har krockat med en annan bil, två personer skadade.'])+' '+sum,add:{AMB:1,FIRE:1},pat:1,arr:1},
     run:{text:'Föraren lämnade bilen och sprang från platsen. Hundpatrull begärs. '+sum,add:{DOG:1}},
+    box:{text:(ch.n>1?'Insatsstyrkan boxade in kolonnen med '+ch.n+' fordon. Samtliga personer gav upp och greps utan motstånd.':'Insatsstyrkan boxade in fordonet. Personerna gav upp och greps.')+' '+sum,arr:1},
+    shots:{text:'När fordonet boxades in öppnade personerna eld mot polisen! Polisen besköt, en misstänkt är skadad och en polis har träffats i armen. '+sum,add:{AMB:2,POL:2,PRIL:1},pat:2,arr:1},
     lost:{text:'Polisen tappade kontakten med fordonet. Bilen hittades senare övergiven, föraren är okänd. '+sum,add:{}}}[kind];
   if(kind==='crash'&&/två personer/.test(E.text))E.pat=2;
   if(E.arr)inc.forceArr=1;if(kind==='lost')inc.noArr=1;
@@ -2403,8 +2410,8 @@ function endChase(inc,kind,who){const ch=inc.chase;ch.done=true;inc.worse=1;inc.
   sideDirty=true}
 function drawChase(ctx,z,now){CONTK=null;for(const inc of G.incidents){if(!chaseOn(inc)||!MINE.has(inc.id))continue;const C=inc.chase,[x,y]=toScreen(C.x,C.y);if(x<-60||x>cw+60||y<-60||y>ch+60)continue;
   const s=VSTYLE.CIV2,len=vlen(s,z),pr=(now%900)/900;ctx.save();ctx.strokeStyle=`rgba(255,70,60,${.85-pr*.7})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,len*.6+6+pr*16,0,7);ctx.stroke();
-  ctx.translate(x,y);ctx.rotate(C.hd);drawVeh(ctx,'CIV2',len,false,false);ctx.restore();
-  if(z>.1){const t='Flyende fordon';ctx.font='600 11px "IBM Plex Sans", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(t).width,yy=y-len*.35-18;ctx.fillStyle='rgba(190,30,30,.92)';ctx.fillRect(x-tw/2-6,yy-9,tw+12,18);ctx.fillStyle='#fff';ctx.fillText(t,x,yy+.5)}}}
+  ctx.translate(x,y);ctx.rotate(C.hd);drawVeh(ctx,'CIV2',len,false,false);for(let i=1;i<(C.n||1);i++){ctx.translate(-len*1.9,0);drawVeh(ctx,i%2?'CIV1':'CIV2',len,false,false)}ctx.restore();
+  if(z>.1){const t=C.op?(C.n>1?'Misstänkt kolonn ('+C.n+' fordon)':'Misstänkt fordon'):'Flyende fordon';ctx.font='600 11px "IBM Plex Sans", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(t).width,yy=y-len*.35-18;ctx.fillStyle='rgba(190,30,30,.92)';ctx.fillRect(x-tw/2-6,yy-9,tw+12,18);ctx.fillStyle='#fff';ctx.fillText(t,x,yy+.5)}}}
 
 // ===================== Fler realismdelar: osäker position, dubbletter, vägar, evenemang, personal, radioanrop =====================
 // ---- vägar: avstängningar och köer (zoner påverkar vägvalet och farten) ----
@@ -2604,8 +2611,15 @@ function exTick(){const h=hourF();
       log(ex.tk?`Trafikpolisen: ${ex.kind} vid ${ex.name} avslutad${ex.noBus?' i förtid – sprinterbussen har larmats':''}. ${tkResult(ex)}`:`${EXORG[ex.org]||'Polisen'}: Övningen vid ${ex.name} är avslutad.`);G.ex=G.ex.filter(x=>x!==ex);sideDirty=true}}
   trafTick();
   const nEx=(G.ex||[]).filter(e=>!e.tk).length;if(nEx===0&&!(G.exTry>G.t)){if(!exStart(true))G.exTry=G.t+120}
-  if(G.exNext===undefined)G.exNext=G.t+(10+Math.random()*30)*60;if(G.t<G.exNext)return;G.exNext=G.t+(25+Math.random()*45)*60;
-  if(nEx>=4||Math.random()<.1)return;exStart()}
+  if(G.exNext===undefined)G.exNext=exDay(G.t+(10+Math.random()*30)*60);if(!G.exPlan)G.exPlan=mkExPlan();if(G.t<G.exNext)return;const PL=G.exPlan;G.exNext=exDay(G.t+(25+Math.random()*45)*60);G.exPlan=mkExPlan();
+  if(nEx>=4)return;G.exPlanUse=PL;try{exStart(true)}finally{G.exPlanUse=null}}
+// övningarna planeras i förväg (dagtid 07–22) så att schemat kan visa exakt vad som ska ske
+function exDay(t){const h=((G.t0+t)%86400)/3600;if(h>=22)return t+(24-h+7+Math.random()*2)*3600;if(h<7)return t+(7-h+Math.random()*2)*3600;return t}
+function mkExPlan(){const r=Math.random(),org=r<.45?'fire':r<.75?'pol':'amb',kd=RND(org==='fire'?EXF:org==='pol'?EXP:EXA);let loc=null;
+  const pick=()=>{for(let i=0;i<10;i++){const l=RND(EXLOC);if(!ALT||!window.LC_VG)return l;const [x,y]=proj(l[1],l[2]);if(komAt(x,y)==='1480'||Math.random()<.15)return l}return RND(EXLOC)};
+  if(org==='pol'||org==='fire'&&kd[2]===1&&Math.random()<.6||org==='amb'&&Math.random()<.5)loc=pick();return{org,kd,loc}}
+function exPlanTxt(P){const c={};for(const t of P.kd[1])c[t]=(c[t]||0)+1;const u=Object.entries(c).map(([t,n])=>n+' '+((VEH[t]&&VEH[t].name)||t).toLowerCase()).join(', ');
+  return (P.loc?'Vid '+P.loc[0]:P.org==='fire'&&P.kd[2]===2?'Vid kajen närmast stationen':'På stationen')+' · '+(EXORG[P.org]||'')+' · '+u}
 const exOf=v=>v.exer&&(G.ex||[]).find(e=>e.id===v.exer);
 // tid att avbryta övningen och packa ihop
 const exDelay=v=>exOf(v)?(VEH[v.type].fly?150:VEH[v.type].patrol?120:240):0;
@@ -2938,7 +2952,7 @@ function schedItems(){const I=[],add=(cat,org,title,detail,from,to,open)=>{if(or
   for(const p of G.hs||[]){const d=INCK[p.k];if(!d||G.t>p.t+(d.dur||0))continue;add('bered','pol',`Husrannsakan – Nationella insatsstyrkan`,`${p.g.addr}, ${p.g.dist} · begär ${Object.entries(d.req).map(([k,n])=>n+' '+({POL:'patruller',YB:'yttre befäl',INS:'RI/FRI',PRIL:'polisinsatschef',DOG:'hund'}[k]||k)).join(', ')}`,p.t-20*60,p.t+(d.dur||5400))}
   for(const e of G.ev||[]){add('ev',null,e.n,e.v,e.from,e.to);add('bered','pol',`Polisbevakning – ${e.n}`,'Patruller, polisbuss och yttre befäl',e.from-3600,e.to+1800)}
   for(const ex of G.ex||[]){const U=G.vehicles.filter(v=>v.exer===ex.id).map(v=>v.name);add(ex.tk?'trafik':'ovn',ex.org,`${ex.kind}`,`${ex.name}${U.length?' · '+U.join(', '):''}`,ex.start||G.t,ex.until)}
-  if(G.exNext&&G.exNext>G.t)add('ovn',null,'Möjlig övning','Övningar planeras dagtid 08–21 för polisens FRI/RI, hund och polisflyg samt räddningstjänsten',G.exNext,G.exNext+2*3600);
+  if(G.exNext&&G.exNext>G.t&&G.exPlan)add('ovn',G.exPlan.org,'Planerad övning: '+G.exPlan.kd[0],exPlanTxt(G.exPlan),G.exNext,G.exNext+2*3600);
   for(const z of G.zones||[]){if(z.until)add('trafik',null,z.name,z.f>=100?'Avstängd för trafik':'Kö och trängsel',z.start||G.t,z.until)}
   if(G.brNext&&G.brNext>G.t){const h=((G.t0+G.brNext)%86400)/3600;if(h>=6&&h<22)add('trafik',null,'Hisingsbron öppnas (prognos)','Broöppning för fartyg, ca 10–15 min',G.brNext,G.brNext+15*60)}
   for(const z of G.incidents.filter(i=>i.k==='standby'&&i.until))add('bered',null,z.addr,'Beredskapsplats',z.created,z.until);
@@ -3089,16 +3103,16 @@ const EXORG={fire:'Räddningstjänsten',pol:'Polisen',amb:'Ambulanssjukvården'}
 function komAt(x,y){if(!window.LC_VG)return null;const lo=x/GR.kx+GR.lon0,la=GR.lat0-y/GR.ky,k=window.LC_VG.kommuner.find(k=>k.poly.some(r=>inRing(lo,la,r)));return k?k.id:null}
 function exStart(force){const h=hourF();if(!force&&(h<7||h>=23))return false;for(let i=0;i<(force?10:2);i++)if(exTry())return true;return false}
 function exTry(){const ok=v=>!isAirFire(stById(v.st))&&!isGrans(stById(v.st))&&free(v)&&!v.inc&&!v.exer&&!v.res&&!homeOf(v).off&&!stOut(homeOf(v))&&(!VEH[v.type].fly||G.wx.fly)&&!(v.inneT&&G.t<v.inneT);
-  const r=Math.random(),org=r<.45?'fire':r<.75?'pol':'amb',dur=(1+Math.random()*2)*3600;let U=[],nm,x,y,node,kind;
+  const P=G.exPlanUse||null,r=Math.random(),org=P?P.org:(r<.45?'fire':r<.75?'pol':'amb'),dur=(1+Math.random()*2)*3600;let U=[],nm,x,y,node,kind;
   const pickSt=(type,types)=>{const need={};for(const t of types)need[t]=(need[t]||0)+1;const sts=G.stations.filter(s=>s.type===type&&!s.off&&Object.entries(need).every(([t,n])=>G.vehicles.filter(v=>v.st===s.id&&v.type===t&&ok(v)&&atBase(v)).length>=n));return sts.length?RND(sts):null};
   const take=(st,types)=>{const tk=new Set();for(const t of types){const v=G.vehicles.find(u=>u.st===st.id&&u.type===t&&ok(u)&&atBase(u)&&!tk.has(u));if(v){tk.add(v);U.push(v)}}};
-  if(org==='fire'){const [k,types,where]=RND(EXF);const st=pickSt('fire',types);if(!st)return false;take(st,types);kind=k;
+  if(org==='fire'){const [k,types,where]=(P&&P.org==='fire'?P.kd:RND(EXF));const st=pickSt('fire',types);if(!st)return false;take(st,types);kind=k;
     if(where===2&&WSPOT.length){let bd=1e9,bi=0;for(let i=0;i<WSPOT.length;i+=3){const d=Math.hypot(NX[WSPOT[i]]-NX[st.node],NY[WSPOT[i]]-NY[st.node]);if(d<bd){bd=d;bi=i}}node=WSPOT[bi];nm='kajen vid '+addrOf(node)}
-    else if(where===1&&Math.random()<.6){const [n2,la,lo]=RND(EXLOC);[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
-  else if(org==='pol'){const [k,types]=RND(EXP);const tk=new Set();for(const t of types){const v=G.vehicles.filter(u=>u.type===t&&ok(u)&&!tk.has(u)).sort(()=>Math.random()-.5)[0];if(v){tk.add(v);U.push(v)}}
-    if(U.length<types.length)return false;kind=k;const [n2,la,lo]=RND(EXLOC);[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}
-  else{const [k,types]=RND(EXA);const st=pickSt('amb',types);if(!st)return false;take(st,types);kind=k;if(Math.random()<.5){const [n2,la,lo]=RND(EXLOC);[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
-  if(!U.length||node==null||node<0)return false;if(ALT&&komAt(NX[node],NY[node])!=='1480'&&Math.random()<.85)return false;const id=G.id++;
+    else if(where===1&&(P?!!P.loc:Math.random()<.6)){const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
+  else if(org==='pol'){const [k,types]=(P&&P.org==='pol'?P.kd:RND(EXP));const tk=new Set();for(const t of types){const v=G.vehicles.filter(u=>u.type===t&&ok(u)&&!tk.has(u)).sort(()=>Math.random()-.5)[0];if(v){tk.add(v);U.push(v)}}
+    if(U.length<types.length)return false;kind=k;const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}
+  else{const [k,types]=(P&&P.org==='amb'?P.kd:RND(EXA));const st=pickSt('amb',types);if(!st)return false;take(st,types);kind=k;if((P?!!P.loc:Math.random()<.5)){const [n2,la,lo]=(P&&P.loc||RND(EXLOC));[x,y]=proj(la,lo);node=nearestNode(x,y);nm=n2}else{node=st.node;nm=st.name}}
+  if(!U.length||node==null||node<0)return false;if(!P&&ALT&&komAt(NX[node],NY[node])!=='1480'&&Math.random()<.85)return false;const id=G.id++;
   const ex={id,start:G.t,name:nm,x:NX[node],y:NY[node],node,until:G.t+dur,org,kind};(G.ex=G.ex||[]).push(ex);
   for(const v of U){v.exer=id;v.inneT=0;if(node===homeOf(v).node&&atBase(v)){v.status=1;continue}v.status=4;if(VEH[v.type].fly)flyTo(v,NX[node],NY[node],node);else reroute(v,node);if(!v.path.length)v.status=1}
   log(`${EXORG[org]}: ${kind} vid ${nm} ${tod(G.t)}–${tod(ex.until)} med ${U.map(v=>v.name).join(', ')}. Enheterna kan larmas men får längre inställelsetid.`);sideDirty=true;return true}
@@ -4386,6 +4400,8 @@ const LVT_INC=[
   {k:'lvtgate',name:'Brand i flygplan vid gate',where:'lvt',prio:1,req:{FIRE:3,CMD:1,AMB:2,POL:1},dur:60*MIN,pat:1,w:0,lw:.2,cat:'fire',calls:['Markpersonalen: Det har börjat brinna i motorn på ett plan vid gate, passagerarna evakueras!','Det kommer rök och lågor från ett flygplan som står vid gaten!']},
   {k:'lvtbomb',name:'Bombhot mot flygplatsen',where:'lvt',prio:1,req:{POL:3,YB:1,NBS:1},see:['NBS'],dur:75*MIN,w:0,lw:.2,cat:'pol',calls:['Flygplatsens säkerhetschef: Vi har fått ett hot via telefon om en bomb i terminalen.']},
   {k:'lvtobj',name:'Misstänkt farligt föremål i terminalen',where:'lvt',prio:1,req:{POL:2,YB:1,NBS:1,FIRE:1},see:['NBS'],dur:70*MIN,w:0,lw:.3,cat:'pol',calls:['Det står en övergiven resväska vid incheckningen och ingen vet vems den är.']},
+  {k:'lvtsapo',name:'SÄPO begär hjälp – farlig person ska lämna landet',where:'lvt',prio:1,req:{INS:2,POL:2,YB:1},dur:70*MIN,w:0,lw:.3,cat:'pol',calls:['Säkerhetspolisen: En person som vi bedömer som farlig är på väg att lämna landet via Landvetter, vi begär insatsstyrkan och patruller för ingripande före boarding.','Säkerhetspolisen: Vår målperson har checkat in och står i säkerhetskontrollen, vi behöver insatsstyrkan för gripande nu.'],esc:[{p:.25,text:'Personen försökte ta sig ut på plattan och greps efter ett handgemäng, en polis lätt skadad.',add:{AMB:1}}]},
+  {k:'lvtarrive',name:'Farlig person kliver av flygplan – insatsstyrkan',where:'lvt',prio:1,req:{INS:2,POL:2,YB:1},dur:60*MIN,w:0,lw:.3,cat:'pol',calls:['Gränspolisen: En efterlyst och bedömt farlig person finns ombord på planet från Istanbul, vi behöver insatsstyrkan vid gaten när planet landar.','Flygbolaget: Kaptenen rapporterar en aggressiv passagerare som hotat personalen, planet landar om 15 minuter.']},
   {k:'lvtpdv',name:'PDV – Landvetter flygplats',where:'lvt',prio:1,req:{POL:5,YB:1,INS:3,PRIL:1,AMB:2},dur:120*MIN,pat:2,w:0,lw:.04,cat:'pol',calls:['Det skjuts i ankomsthallen, folk springer ut överallt!']}];
 INC2.push(...LVT_INC);
 const NIS_INC=[
@@ -4393,6 +4409,9 @@ const NIS_INC=[
   {k:'nisearchri',name:'Husrannsakan – NI begär RI/FRI',where:'apt',prio:2,req:{INS:2,POL:2,PRIL:1},dur:100*MIN,w:0,cat:'pol',calls:['Nationella insatsstyrkan: Vi behöver fler operatörer från RI eller FRI till husrannsakan, flera dörrar ska forceras samtidigt.','Nationella insatsstyrkan: Begär två enheter RI/FRI och en polisinsatschef, misstänkta kan vara beväpnade.']},
   {k:'nisearchbig',name:'Husrannsakan i flera lägenheter – NI',where:'apt',prio:1,req:{INS:3,POL:4,YB:1,DOG:1,PRIL:1},dur:120*MIN,w:0,cat:'pol',calls:['Nationella insatsstyrkan: Samordnat tillslag mot flera lägenheter i samma hus, vi behöver RI/FRI, patruller och hund för sök.'],esc:[{p:.3,text:'Vapen har hittats i en av lägenheterna, bombskyddet begärs för kontroll.',add:{NBS:1}}]}];
 INC2.push(...NIS_INC);
+INC2.push(
+  {k:'insstop',name:'Insatsstyrkan ska stoppa fordon med efterlysta',where:'road',prio:1,req:{INS:2,POL:1,YB:1},dur:45*MIN,w:.25,cat:'pol',calls:['Underrättelse: Två efterlysta och bedömt beväpnade personer färdas i en bil, insatsstyrkan ska stoppa fordonet. Följ efter diskret tills alla enheter är på plats.']},
+  {k:'insstopgang',name:'Stopp av fordonskolonn – gängkriminella',where:'road',prio:1,req:{INS:3,POL:2,YB:1},dur:60*MIN,w:.18,cat:'pol',calls:['Underrättelse: En ledande person i ett kriminellt nätverk färdas med flera bilar i kolonn, alla tillhör nätverket. Insatsstyrkan ska stoppa kolonnen när alla enheter är på plats.']});
 INC2.push(
   {k:'schoolbang',name:'Smällare på skola',where:'school',prio:3,req:{POL:1},dur:25*MIN,w:1.6,cat:'pol',calls:['Några elever kastar smällare på skolgården, de yngre barnen är rädda.','Det smäller hela tiden vid skolans entré, någon tänder smällare i trapphuset.']},
   {k:'schoolassault',name:'Misshandel på skola',where:'school',prio:1,req:{POL:2,AMB:1},dur:45*MIN,pat:1,w:1.1,cat:'pol',calls:['En elev har blivit nedslagen av flera andra på skolgården, han blöder från huvudet!','Rektorn ringer: en elev har sparkats och slagits i korridoren och har ont i magen.']},
