@@ -1030,7 +1030,7 @@ const VEH={
   FIRE:{name:'Släckbil',speed:13.5},
   LADDER:{name:'Höjdfordon/stegbil',speed:12.5},
   TANK:{name:'Tankbil/lastväxlare',speed:12.5},
-  CMD:{name:'Insatsledare/brandbefäl',speed:16.5},
+  CMD:{name:'Insatsledare',speed:16.5},
   RIL:{name:'RIL (räddningsinsatsledare)',speed:16.5},
   DIVE:{name:'Dykbil',speed:15},
   UAS:{name:'UAS (drönare)',speed:16,fly:true},
@@ -1510,10 +1510,10 @@ const esc=s=>String(s).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;
 // Lägen: OpenStreetMap/Nominatim. approx = läget är inte bekräftat. Fordon: [typ, anropssignal, beskrivning, reserv]
 const R=true;
 const REAL=ALT?CFG.stations.map(s=>[s[0],s[1],s[2],s[3],s[4],s[5].map(v=>[v[0],v[1],v[2],v[3]?R:undefined,v[4]])]):[
-  ['fire','Gårda brandstation',57.70659,11.99087,0,[['FIRE','2 51-1210','Släckbil'],['FIRE','2 51-1220','Reservsläckbil',R],['LADDER','2 51-1230','Stegbil'],['TANK','2 51-1240','Lastväxlare'],['DIVE','2 51-1260','Dykbil (Mercedes Sprinter)'],['TRANS','2 51-1270','Transportfordon med UAS (drönare)'],['CMD','2 51-1280','Brandbefäl'],['FIRE','2 51-1310','Reservsläckbil',R],['CMD','2 51-2080','Brandbefäl'],['BOAT','2 51-2120','Räddningsbåt'],['FIRE','2 51-2210','Släckbil'],['TANK','2 51-2240','Lastväxlare'],['RIL','2 51-2280','RIL (Mercedes Sprinter)',0,'RILS'],['CMD','2 51-3080','Brandbefäl'],
+  ['fire','Gårda brandstation',57.70659,11.99087,0,[['FIRE','2 51-1210','Släckbil'],['FIRE','2 51-1220','Reservsläckbil',R],['LADDER','2 51-1230','Stegbil'],['TANK','2 51-1240','Lastväxlare'],['DIVE','2 51-1260','Dykbil (Mercedes Sprinter)'],['TRANS','2 51-1270','Transportfordon med UAS (drönare)'],['CMD','2 51-1280','Insatsledare'],['FIRE','2 51-1310','Reservsläckbil',R],['CMD','2 51-2080','Insatsledare'],['BOAT','2 51-2120','Räddningsbåt'],['FIRE','2 51-2210','Släckbil'],['TANK','2 51-2240','Lastväxlare'],['RIL','2 51-2280','RIL (Mercedes Sprinter)',0,'RILS'],['CMD','2 51-3080','Insatsledare'],
     ['DIVE','2 51-2260','Reservdykbil (Mercedes Sprinter)',R],['LADDER','2 51-2730','Reservstegbil',R],['FIRE','2 51-2810','Reservsläckbil',R],['RIL','2 51-3280','Reserv-RIL (Mercedes Sprinter)',R,'RILS'],['LADDER','2 51-4430','Reservstegbil',R],['FIRE','2 51-6210','Reservsläckbil',R]]],
   ['fire','Frölunda brandstation',57.65962,11.89937,0,[['FIRE','2 51-1110','Släckbil'],['LADDER','2 51-1130','Höjdfordon'],['TANK','2 51-1140','Lastväxlare'],['LADDER','2 51-2130','Höjdfordon'],['TRANS','2 51-1170','Transportfordon'],['FIRE','2 51-4210','Reservsläckbil',true]]],
-  ['fire','Lundby brandstation',57.71183,11.92656,0,[['FIRE','2 51-1710','Släckbil'],['FIRE','2 51-3010','Släckbil'],['LADDER','2 51-1730','Höjdfordon'],['TANK','2 51-1740','Lastväxlare'],['TRANS','2 51-1770','Transportfordon'],['CMD','2 51-1780','Befälsbil'],['FIRE','2 51-2310','Reservsläckbil',R]]],
+  ['fire','Lundby brandstation',57.71183,11.92656,0,[['FIRE','2 51-1710','Släckbil'],['FIRE','2 51-3010','Släckbil'],['LADDER','2 51-1730','Höjdfordon'],['TANK','2 51-1740','Lastväxlare'],['TRANS','2 51-1770','Transportfordon'],['CMD','2 51-1780','Insatsledare'],['FIRE','2 51-2310','Reservsläckbil',R]]],
   ['fire','Torslanda brandstation',57.71713,11.79885,0,[['FIRE','2 51-1610','Släckbil'],['TANK','2 51-1640','Lastväxlare'],['TANK','2 51-2640','Lastväxlare'],['TRANS','2 51-1670','Transportfordon']]],
   ['fire','Kortedala brandstation',57.75818,12.02691,0,[['FIRE','2 51-1410','Släckbil'],['LADDER','2 51-1430','Höjdfordon'],['TANK','2 51-1440','Lastväxlare'],['TRANS','2 51-1470','Transportfordon'],['CBRN','2 71-5760','CBRNE-enhet, MCB (nationell resurs för avancerad indikering)']]],
   ['fire','Angereds brandstation',57.79766,12.04328,0,[['FIRE','2 51-1510','Släckbil'],['LADDER','2 51-1530','Höjdfordon'],['TANK','2 51-1540','Lastväxlare'],['TRANS','2 51-1570','Transportfordon']]],
@@ -5059,6 +5059,7 @@ function dailyBase(){const k=lcDay();let h=0;for(const c of k)h=(h*31+c.charCode
 {const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),g=G.game||{};if(g.scen==='daily'){const gr=gradeOf(s),p=gr?Math.round(gr.p):0,k=lcDay();let D={};try{D=JSON.parse(localStorage.getItem('lc-daily')||'{}')||{}}catch(_){}if(D.d!==k)D={d:k,best:0,n:0};D.n++;const nb=p>D.best;if(nb){D.best=p;D.g=gr?gr.g:'F'}try{localStorage.setItem('lc-daily',JSON.stringify(D))}catch(_){}s.daily={p,g:gr?gr.g:'–',best:D.best,n:D.n,nb}}return s}}
 function dailyResHTML(d){return `<div class="gcres ${d.p>=58?'ok':'bad'}"><b>Dagens utmaning: ${d.p} poäng (betyg ${d.g})</b><small>${d.nb?'Nytt rekord för idag!':`Ditt bästa idag: ${d.best} poäng`} · försök ${d.n} idag · ny utmaning varje dag</small></div>`}
 setTimeout(function dailyBoot(){if(!window.LC_DAILY)return;if(!G){setTimeout(dailyBoot,500);return}window.LC_DAILY=0;try{gameStart({scen:'daily',call:false,radio:false})}catch(e){console.warn(e)}},1500);
+function ilFix(){if(!G||G.ilV)return;G.ilV=1;for(const v of G.vehicles)if(v.type==='CMD'&&/^(Brandbefäl|Befälsbil)$/.test(v.label||''))v.label='Insatsledare'}{const o=step;step=function(dt){ilFix();return o.apply(this,arguments)}}
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
@@ -5712,7 +5713,7 @@ function serviceTick(){
 function save(){if(window.__GUEST)return;try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
 addEventListener('pagehide',save);
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__lcDbg={G:()=>G,lvt:()=>lvtSpawn('only'),UI:()=>UI,counts:i=>counts(i)};
-window.__lcGuest=()=>{window.__GUEST=true;newGame();try{syncReal();syncRate()}catch(_){}G.rate=1;UI.inc=null;UI.sel.clear();sideDirty=true;logDirty=true;document.body.classList.add('guest');try{const ie=document.getElementById('intra');if(ie)ie.hidden=true}catch(_){}};setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+window.__lcGuest=()=>{window.__lcGuestDone=1;window.__GUEST=true;newGame();try{syncReal();syncRate()}catch(_){}G.rate=1;UI.inc=null;UI.sel.clear();sideDirty=true;logDirty=true;document.body.classList.add('guest');try{const ie=document.getElementById('intra');if(ie)ie.hidden=true}catch(_){}};if(window.__GUEST&&!window.__lcGuestDone)window.__lcGuest();setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function valid(g){return g&&g.v===8&&Array.isArray(g.stations)&&Array.isArray(g.vehicles)&&g.stations.every(s=>s.node>=0&&s.node<NN)&&g.vehicles.every(v=>VEH[v.type])}
 function start(data){
   for(const [name,la,lo] of HOSP){const[x,y]=proj(la,lo);HNODE.push({name,node:nearestNode(x,y),x,y})}
@@ -5925,7 +5926,7 @@ window.__AUTH_REQUIRED=true;window.__authOK=false;
   // ---- gästläge: 10 minuter, begränsat, inget sparas ----
   function startGuest(){let last=0;try{last=+(localStorage.getItem('gbg-guest-at')||0)}catch(_){}if(last&&Date.now()-last<20*3600*1000){$('aerr').textContent='Gästläget kan bara användas en gång per dygn på den här datorn. Ansök om ett konto för att fortsätta.';return}
     try{localStorage.setItem('gbg-guest-at',String(Date.now()))}catch(_){}
-    if(window.__lcGuest)window.__lcGuest();window.__authOK=true;$('auth').hidden=true;const end=Date.now()+GUEST_MS;
+    window.__GUEST=true;try{document.querySelectorAll('#startmenu .card.cont').forEach(e=>e.remove())}catch(_){}if(window.__lcGuest)window.__lcGuest();window.__authOK=true;$('auth').hidden=true;const end=Date.now()+GUEST_MS;
     const hd=document.querySelector('header');if(hd){const d=document.createElement('div');d.className='auser';d.id='auser';d.innerHTML='<span>Gäst · <b class="gtime" id="gtime">10:00</b> kvar</span><button id="aout">Avsluta</button>';hd.appendChild(d);$('aout').onclick=()=>location.reload()}
     pause(false);const iv=setInterval(()=>{const left=Math.max(0,end-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);const g=$('gtime');if(g)g.textContent=m+':'+String(s).padStart(2,'0');
       if(!left){clearInterval(iv);pause(true);$('gend').hidden=false}},500)}
