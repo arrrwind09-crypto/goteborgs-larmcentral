@@ -1914,7 +1914,7 @@ function patrol(v){
 // ---------- Larm ----------
 // varje fordon räknas bara mot ett behov; de mest specifika behoven (t.ex. yttre befäl) fylls först
 function counts(inc){const SB=isStandby(inc)?null:G.incidents.filter(i=>i.k==='standby'&&i.sbFor===inc.id).map(i=>i.id);const asg={},arr={},mine=G.vehicles.filter(v=>v.inc===inc.id||SB&&SB.length&&SB.includes(v.inc)),uA=new Set(),uR=new Set();
-  for(const r of bySpec(reqOf(inc))){asg[r.k]=0;arr[r.k]=0;
+  const RQ=bySpec(reqOf(inc)).slice().sort((a,b)=>(b.types.includes("RIL")?1:0)-(a.types.includes("RIL")?1:0));const flex=new Map(mine.map(v=>[v.id,RQ.filter(r=>matches(v,r)).length]));mine.sort((a,b)=>flex.get(a.id)-flex.get(b.id));for(const r of RQ){asg[r.k]=0;arr[r.k]=0;
     for(const v of mine){if(asg[r.k]>=r.n)break;if(uA.has(v.id)||!matches(v,r))continue;uA.add(v.id);asg[r.k]++}
     for(const v of mine){if(arr[r.k]>=r.n)break;if(v.status!==3||uR.has(v.id)||!matches(v,r))continue;uR.add(v.id);arr[r.k]++}}
   return{asg,arr,any:mine.length>0,anyArr:mine.some(v=>v.status===3)}}
@@ -3363,7 +3363,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!
 // ===================== Larm efter läget: lediga resurser och belastning =====================
 // många pågående larm => bara mindre larm; lugnt och gott om lediga enheter => större larm kan komma; larm som inte går att bemanna blir sällsynta
 function capFactor(d){const act=G.incidents.filter(i=>!i.rep&&!isStandby(i)).length,s=Object.values(d.req).reduce((a,n)=>a+n,0),big=isBig(d);
-  let ok=1;for(const r of reqList(d)){const n=G.vehicles.filter(v=>r.types.includes(v.type)&&free(v)&&!homeOf(v).off).length;if(n<r.n){ok=Math.min(ok,.12)}else if(n<r.n*2)ok=Math.min(ok,.85)}
+  let ok=1;for(const r of reqList(d)){const n=G.vehicles.filter(v=>matches(v,r)&&free(v)&&!homeOf(v).off).length;if(n<r.n){ok=Math.min(ok,.12)}else if(n<r.n*2)ok=Math.min(ok,.85)}
   const fsh=freeShare(),load=act>=14||fsh<.35?(big?0:s>=4?.2:1.3):fsh<.5?(big?.3:s>=4?.6:1.15):fsh>.75?(big?7:s>=4?2.6:1):fsh>.6?(big?3.5:s>=4?1.8:1):(big?1.3:1);return ok*load}
 // andel lediga släckbilar, ambulanser och radiobilar (räknas om högst en gång per speltimme-minut)
 let FSH={t:-1,v:1};function freeShare(){if(G.t-FSH.t<60&&FSH.t>=0)return FSH.v;const L=G.vehicles.filter(v=>['FIRE','AMB','POL'].includes(v.type)&&!homeOf(v).off&&!dayOff(v));FSH={t:G.t,v:L.length?L.filter(free).length/L.length:1};return FSH.v}
