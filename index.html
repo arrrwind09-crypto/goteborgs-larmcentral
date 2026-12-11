@@ -664,6 +664,18 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
 #startmenu .card:hover,#startmenu .card:focus-visible{border-color:#f2a516;outline:none}
 #startmenu .card b{display:block;font:600 26px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.04em}
 #startmenu .card small{color:#8ea3a9;font-size:13px;line-height:1.45;display:block;margin-top:6px}
+#startmenu .card{position:relative;transition:transform .12s,border-color .12s,background .12s;border-top:3px solid #213239}
+#startmenu .card:hover,#startmenu .card:focus-visible{transform:translateY(-2px);background:#132126}
+#startmenu .card[data-go="career"]{border-top-color:#2e6b57}#startmenu .card[data-go="free"]{border-top-color:#3c6fa8}#startmenu .card[data-go="halmstad"]{border-top-color:#6b5a2e}
+#startmenu .card .tag{position:absolute;top:12px;right:12px;font-size:11.5px;color:#cfe3d9;background:#1b2b2e;border:1px solid #2f4148;border-radius:10px;padding:2px 8px;margin:2px 0 0 8px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#startmenu .smhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+#startmenu .smhead .dot{width:12px;height:12px;border-radius:50%;background:#e2483d;margin-top:14px;box-shadow:0 0 0 0 rgba(226,72,61,.6);animation:smp 1.6s infinite;flex:none}
+@keyframes smp{0%{box-shadow:0 0 0 0 rgba(226,72,61,.55)}70%{box-shadow:0 0 0 12px rgba(226,72,61,0)}100%{box-shadow:0 0 0 0 rgba(226,72,61,0)}}
+#startmenu .smhead .sub{margin:0;max-width:560px}
+#startmenu .card.cont{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;padding:14px 18px;min-height:0;gap:16px;align-items:center;max-width:720px;width:100%;margin:0 0 14px;border-top-color:#f2a516;background:linear-gradient(90deg,#1a2a1f,#10191c)}
+#startmenu .card.cont .ic{width:44px;height:44px;border-radius:50%;background:#f2a516;color:#10191c;display:grid;place-items:center;font-size:18px;flex:none}
+#startmenu .card.cont>span:last-child{display:block;flex:1;text-align:left}#startmenu .card.cont b{font-size:24px}#startmenu .card.cont .ago{color:#6d858c;font-size:12px}
+@media (max-width:640px){#startmenu .cards{grid-template-columns:1fr}}
 #startmenu .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 #startmenu .mapbox{background:#0c1417;border:1px solid #1d2c32;border-radius:12px;padding:10px}
 #startmenu svg{width:100%;height:auto;display:block;max-height:72vh}
@@ -773,7 +785,7 @@ window.__LCBOOT=function(main,layout){
   const allowed=()=>{const c=career();return c.done?49:1+c.lvl};
   const unlocked=()=>ls.get('gbg-career-kom',[]);
   // ---- start av spelet ----
-  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
+  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;if(!window.__GUEST&&opts&&opts.start!=='lvt')ls.set('lc-last',{city,opts,at:Date.now()});try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
     const msg=el&&el.querySelector('.msg');
     window.LC_VG=VG;window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
     if(city==='halmstad'){if(msg)msg.textContent='Laddar kartan över Halmstad kommun …';
@@ -806,10 +818,14 @@ window.__LCBOOT=function(main,layout){
   function render(){
     const adm=isAdmin();let h='<div class="smw">';
     if(step==='start'){
-      h+=`<h1>Larmcentralen</h1><p class="sub">Välj hur du vill spela.</p><div class="cards">
-        <button class="card" data-go="career"><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp ännu en grannkommun i Västra Götalands län.</small></button>
-        <button class="card" data-go="landvetter"><b>Landvetter</b><small>Arbeta bara med larm på Göteborg Landvetter Airport. Kartan visar flygplatsen med omnejd, men du kan larma enheter från Härryda och grannkommunerna.</small></button>
-        <button class="card" data-go="free"><b>Frispel</b><small>Välj själv vilka kommuner du vill ansvara för och vilket arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>`;
+      const LL=ls.get('lc-last',null),cc=career(),fk=ls.get('lc-free-kom',[]),kn=a=>(a||[]).map(id=>K(id)&&K(id).n).filter(Boolean);
+      const lastTxt=LL?(LL.city==='goteborg'?'Klassiska Göteborg':LL.city==='halmstad'?'Halmstad':kn(LL.opts&&LL.opts.kom).join(', ')||'Västra Götaland')+' · '+(LL.opts&&LL.opts.start==='career'?'Karriär':'Frispel'):'';
+      const ago=LL?(()=>{const m=Math.round((Date.now()-LL.at)/60000);return m<60?m+' min sedan':m<1440?Math.round(m/60)+' tim sedan':Math.round(m/1440)+' dagar sedan'})():'';
+      h+=`<div class="smhead"><span class="dot"></span><div><h1>Larmcentralen</h1><p class="sub">Ta emot samtal, prioritera och larma ut räddningstjänst, ambulans och polis i Västra Götaland.</p></div></div>`;
+      if(LL&&!window.__GUEST)h+=`<button class="card cont" data-go="continue"><span class="ic">▶</span><span><b>Fortsätt</b><small>${esc(lastTxt)}<br><span class="ago">Senast spelat ${ago}</span></small></span></button>`;
+      h+=`<div class="cards">
+        <button class="card" data-go="career"><span class="tag">Grad: ${esc(LEVELS[Math.min(cc.lvl,LEVELS.length-1)])}</span><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp ännu en grannkommun i Västra Götalands län.</small></button>
+        <button class="card" data-go="free"><span class="tag">${fk.length?esc(kn(fk).slice(0,3).join(", "))+(fk.length>3?" …":""):"Välj kommuner"}</span><b>Frispel</b><small>Välj själv vilka kommuner du vill ansvara för och vilket arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>`;
       if(adm)h+=`<div class="cards" style="margin-top:14px"><button class="card" data-go="halmstad"><b>Halmstad</b><small>Endast admin. Halmstads kommun i Halland, tills hela Västra Götaland är klart.</small></button></div>`;
       if(!document.getElementById('auth')&&window.__LCADMINS.length&&!adm)h+=`<div class="adm" style="max-width:320px"><b>Admin</b><br><input id="smU" placeholder="Användarnamn" autocomplete="username"><input id="smP" type="password" placeholder="Lösenord" autocomplete="current-password"><button data-go="adminlogin">Logga in</button><div class="msg" id="smA"></div></div>`;
     }else{
@@ -855,7 +871,7 @@ window.__LCBOOT=function(main,layout){
       if(g==='career'||g==='free'){step=g;sel=new Set(g==='free'?ls.get('lc-free-kom',['1480']).filter(id=>K(id)):unlocked().slice(-1));render()}
       else if(g==='back'){step='start';sel=new Set();render()}
       else if(g==='halmstad')launch('halmstad',{start:'free'});
-      else if(g==='landvetter')launch('vg',{start:'lvt',mode:'SOS',kom:['1401','1480','1481','1402','1441','1443']});
+      else if(g==='continue'){const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,L.opts||{})}
       else if(g==='adminlogin')adminLogin();
       else if(g==='play'){const L=[...sel];if(step==='free')ls.set('lc-free-kom',L);const city=L.length>1?'vg':PLAY[L[0]];launch(city,{start:step,mode:step==='free'?mode:null,kom:L})}});
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();pick(e.target.dataset.k)}});
