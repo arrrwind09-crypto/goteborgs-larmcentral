@@ -5282,7 +5282,7 @@ let bedT=0;function bedTick(){if(!G||G.t<bedT)return;bedT=G.t+5;
   for(const v of G.vehicles)if(v.type==='BED'&&v.status!==3)v.bedOn=0}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{bedTick()}catch(e){console.warn(e)}}return r}}
 // sparade pass: 9910 blir bedömningsbil, 2730 är inte reserv längre, bedömningsbilar i länet får egen typ
-function bedFix(){if(!G||(G.bedV||0)>=1)return;G.bedV=1;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);
+function bedFix(){if(!G||(G.bedV||0)>=2)return;G.bedV=2;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);
   for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]==='BED'&&v.type!=='BED'){v.type='BED';v.label=x[2]}if((v.orig||v.name)==='2 51-2730'){v.res=false;v.unm=null;v.label='Stegbil'}}}
 {const o=step;step=function(dt){bedFix();return o.apply(this,arguments)}}
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
