@@ -1520,7 +1520,7 @@ const REAL=ALT?CFG.stations.map(s=>[s[0],s[1],s[2],s[3],s[4],s[5].map(v=>[v[0],v
   ['fire','Kortedala brandstation',57.75818,12.02691,0,[['FIRE','2 51-1410','Släckbil'],['LADDER','2 51-1430','Höjdfordon'],['TANK','2 51-1440','Lastväxlare'],['TRANS','2 51-1470','Transportfordon'],['CBRN','2 71-5760','CBRNE-enhet, MCB (nationell resurs för avancerad indikering)']]],
   ['fire','Angereds brandstation',57.79766,12.04328,0,[['FIRE','2 51-1510','Släckbil'],['LADDER','2 51-1530','Höjdfordon'],['TANK','2 51-1540','Lastväxlare'],['TRANS','2 51-1570','Transportfordon']]],
   ['amb','SU Ambulans & Prehospital sjukvård',57.71963,11.98549,0,[['AMB','3 51-9110','Vårdambulans'],['AMB','3 51-9120','Vårdambulans'],['AMB','3 51-9130','Vårdambulans'],['AMB','3 51-9140','Vårdambulans'],['AMB','3 51-9150','Vårdambulans'],['AMB','3 51-9160','Vårdambulans'],['AMB','3 51-9170','Vårdambulans, dygn'],
-    ['BED','3 51-9910','Bedömningsbil (PPR)'],['BED','3 51-9920','Bedömningsbil'],['DOC','3 51-9950','Akutläkarbil'],['DOC','3 51-9990','Akutläkarbil'],['DOC','3 51-5910','Akutläkarbil'],['PLE','3 51-9980','PLE (prehospital ledningsenhet)'],
+    ['DOC','3 51-9910','Akutläkarbil (XC90)'],['DOC','3 51-9920','Akutläkarbil (XC90)'],['DOC','3 51-9950','Akutläkarbil'],['DOC','3 51-9990','Akutläkarbil'],['DOC','3 51-5910','Akutläkarbil'],['PLE','3 51-9980','PLE (prehospital ledningsenhet)'],
     ['AMB','3 51-9010','Reservambulans',R],['AMB','3 51-9020','Reservambulans',R],['AMB','3 51-9030','Reservambulans',R],['AMB','3 51-9040','Reservambulans',R],['AMB','3 51-9060','Reservambulans',R],['AMB','3 51-9070','Reservambulans',R],
     ...[7110,7120,7130,7140,7150,7160].map(n=>['ST','3 51-'+n,'Sjuktransport']),...[7010,7020,7030].map(n=>['ST','3 51-'+n,'Sjuktransport, reserv',R]),...[8110,8120,8130,8140,8150,8160].map(n=>['LVA','3 51-'+n,'Lättvårdsambulans']),['NEO','3 51-8920','Neonatalambulans (lång Sprinter)']]],
   ['amb','Ambulanscentrum Hisingen',57.70552,11.88745,0,[...[9310,9320,9330,9340,9350].map(n=>['AMB','3 51-'+n,'Vårdambulans']),['DOC','3 51-9930','Akutläkarbil'],...[8310,8320,8330,8340].map(n=>['LVA','3 51-'+n,'Lättvårdsambulans']),...[7310,7320,7330].map(n=>['ST','3 51-'+n,'Sjuktransport'])]],
@@ -3544,7 +3544,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
     if(st&&stMark(st)==='IRIS'){if(t==='TANK')return'f_iris1';if(t==='FIRE')return'f_iris2';if(t==='CMD')return'f_iris3'}
     // Tjörn: släckbil 3; Stenungsund och Lilla Edet: släckbil
     if(t==='FIRE'&&ko==='1419')return'f_sl3';if(t==='FIRE'&&(ko==='1415'||ko==='1462'))return'f_sl'}
-  if((t==='AMB'||t==='DOC')&&/^3 51-(90[89]0|5970)$/.test(nm)||(t==='LVA'||t==='BED')&&/^3 54-82[12]0$/.test(nm))return'a_res';if(t==='BED')return /^3 51-99[12]0$/.test(nm)?'a_xc90':'a_bv90';if(t==='LVA'&&/^\d 54-/.test(nm)&&/Bedömningsbil/i.test(lb))return'a_bv90';
+  if(t==='DOC'&&/^3 51-99[12]0$/.test(nm))return'a_xc90';if((t==='AMB'||t==='DOC')&&/^3 51-(90[89]0|5970)$/.test(nm)||(t==='LVA'||t==='BED')&&/^3 54-82[12]0$/.test(nm))return'a_res';if(t==='BED')return /^3 51-99[12]0$/.test(nm)?'a_xc90':'a_bv90';if(t==='LVA'&&/^\d 54-/.test(nm)&&/Bedömningsbil/i.test(lb))return'a_bv90';
   if(t==='AMB')return /XC90/i.test(lb)?'a_xc90':'a_sprinter';if(nm==='3 54-8230')return'a_neo';if(t==='LVA')return'a_lva';if(t==='PLE')return'a_ple';if(t==='ST')return'a_st';if(t==='DOC'||t==='DIM'||t==='PIV')return'a_doc';if(t==='NEO')return'a_neo';if(t==='HKP')return'a_hkp';
   if(t==='FIRE'){const c4=String(nm).slice(-4);return ['1210','1810','1410','1510','1710','1110','1610'].includes(c4)?'f_sl2':['4210','2310'].includes(c4)?'f_sl3':'f_sl'}if(t==='LADDER'){if(/Hävare/i.test(lb)||nm==='2 51-2130')return'f_hav';return ['1230','1430'].includes(String(nm).slice(-4))?'f_steg2':'f_steg'}if(t==='TANK')return(v.cont==='VATTEN_IND'||/industri/i.test(lb))?'f_lvi':'f_lv';if(t==='RIL')return'f_ril';if(t==='DIVE')return'f_dyk';
   if(t==='TRANS')return /Depå/i.test(lb)?'f_depa':'f_trans';if(t==='CMD')return'f_xc90';if(t==='ROBOT')return'f_leo';if(t==='CBRN')return'f_mcb';
@@ -5283,8 +5283,8 @@ let bedT=0;function bedTick(){if(!G||G.t<bedT)return;bedT=G.t+5;
   for(const v of G.vehicles)if(v.type==='BED'&&v.status!==3)v.bedOn=0}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{bedTick()}catch(e){console.warn(e)}}return r}}
 // sparade pass: 9910 blir bedömningsbil, 2730 är inte reserv längre, bedömningsbilar i länet får egen typ
-function bedFix(){if(!G||(G.bedV||0)>=2)return;G.bedV=2;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);
-  for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]==='BED'&&v.type!=='BED'){v.type='BED';v.label=x[2]}if((v.orig||v.name)==='2 51-2730'){v.res=false;v.unm=null;v.label='Stegbil'}}}
+function bedFix(){if(!G||(G.bedV||0)>=3)return;G.bedV=3;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);
+  for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]==='BED'&&v.type!=='BED'){v.type='BED';v.label=x[2]}if(/^3 51-99[12]0$/.test(v.orig||v.name)&&!v.inc){v.type=x[0];v.label=x[2];v.bedOn=0}if((v.orig||v.name)==='2 51-2730'){v.res=false;v.unm=null;v.label='Stegbil'}}}
 {const o=step;step=function(dt){bedFix();return o.apply(this,arguments)}}
 // ===================== Externa organisationer: spelaren begär, organisationen bedömer hur mycket som skickas =====================
 const EXT={
