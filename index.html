@@ -539,6 +539,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
 .gmmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.gmmode{text-align:left;background:#1b2629;border:1px solid #2f4148;color:#dbe6e8;border-radius:8px;padding:10px 12px;cursor:pointer}.gmmode b{display:block;font-size:15px;margin-bottom:3px}.gmmode small{color:#9fb0b5;font-size:12px;line-height:1.4}.gmmode.on{border-color:#f2b134;box-shadow:inset 0 0 0 1px #f2b134}
 .gmchk{display:flex;gap:8px;align-items:center;font-size:14px;color:#dbe6e8;margin:4px 0}
 .gmsum{display:grid;gap:6px;margin:10px 0}.gmsum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #22313a;padding:5px 0;font-size:14px;color:#b5c4c8}.gmsum b{color:#fff;font-family:var(--mono)}
+.srep{margin:12px 0 4px;padding:10px 12px;background:#0e171b;border:1px solid #22313a;border-radius:8px}.srep h3{margin:0 0 8px;font:600 18px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#fff}.srt{width:100%;border-collapse:collapse;font-size:13px}.srt th{text-align:left;color:#7c9298;font-weight:500;padding:3px 4px;border-bottom:1px solid #22313a}.srt td{padding:4px;color:#dbe6e8;border-bottom:1px solid #182429}.srt td small{color:#7c9298}.srt td.ok{color:#5fd18f}.srt td.mid{color:#f2c14e}.srt td.bad{color:#ff7a6e}.srh{margin:10px 0 4px;color:#9fb2b7;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}.srh b{color:#fff}.srl{margin:0;padding-left:18px;font-size:13px;color:#cdd9dc;line-height:1.5}
 .cmtr{background:#0b1214;border:1px solid #22313a;border-radius:6px;padding:8px 10px;max-height:220px;overflow:auto;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}
 .cml{font-size:14px;line-height:1.45;color:#dbe6e8;max-width:88%}.cml span{display:block;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7f9298;margin-bottom:1px}
 .cml.op{align-self:flex-end;text-align:right;color:#9fc3e6}.cml.in{border-left:3px solid #f2b134;padding-left:8px;font-style:italic;color:#fff}.cml[hidden]{display:none}.cml.typing{color:#7f9298;font-size:18px;line-height:1}
@@ -674,7 +675,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
 #startmenu .smhead .sub{margin:0;max-width:560px}
 #startmenu .card.cont{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;padding:14px 18px;min-height:0;gap:16px;align-items:center;max-width:720px;width:100%;margin:0 0 14px;border-top-color:#f2a516;background:linear-gradient(90deg,#1a2a1f,#10191c)}
 #startmenu .card.cont .ic{width:44px;height:44px;border-radius:50%;background:#f2a516;color:#10191c;display:grid;place-items:center;font-size:18px;flex:none}
-#startmenu .card.cont>span:last-child{display:block;flex:1;text-align:left}#startmenu .card.cont b{font-size:24px}#startmenu .card.cont .ago{color:#6d858c;font-size:12px}
+#startmenu .card.cont>span:last-child{display:block;flex:1;text-align:left}#startmenu .card.cont b{font-size:24px}#startmenu .card.daily{max-width:720px;width:100%;margin-top:14px;border-top-color:#c2392f;background:linear-gradient(90deg,#2a1716,#10191c)}#startmenu .card.cont .ago{color:#6d858c;font-size:12px}
 @media (max-width:640px){#startmenu .cards{grid-template-columns:1fr}}
 #startmenu .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 #startmenu .mapbox{background:#0c1417;border:1px solid #1d2c32;border-radius:12px;padding:10px}
@@ -826,6 +827,10 @@ window.__LCBOOT=function(main,layout){
       h+=`<div class="cards">
         <button class="card" data-go="career"><span class="tag">Grad: ${esc(LEVELS[Math.min(cc.lvl,LEVELS.length-1)])}</span><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp ännu en grannkommun i Västra Götalands län.</small></button>
         <button class="card" data-go="free"><span class="tag">${fk.length?esc(kn(fk).slice(0,3).join(", "))+(fk.length>3?" …":""):"Välj kommuner"}</span><b>Frispel</b><small>Välj själv vilka kommuner du vill ansvara för och vilket arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>`;
+      {const DB={storm:['Stormnatten','En höststorm drar in. Träd över vägarna, takplåtar och flygförbud.'],skyfall:['Skyfallet','Ett kraftigt skyfall. Källare och vägar svämmar över.'],mci:['Den stora olyckan','Ett vanligt morgonpass – tills en stor trafikolycka med buss inträffar.'],nyar:['Nyårsnatt','Fyrverkerier, fester och fulla gator.'],mids:['Midsommarafton','Bad, båtar, fylla och trafik.']},DK=['storm','skyfall','mci','nyar','mids'];
+        const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let hh=0;for(const ch of day)hh=(hh*31+ch.charCodeAt(0))>>>0;const b=DB[DK[hh%DK.length]],D=ls.get('lc-daily',{});
+        const area=LL?lastTxt.split(' · ')[0]:'Göteborg och Kungälv';
+        h+=`<button class="card daily" data-go="daily"><span class="tag">${D.d===day?'Ditt bästa idag: '+D.best+' p':'Ej spelad idag'}</span><b>Dagens utmaning: ${esc(b[0])}</b><small>${esc(b[1])} Två timmar i ${esc(area)}. Samma utmaning för alla i dag – en ny varje dag.</small></button>`}
       if(adm)h+=`<div class="cards" style="margin-top:14px"><button class="card" data-go="halmstad"><b>Halmstad</b><small>Endast admin. Halmstads kommun i Halland, tills hela Västra Götaland är klart.</small></button></div>`;
       if(!document.getElementById('auth')&&window.__LCADMINS.length&&!adm)h+=`<div class="adm" style="max-width:320px"><b>Admin</b><br><input id="smU" placeholder="Användarnamn" autocomplete="username"><input id="smP" type="password" placeholder="Lösenord" autocomplete="current-password"><button data-go="adminlogin">Logga in</button><div class="msg" id="smA"></div></div>`;
     }else{
@@ -871,7 +876,8 @@ window.__LCBOOT=function(main,layout){
       if(g==='career'||g==='free'){step=g;sel=new Set(g==='free'?ls.get('lc-free-kom',['1480']).filter(id=>K(id)):unlocked().slice(-1));render()}
       else if(g==='back'){step='start';sel=new Set();render()}
       else if(g==='halmstad')launch('halmstad',{start:'free'});
-      else if(g==='continue'){const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,L.opts||{})}
+      else if(g==='daily'){window.LC_DAILY=1;const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,Object.assign({},L.opts||{},{start:'free',mode:(L.opts&&L.opts.mode)||'SOS'}));else launch('vg',{start:'free',mode:'SOS',kom:['1480','1482']})}
+       else if(g==='continue'){const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,L.opts||{})}
       else if(g==='adminlogin')adminLogin();
       else if(g==='play'){const L=[...sel];if(step==='free')ls.set('lc-free-kom',L);const city=L.length>1?'vg':PLAY[L[0]];launch(city,{start:step,mode:step==='free'?mode:null,kom:L})}});
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();pick(e.target.dataset.k)}});
@@ -4987,6 +4993,66 @@ function scenTick(){const g=G.game;if(!g||g.mode!=='pass'||!g.mciAt||G.t<g.mciAt
     s.scen={n:c.n,ok,why}}return s}}
 function scenResHTML(sum){const r=sum.scen;if(!r)return '';return `<div class="gcres ${r.ok?'ok':'bad'}"><b>Utmaning ${r.n}: ${r.ok?'klarad!':'inte klarad'}</b><small>${r.why.join(' · ')}</small></div>`}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{waveTick();brkTick();scenTick()}catch(e){console.warn(e)}}return r}}
+// ===================== Passrapport, lägesrapporter, växande händelser, dagens utmaning =====================
+const SR_TGT={1:600,2:1200,3:1800};
+{const o=firstArrival;firstArrival=function(inc,v){const had=inc.resp!==undefined;const r=o.apply(this,arguments);
+  if(!had&&inc.resp!==undefined&&G){(G.shLog=G.shLog||[]).push({t:G.t,p:inc.trueP||inc.prio||3,r:inc.resp,k:inc.k,a:inc.addr,g:inc.grow||0});if(G.shLog.length>3000)G.shLog.splice(0,500);try{sitRep(inc,v)}catch(e){console.warn(e)}}return r}}
+// ---- lägesrapporter: första enheten på plats rapporterar och ibland behövs ett beslut ----
+function sitRep(inc,v){if(!inc||!v||inc.dq||inc.sr||inc.falsk||inc.k==='standby'||!incMine(inc))return;const cat=INCCAT[inc.k];if(!cat||cat==='alarm')return;
+  if(Math.random()>.2)return;inc.sr=1;const rq=reqOf(inc),has=k=>rq.some(r=>r.k===k),nm=k=>{try{return reqName({k,types:ktypes(k)}).toLowerCase()}catch(_){return k}};
+  const big=rq.filter(r=>r.n>=2&&!/\|/.test(r.k)&&['AMB','FIRE','POL'].includes(r.k));
+  if(big.length&&Math.random()<.45){const r=big[Math.floor(Math.random()*big.length)];
+    dqAsk(inc,v,{q:`Lägesrapport: det är mindre omfattande än befarat. Vi kan släppa en ${nm(r.k)}.`,d:0,o:[{t:`Släpp en ${nm(r.k)}`,say:'Uppfattat, vi släpper en enhet.',e:{rel:r.k}},{t:'Behåll alla på plats',say:'Uppfattat, alla stannar kvar och det går lite fortare.',e:{durF:.8}}]},0);return}
+  let k=null,q='',worse='';
+  if((cat==='car'||cat==='med')&&has('AMB')){k='AMB';q=cat==='car'?'Lägesrapport: det är fler skadade än uppgivet, två personer behöver vård. Skickar ni en ambulans till?':'Lägesrapport: en anhörig har också blivit dålig. Skickar ni en ambulans till?';worse='Den andra patienten har försämrats, vi behöver en ambulans till omgående.'}
+  else if(cat==='fire'&&has('FIRE')){k='FIRE';q='Lägesrapport: branden är större än det såg ut från början. Skickar ni en släckbil till?';worse='Branden har tagit sig vidare, vi behöver förstärkning nu.'}
+  else if(cat==='pol'&&has('POL')){k='POL';q='Lägesrapport: fler personer inblandade än uppgivet. Skickar ni en patrull till?';worse='Läget har blivit stökigt, vi behöver en patrull till omgående.'}
+  if(!k)return;
+  dqAsk(inc,v,{q,d:0,o:[{t:`Skicka en ${nm(k)} till`,say:'Uppfattat, vi väntar på förstärkningen.',e:{add:{[k]:1},pat:k==='AMB'?1:0}},{t:'Ni får klara er',say:'Uppfattat, vi löser det på plats.',e:{dur:300,risk:{p:.45,text:worse,add:{[k]:1},pat:k==='AMB'?1:0}}}]},0)}
+{const o=dqApply;dqApply=function(inc,e,who){const r=o.apply(this,arguments);if(e&&e.rel&&inc){const k=e.rel;inc.extra=inc.extra||{};inc.extra[k]=(inc.extra[k]||0)-1;
+    const types=ktypes(k),L=G.vehicles.filter(x=>x.inc===inc.id&&types.includes(x.type)&&x.name!==who);const u=L.find(x=>x.status!==3)||L[L.length-1];if(u){try{sendHome(u)}catch(_){}log(`${u.name}: Släppt från ${INCK[inc.k].name}, ${inc.addr}. Åter i tjänst.`)}sideDirty=true}return r}}
+// ---- händelser växer om hjälpen dröjer ----
+const GROW={fire:{after:8,max:1,text:['Branden har spridit sig till intilliggande byggnad.','Branden har tagit sig upp till vinden, kraftig rökutveckling.'],add:{FIRE:1},dur:900,p1:1},
+  tree:{after:10,max:3,every:15,text:['Branden har vuxit med vinden och sprider sig i terrängen.','Elden har hoppat över stigen, fronten är nu flera hundra meter bred.','Branden närmar sig bebyggelse, vi behöver mer folk.'],add:{FIRE:1},dur:1200},
+  med:{after:12,max:1,text:['Patientens tillstånd har försämrats, andas nu tungt och svarar sämre.'],p1:1},
+  car:{after:10,max:1,text:['En bil till har kört in i olycksplatsen, ytterligare en skadad.'],add:{AMB:1},pat:1,dur:600},
+  pol:{after:12,max:1,text:['Bråket har blossat upp igen och fler har dragits in.'],add:{POL:1},dur:600}};
+let growT=0;function growTick(){if(!G||G.t<growT)return;growT=G.t+15;
+  for(const inc of G.incidents){if(inc.rep||inc.falsk||inc.k==='standby'||inc.ending)continue;const def=INCK[inc.k];if(!def||def.spread||!incMine(inc))continue;const cat=INCCAT[inc.k],R=GROW[cat];if(!R)continue;
+    const n=inc.grow||0;if(n>=R.max)continue;const on=G.vehicles.some(x=>x.inc===inc.id&&x.status===3);
+    let due=false;if(!on&&n===0&&G.t-inc.created>R.after*60)due=true;
+    else if(R.every&&n>0&&G.t-(inc.growT||0)>R.every*60&&Object.keys(missing(inc)).length)due=true;
+    if(!due)continue;inc.grow=n+1;inc.growT=G.t;(G.shGrow=G.shGrow||[]).push({t:G.t,k:inc.k,a:inc.addr});
+    applyEsc(inc,{text:R.text[Math.min(n,R.text.length-1)],add:R.add,pat:R.pat,dur:R.dur},'Inringare');
+    if(R.p1&&inc.prio>1){inc.prio=1;log(`Larmcentralen: ${def.name}, ${inc.addr} – uppgraderat till prio 1.`)}try{alarmSound(true)}catch(_){}}}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{growTick()}catch(e){console.warn(e)}}return r}}
+// ---- passrapport ----
+function shiftRep(from){const L=(G.shLog||[]).filter(x=>x.t>=from),Gr=(G.shGrow||[]).filter(x=>x.t>=from);
+  const rows=[1,2,3].map(p=>{const a=L.filter(x=>x.p===p).map(x=>x.r);return{p,n:a.length,med:medv(a),in:a.length?Math.round(a.filter(s=>s<=SR_TGT[p]).length/a.length*100):null}});
+  const slow=L.filter(x=>x.r>SR_TGT[x.p]).sort((a,b)=>(b.r-SR_TGT[b.p])-(a.r-SR_TGT[a.p])).slice(0,3);
+  const all=L.length,inT=all?Math.round(L.filter(x=>x.r<=SR_TGT[x.p]).length/all*100):null;
+  const tips=[];const p1=rows[0];
+  if(p1.in!=null&&p1.in<70)tips.push('Prio 1-larmen tog för lång tid. Larma närmaste lediga enhet direkt, även från grannstationen, och komplettera sedan.');
+  if(rows[1].in!=null&&rows[1].in<60)tips.push('Prio 2 fick ofta vänta. Håll några enheter lediga i stället för att skicka allt till samma ärende.');
+  if(Gr.length)tips.push(`${Gr.length} ${Gr.length===1?'händelse':'händelser'} hann växa innan hjälpen kom fram. Bränder och olyckor blir större om de får vänta.`);
+  if(inT!=null&&inT>=85)tips.push('Mycket snabba insatser – enheterna var framme i tid nästan varje gång.');
+  if(!all)tips.push('Inga enheter kom fram till något larm under passet, så det går inte att säga så mycket.');
+  return{rows,slow,inT,grow:Gr.length,tips,all}}
+function shiftRepHTML(from){const r=shiftRep(from),f=s=>s==null?'–':mmss(s);
+  return `<div class="srep"><h3>Passrapport</h3><table class="srt"><tr><th>Prio</th><th>Larm</th><th>Median till plats</th><th>Inom mål</th></tr>${r.rows.map(x=>`<tr><td>Prio ${x.p} <small>(mål ${SR_TGT[x.p]/60} min)</small></td><td>${x.n}</td><td>${f(x.med)}</td><td class="${x.in==null?'':x.in>=75?'ok':x.in>=55?'mid':'bad'}">${x.in==null?'–':x.in+' %'}</td></tr>`).join('')}</table>
+  ${r.slow.length?`<p class="srh">Längst väntan</p><ul class="srl">${r.slow.map(x=>`<li><b>${esc(INCK[x.k]?INCK[x.k].name:x.k)}</b>, ${esc(x.a||'')} – ${mmss(x.r)} (prio ${x.p})</li>`).join('')}</ul>`:''}
+  ${r.grow?`<p class="srh">Händelser som växte: <b>${r.grow}</b></p>`:''}<p class="srh">Vakthavandes kommentarer</p><ul class="srl">${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}
+{const o=shiftEnd;shiftEnd=function(next){const from=G&&G.shiftStart!=null?G.shiftStart:0,pass=G&&G.game&&G.game.mode==='done'&&!G.game.repDone;if(pass)G.game.repDone=1;const r=o.apply(this,arguments);if(G&&G.shiftOff){G.shiftOff.from=from;G.shiftOff.rep=!pass;if(!pass)try{shiftUI()}catch(_){}}return r}}
+{const o=shiftUI;shiftUI=function(ask){const r=o.apply(this,arguments);try{const m=document.getElementById('shiftModal'),off=G&&G.shiftOff;if(m&&off&&off.rep&&!m.hidden){const b=m.querySelector('.shbox'),h=b&&b.querySelector('h2');if(b&&!b.querySelector('.srep'))(h||b.firstChild).insertAdjacentHTML(h?'afterend':'beforebegin',shiftRepHTML(off.from||0))}}catch(e){console.warn(e)}return r}}
+{const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);try{if(sum){const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmbox'),a=b&&b.querySelector('.shact');if(a&&!b.querySelector('.srep')){a.insertAdjacentHTML('beforebegin',(sum.daily?dailyResHTML(sum.daily):'')+shiftRepHTML(G.game&&G.game.start!=null?G.game.start:0))}}}catch(e){console.warn(e)}return r}}
+// ---- dagens utmaning ----
+const lcDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DAILYB=['storm','skyfall','mci','nyar','mids'];
+function dailyBase(){const k=lcDay();let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return DAILYB[h%DAILYB.length]}
+{const b=SCEN[dailyBase()];SCEN.daily=Object.assign({},b,{n:b.n+' (dagens utmaning)',len:2,goal:Object.assign({},b.goal)})}
+{const o=gameSummary;gameSummary=function(){const s=o.apply(this,arguments),g=G.game||{};if(g.scen==='daily'){const gr=gradeOf(s),p=gr?Math.round(gr.p):0,k=lcDay();let D={};try{D=JSON.parse(localStorage.getItem('lc-daily')||'{}')||{}}catch(_){}if(D.d!==k)D={d:k,best:0,n:0};D.n++;const nb=p>D.best;if(nb){D.best=p;D.g=gr?gr.g:'F'}try{localStorage.setItem('lc-daily',JSON.stringify(D))}catch(_){}s.daily={p,g:gr?gr.g:'–',best:D.best,n:D.n,nb}}return s}}
+function dailyResHTML(d){return `<div class="gcres ${d.p>=58?'ok':'bad'}"><b>Dagens utmaning: ${d.p} poäng (betyg ${d.g})</b><small>${d.nb?'Nytt rekord för idag!':`Ditt bästa idag: ${d.best} poäng`} · försök ${d.n} idag · ny utmaning varje dag</small></div>`}
+setTimeout(function dailyBoot(){if(!window.LC_DAILY)return;if(!G){setTimeout(dailyBoot,500);return}window.LC_DAILY=0;try{gameStart({scen:'daily',call:false,radio:false})}catch(e){console.warn(e)}},1500);
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
