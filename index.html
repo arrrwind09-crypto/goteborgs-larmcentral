@@ -3543,7 +3543,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
     if(st&&stMark(st)==='IRIS'){if(t==='TANK')return'f_iris1';if(t==='FIRE')return'f_iris2';if(t==='CMD')return'f_iris3'}
     // Tjörn: släckbil 3; Stenungsund och Lilla Edet: släckbil
     if(t==='FIRE'&&ko==='1419')return'f_sl3';if(t==='FIRE'&&(ko==='1415'||ko==='1462'))return'f_sl'}
-  if((t==='AMB'||t==='DOC')&&/^3 51-(90[89]0|5970)$/.test(nm)||(t==='LVA'||t==='BED')&&/^3 54-82[12]0$/.test(nm))return'a_res';if(t==='BED')return'a_bv90';if(t==='LVA'&&/^\d 54-/.test(nm)&&/Bedömningsbil/i.test(lb))return'a_bv90';
+  if((t==='AMB'||t==='DOC')&&/^3 51-(90[89]0|5970)$/.test(nm)||(t==='LVA'||t==='BED')&&/^3 54-82[12]0$/.test(nm))return'a_res';if(t==='BED')return /^3 51-99[12]0$/.test(nm)?'a_xc90':'a_bv90';if(t==='LVA'&&/^\d 54-/.test(nm)&&/Bedömningsbil/i.test(lb))return'a_bv90';
   if(t==='AMB')return /XC90/i.test(lb)?'a_xc90':'a_sprinter';if(nm==='3 54-8230')return'a_neo';if(t==='LVA')return'a_lva';if(t==='PLE')return'a_ple';if(t==='ST')return'a_st';if(t==='DOC'||t==='DIM'||t==='PIV')return'a_doc';if(t==='NEO')return'a_neo';if(t==='HKP')return'a_hkp';
   if(t==='FIRE'){const c4=String(nm).slice(-4);return ['1210','1810','1410','1510','1710','1110','1610'].includes(c4)?'f_sl2':['4210','2310'].includes(c4)?'f_sl3':'f_sl'}if(t==='LADDER'){if(/Hävare/i.test(lb)||nm==='2 51-2130')return'f_hav';return ['1230','1430'].includes(String(nm).slice(-4))?'f_steg2':'f_steg'}if(t==='TANK')return(v.cont==='VATTEN_IND'||/industri/i.test(lb))?'f_lvi':'f_lv';if(t==='RIL')return'f_ril';if(t==='DIVE')return'f_dyk';
   if(t==='TRANS')return /Depå/i.test(lb)?'f_depa':'f_trans';if(t==='CMD')return'f_xc90';if(t==='ROBOT')return'f_leo';if(t==='CBRN')return'f_mcb';
