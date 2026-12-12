@@ -1236,7 +1236,7 @@ INC.push(
   {k:'graffiti',name:'Klotter pågår',where:'res',prio:3,req:{POL:1},dur:20*MIN,w:1.5,calls:['Två personer sprayar klotter på väggen vid busshållplatsen just nu.']},
   {k:'burglaralarm',name:'Inbrottslarm villa',where:'house',prio:2,req:{POL:1},dur:20*MIN,w:2,calls:['Larmbolaget: inbrottslarm i villa, rörelsedetektor i vardagsrummet.'],esc:[{p:.8,falsk:true,text:'Inga spår av inbrott, troligen husdjur som löst ut larmet.'}]},
   {k:'harass',name:'Ofredande',where:'square',prio:2,req:{POL:1},dur:25*MIN,w:1.5,calls:['En man förföljer och tafsar på kvinnor vid hållplatsen.']},
-  {k:'shopthreat',name:'Hot i butik',where:'square',prio:1,req:{POL:2},dur:30*MIN,w:1.2,calls:['En kund hotar personalen i kassan och vägrar gå.']},
+  {k:'shopthreat',name:'Hot i butik',where:'biz',prio:1,req:{POL:2},dur:30*MIN,w:1.2,calls:['En kund hotar personalen i kassan och vägrar gå.']},
   {k:'looseanimal',name:'Lösa djur på vägen',where:'road',prio:2,req:{POL:1},dur:25*MIN,w:.8,calls:['Det springer kor på vägen, de har tagit sig ut ur hagen.']},
   {k:'binroom',name:'Rökutveckling i soprum',where:'apt',prio:2,req:{FIRE:1},dur:25*MIN,w:2,calls:['Det ryker ur soprummet i källaren.']},
   {k:'oilspill',name:'Oljespill på vägbanan',where:'road',prio:3,req:{FIRE:1},dur:30*MIN,w:1.2,calls:['En lastbil har tappat olja, det är en lång oljefläck i korsningen.']},
@@ -2422,7 +2422,7 @@ function chaseRoute(ch){
   // nödväg: närmaste granne
   const p=pathTo(ch.node,POOL.any[Math.floor(Math.random()*POOL.any.length)]);ch.path=p.length?smooth(p,ch.x,ch.y):[]}
 function chaseTarget(ch){for(const p of ch.path)if(p[2]>=0)return p[2];return ch.node}
-const OPK=new Set(['insstop','insstopgang','opweapons','opdrugs','ophitman','opescapee','opconvoy']),GANGK=new Set(['insstopgang','opconvoy']),CHASEK=new Set(['pursuit',...OPK,'chasearmed','chaseburglars','chasemoped','drunkdrive','x3drunkdriver','x3wrongway','x3hostagecar']);
+const OPK=new Set(['insstop','insstopgang','opweapons','opdrugs','ophitman','opescapee','opconvoy','x4courier','x4gunbmw','x4hitmanrental']),GANGK=new Set(['insstopgang','opconvoy']),CHASEK=new Set(['pursuit',...OPK,'chasearmed','chaseburglars','chasemoped','drunkdrive','x3drunkdriver','x3wrongway','x3hostagecar','x4testdrive','x4tractor','x4moped3','x4fuelrun','x4burnout','x4taxi','x4motorhome','x4sportscar','x4copramrun','x4dirtbike','x4stolenvan','x4drunkbus','x4getawaybride','x4copcar']);
 function startChase(inc){const op=OPK.has(inc.k);inc.chase={x:inc.px,y:inc.py,node:inc.node,hd:0,v:op?11+Math.random()*3:14+Math.random()*4.5,path:[],t:0,km:0,contact:null,lastClose:G.t,logT:G.t+30,done:false,rt:0};
   if(op){const d=INCK[inc.k];inc.chase.op=1;inc.chase.n=GANGK.has(inc.k)?3+(Math.random()<.5?1:0):1;inc.chase.need=Object.entries(d.req).filter(([k])=>k!=='PHKP').reduce((a,[,n])=>a+n,0)}chaseRoute(inc.chase)}
 function chaseFollow(v,inc){const ch=inc.chase,tn=chaseTarget(ch);
@@ -4582,7 +4582,7 @@ X3('overdose','Misstänkt överdos i trappuppgång','apt',1,{AMB:1,POL:1},35,1,.
 X3('stab','Person knivskuren efter bråk','square',1,{AMB:1,POL:2},50,1,.4,'med',['En kille har blivit knivhuggen i magen, gärningsmannen sprang mot busshållplatsen!'],[{p:.35,text:'Gärningsmannen gripen i närheten av patrullen.'},{p:.2,text:'Två skadade, vi behöver ytterligare en ambulans.',add:{AMB:1}}]),
 X3('ladderfall','Person föll från stege vid husbygge','house',1,{AMB:1},40,1,.5,'med',['Min granne föll från stegen när han rensade hängrännan, han rör sig inte!'],[{p:.3,text:'Ryggskada, vi spineboardar och kör prio 1.',add:{'DOC|DIM|HKP':1}}]),
 X3('trampoline','Barn skadat på studsmatta','house',2,{'AMB|LVA':1},30,1,.4,'med',['Min dotter landade fel på studsmattan, armen ser sned ut.'],[{p:.5,falsk:true,text:'Misstänkt armfraktur, föräldrarna kör själva till akuten.'}]),
-X3('sauna','Person medvetslös i bastu','bld',1,{AMB:1},35,1,.3,'med',['En äldre man ligger medvetslös i bastun på simhallen!'],[{p:.3,falsk:true,text:'Han har vaknat, värmeutmattning. Följer med för kontroll.'}]),
+X3('sauna','Person medvetslös i bastu','biz',1,{AMB:1},35,1,.3,'med',['En äldre man ligger medvetslös i bastun på simhallen!'],[{p:.3,falsk:true,text:'Han har vaknat, värmeutmattning. Följer med för kontroll.'}]),
 X3('poison','Barn har druckit diskmedel','res',2,{AMB:1},30,1,.4,'med',['Min tvååring har druckit av diskmedlet under diskbänken!','Barnet har ätit av mammas tabletter, vi vet inte hur många.'],[{p:.5,falsk:true,text:'Giftinformationscentralen säger att det är ofarlig mängd, ingen transport.'}]),
 X3('stroke2','Plötslig talsvårighet – misstänkt stroke','res',1,{AMB:1},40,1,.8,'med',['Min man pratar konstigt och ena mungipan hänger!'],[{p:.6,text:'Stroke bekräftad, strokelarm till sjukhuset.'}]),
 X3('panic','Ung person med panikångest på buss','road',3,{'AMB|LVA':1},25,1,.4,'med',['En tjej på bussen hyperventilerar och säger att hon ska dö.'],[{p:.6,falsk:true,text:'Panikattack, hon lugnade sig och åker hem med en vän.'}]),
@@ -4761,6 +4761,29 @@ X3('playground','Barn fallit från klätterställning','park',2,{'AMB|LVA':1},30
 X3('bbq','Gasolgrill exploderade','house',1,{FIRE:1,AMB:1},40,1,.15,'fire',['Grillen exploderade när han tände den, han har brännskador i ansiktet!'],[{p:.4,text:'Brännskador i ansikte och händer, prio 1.'}]),
 X3('kidsfire','Barn leker med tändstickor – brand i lekstuga','house',1,{FIRE:2},40,0,.15,'fire',['Det brinner i lekstugan, barnen sprang därifrån!'],[{p:.4,text:'Branden hotar staketet och förrådet.',add:{FIRE:1}}])
 );
+
+// ===================== Fler biljakter =====================
+const X4=(k,n,p,rq,d,w,cl,es,ex)=>Object.assign({k:'x4'+k,name:n,where:'road',prio:p,req:rq,dur:d*MIN,w,cat:'pol',calls:cl},es?{esc:es}:{},ex||{});
+const CH4=[
+X4('testdrive','Provkörd bil kom aldrig tillbaka',1,{POL:2},40,.25,['Bilhandlaren här: en kund tog en bil på provkörning för en timme sedan och vi ser på GPS:en att den kör i 160 på motorvägen!'],[{p:.3,text:'Föraren hade falskt körkort och tre tidigare liknande stölder.'}],{cv:1.15}),
+X4('tractor','Påverkad förare kör traktor genom stan',2,{POL:2},35,.15,['Det kör en traktor i sicksack mitt i centrum, föraren står upp och vinkar med en ölburk!'],[{p:.4,text:'Föraren blåste 2,1 promille, traktorn var stulen från en gård.'}],{cv:.45}),
+X4('moped3','Moped med tre personer kör ifrån polisen',2,{POL:2},30,.3,['Tre killar på en moped utan hjälm kör mot rött och ignorerar polisens stopptecken!'],[{p:.35,text:'Mopeden vurpade i en rondell, en av dem har skrapsår.',add:{'AMB|LVA':1},pat:1}],{cv:.6}),
+X4('fuelrun','Bil smet från tankning – kör ifrån polisen',3,{POL:1},30,.4,['Macken här: en bil tankade för 900 kronor och körde iväg utan att betala, polisen är efter dem nu.'],[{p:.4,text:'Bilens skyltar var stulna från en annan bil.'}]),
+X4('burnout','Ungdomar i stulen bil gör burnouts och flyr',2,{POL:2},35,.25,['Det är ett gäng som spinner med en bil på parkeringen, nu drar de iväg när polisen kommer!'],[{p:.3,text:'Bilen var stulen från en villa i grannområdet samma natt.'}],{night:1}),
+X4('taxi','Rymd intagen har kapat en taxi',1,{POL:3,YB:1,DOG:1},50,.08,['Taxicentralen: en av våra förare tryckte på överfallslarmet, GPS:en visar att bilen kör mot motorvägen!'],[{p:.4,text:'Taxichauffören släpptes ut vid ett rödljus, oskadd men chockad.'}],{cv:1.05}),
+X4('motorhome','Efterlyst person kör stulen husbil',2,{POL:2},45,.12,['En husbil som anmäldes stulen i morse kör just nu förbi oss på landsvägen, väldigt sakta.'],[{p:.4,text:'Föraren var efterlyst för bedrägerier i tre län.'}],{cv:.7}),
+X4('sportscar','Sportbil i 200 km/h på motorvägen',1,{POL:3,YB:1},40,.15,['En gul sportbil kör om på vägrenen i över 200, den höll på att köra på en mc!'],[{p:.3,text:'Föraren var en 19-åring som lånat pappas bil, körkortet omhändertaget.'}],{cv:1.3}),
+X4('copramrun','Bil körde på polis vid kontroll och flydde',1,{POL:3,YB:1,DOG:1},50,.08,['Patrullen: föraren gasade rakt in i min kollega vid kontrollen och drog iväg! Kollegan är skadad!'],[{p:.6,text:'Polisen på platsen har ont i benet, behöver ambulans.',add:{AMB:1},pat:1}]),
+X4('dirtbike','Crossmotorcyklar kör i bostadsområde',3,{POL:2},30,.3,['Fem crosscyklar kör på gångvägarna mellan husen, de körde nästan på ett barn!'],[{p:.4,falsk:true,text:'De försvann in i skogen, patrullen gav upp av säkerhetsskäl.'}],{cv:.75}),
+X4('stolenvan','Hantverkarbuss stulen med verktyg',3,{POL:1},30,.25,['Min firmabil stals med alla verktyg, jag ser den köra förbi just nu!'],[{p:.4,text:'Verktygen låg kvar i bilen, föraren sprang från platsen.'}]),
+X4('drunkbus','Berusad person kör stulen buss',1,{POL:3,YB:1},50,.04,['Bussdepån: någon har tagit en buss från depån och kör ut på stan, den är tom på passagerare!'],[{p:.4,text:'Bussen stannade mot en refug, föraren grips.'}],{cv:.75}),
+X4('getawaybride','Brudpar i "lånad" veteranbil kör ifrån polisen',3,{POL:1},25,.05,['Det kör en veteranbil med tomburkar efter sig mot rött, och de vägrar stanna för polisen!'],[{p:.6,falsk:true,text:'Bröllopsgästerna hade bara inte sett polisen. Böter för rödljus och grattis till brudparet.'}],{cv:.8}),
+X4('copcar','Stulen polisbil körs runt i stan',1,{POL:4,YB:1,PHKP:1},45,.02,['Vi har tappat en radiobil! Någon hoppade in medan kollegorna var inne på en adress.'],[{p:.4,text:'Bilen hittades efter en kort jakt, föraren var en 15-åring som ville "testa blåljusen".'}]),
+X4('courier','Insatsstyrkan ska stoppa narkotikakurir på motorvägen',1,{INS:2,POL:1,YB:1},60,.08,['Spaningen: kuriren lämnade hamnen i en hyrbil, insatsstyrkan följer diskret efter och stoppar när alla är på plats.'],[{p:.3,text:'Fyra kilo kokain i reservhjulsbrunnen.'}]),
+X4('gunbmw','Insatsstyrkan ska stoppa bil med misstänkt vapen',1,{INS:2,POL:1,YB:1,DOG:1},60,.06,['Spaningen: två män med vapen i en svart BMW, insatsstyrkan följer efter och tar dem när alla enheter är på plats.'],[{p:.4,text:'Ett skarpladdat vapen hittades under förarsätet.'}]),
+X4('hitmanrental','Insatsstyrkan ska stoppa misstänkt torped i hyrbil',1,{INS:3,POL:2,YB:1},70,.04,['Spaningen: en man som misstänks vara på väg att skjuta någon kör i en hyrbil. Stoppa honom innan han kommer fram.'],[{p:.3,text:'Mannen hade bilder på målet i telefonen och ett vapen i väskan.'}])
+];
+INC2.push(...CH4);
 
 for(const d of INC2){if(!INCK[d.k]){INC.push(d);INCK[d.k]=d}}
 // kemikalie- och explosionslarm var för vanliga – lägre vikt
@@ -5352,6 +5375,11 @@ function fixWhere(){if(fixWhere.done||!G)return;fixWhere.done=1;let kinds;try{ki
 let APTDENSE=null;function aptDense(){if(APTDENSE)return APTDENSE;const L=BPOOL.apt||[],cell=90,grid=new Map();for(const b of L){const k=Math.floor(BD[b*5]/cell)+'_'+Math.floor(BD[b*5+1]/cell);(grid.get(k)||grid.set(k,[]).get(k)).push(b)}
   APTDENSE=L.filter(b=>{const x=BD[b*5],y=BD[b*5+1],cx=Math.floor(x/cell),cy=Math.floor(y/cell);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of grid.get((cx+i)+'_'+(cy+j))||[])if(o!==b&&Math.hypot(BD[o*5]-x,BD[o*5+1]-y)<90)n++;return n>=8});return APTDENSE}
 {const o=buildInc;buildInc=function(def){if(def&&def.where==='apt'&&/hiss/i.test(def.name)&&BPOOL.apt){const D=aptDense();if(D.length){const orig=BPOOL.apt;BPOOL.apt=D;try{return o.apply(this,arguments)}finally{BPOOL.apt=orig}}}return o.apply(this,arguments)}}
+// jaktfart per larm (traktor långsam, sportbil snabb)
+{const o=startChase;startChase=function(inc){const r=o.apply(this,arguments);const cv=INCK[inc.k]&&INCK[inc.k].cv;if(cv&&inc.chase)inc.chase.v*=cv;return r}}
+// rätt plats: motorvägslarm på motorvägen, hot mot polisstation vid en polisstation
+{const o=buildInc;buildInc=function(def){try{if(def&&/motorväg/i.test(def.name)){const M=majNodes();if(M.length){const n=M[Math.floor(Math.random()*M.length)],g=nodeGeom(n);return Object.assign(g,{bx:g.px,by:g.py,land:spotOk(NL[n]),addr:addrOf(n),dist:districtOf(NX[n],NY[n]),onRoad:true})}}
+  if(def&&/polisstation/i.test(def.name)){const P=G.stations.filter(s=>s.type==='pol'&&!s.off&&!stOut(s));if(P.length){const st=P[Math.floor(Math.random()*P.length)],n=st.node,g=nodeGeom(n);return Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:'Utanför '+stShort(st.orig||st.name),dist:districtOf(NX[n],NY[n]),onRoad:false})}}}catch(e){console.warn(e)}return o.apply(this,arguments)}}
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
