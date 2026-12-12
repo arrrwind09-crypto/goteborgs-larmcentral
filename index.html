@@ -2542,7 +2542,9 @@ function callback(inc){if(!inc||!inc.unc)return;if(inc.cbT&&G.t<inc.cbT){flash('
 function drawUnc(ctx,inc,x,y){if(!inc.unc)return;const [x2]=toScreen(inc.bx+inc.unc.r,inc.by),R=Math.abs(x2-x);if(R<4)return;ctx.save();ctx.strokeStyle='rgba(255,200,60,.9)';ctx.fillStyle='rgba(255,200,60,.10)';ctx.lineWidth=2;ctx.setLineDash([7,6]);ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();ctx.restore()}
 // ---- dubbla samtal ----
 const DUPC={fire:['Jag ser kraftig rök stiga upp här i närheten!','Det brinner, jag ser lågor från gatan!','Det luktar rök och folk springer ut.'],car:['Det har hänt en olycka här, bilar står på tvären.','Jag körde precis förbi en krock, någon ligger på vägen.'],pol:['Det är bråk här, folk skriker och slåss.','Det pågår något våldsamt här, kom fort!'],hazard:['Det luktar konstigt och folk hostar.'],water:['Jag såg någon falla i vattnet!'],med:['En person har segnat ihop här, jag vet inte om någon har ringt.'],tree:['Det ryker från skogen här bakom.']};
-function planDups(inc,def){const cat=INCCAT[inc.k]||'fire',p={fire:.45,car:.35,pol:.25,hazard:.3,water:.3,tree:.25,med:.08}[cat]||0;if(inc.chase||Math.random()>.7*p*(isBig(def)?2:1)*(def.prio===1?1:.4))return;
+const DUP_PUB=new Set(['mall','stadium','fest','beach','road','square','crowd','park','night','biz','tram','rail','school','water','forest','port','hub','bridge','tunnel','ferry','theme','airport','industry','oil','museum']);
+function dupOk(inc,def){const cat=INCCAT[inc.k]||'fire';if(cat==='alarm')return false;if(/skott|skjut|explosion|detonation|handgranat|upplopp|oroligheter|stenkast|slagsmål|misshandel|bråk utanför/i.test(def.name)&&!['res','apt','house'].includes(def.where))return true;if(['fire','car','hazard','water','tree'].includes(cat))return true;return DUP_PUB.has(def.where)}
+function planDups(inc,def){if(!dupOk(inc,def))return;const cat=INCCAT[inc.k]||'fire',p={fire:.45,car:.35,pol:.25,hazard:.3,water:.3,tree:.25,med:.08}[cat]||0;if(inc.chase||Math.random()>.7*p*(isBig(def)?2:1)*(def.prio===1?1:.4))return;
   const n=1+(isBig(def)?Math.floor(Math.random()*3):Math.random()<.25?1:0);for(let i=0;i<n;i++)(G.dupQ=G.dupQ||[]).push({t:G.t+25+Math.random()*160+i*40,of:inc.id})}
 function makeDup(o){const def=INCK[o.k],a=Math.random()*6.283,d=40+Math.random()*160,x=o.bx+Math.cos(a)*d,y=o.by+Math.sin(a)*d,n=nearestNode(x,y);if(n<0)return;
   const cat=INCCAT[o.k]||'fire',geo=nodeGeom(n);const inc=Object.assign(geo,{bx:x,by:y,land:o.land,addr:addrOf(n),dist:districtOf(x,y),onRoad:o.onRoad,id:G.id++,k:o.k,created:G.t,prio:G.selfPrio?0:def.prio,trueP:def.prio,pat:0,extra:{},call:RND(DUPC[cat]||def.calls),progress:0,working:false,dupOf:o.id});
@@ -5214,7 +5216,7 @@ function sitRep(inc,v){if(!inc||!v||v.type==='BED'||inc.dq||inc.sr||inc.falsk||i
   if(big.length&&Math.random()<.45){const r=big[Math.floor(Math.random()*big.length)];
     dqAsk(inc,v,{q:`Lägesrapport: det är mindre omfattande än befarat. Vi kan släppa en ${nm(r.k)}.`,d:0,o:[{t:`Släpp en ${nm(r.k)}`,say:'Uppfattat, vi släpper en enhet.',e:{rel:r.k}},{t:'Behåll alla på plats',say:'Uppfattat, alla stannar kvar och det går lite fortare.',e:{durF:.8}}]},0);return}
   let k=null,q='',worse='';
-  if((cat==='car'||cat==='med')&&has('AMB')){k='AMB';q=cat==='car'?'Lägesrapport: det är fler skadade än uppgivet, två personer behöver vård. Skickar ni en ambulans till?':'Lägesrapport: en anhörig har också blivit dålig. Skickar ni en ambulans till?';worse='Den andra patienten har försämrats, vi behöver en ambulans till omgående.'}
+  if(cat==='car'&&has('AMB')){k='AMB';q='Lägesrapport: det är fler skadade än uppgivet, två personer behöver vård. Skickar ni en ambulans till?';worse='Den andra patienten har försämrats, vi behöver en ambulans till omgående.'}
   else if(cat==='fire'&&has('FIRE')){k='FIRE';q='Lägesrapport: branden är större än det såg ut från början. Skickar ni en släckbil till?';worse='Branden har tagit sig vidare, vi behöver förstärkning nu.'}
   else if(cat==='pol'&&has('POL')){k='POL';q='Lägesrapport: fler personer inblandade än uppgivet. Skickar ni en patrull till?';worse='Läget har blivit stökigt, vi behöver en patrull till omgående.'}
   if(!k)return;
@@ -5319,6 +5321,13 @@ let extT=0;function extTick(){if(!G||G.t<extT)return;extT=G.t+3;
         // hjälpen gör nytta: återstående arbete går fortare
         const tot=def.dur+(inc.extraDur||0),left=tot*(1-(inc.progress||0));const cut=Math.min(.12*e.n,.3-(inc.extCut||0));if(cut>0){inc.extCut=(inc.extCut||0)+cut;inc.extraDur=(inc.extraDur||0)-left*cut}sideDirty=true}}}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{extTick()}catch(e){console.warn(e)}}return r}}
+// larmplatser: larm som nämner en viss sorts plats hamnar vid en sådan plats (eller kommer inte alls där den saknas)
+const REWH=[[/köpcentr|galleri/i,'mall'],[/idrottsplats|ishockey|läktare/i,'stadium'],[/festival|konsert/i,'fest'],[/hotell|sjukhus|badhus|simhall|gym|väntrum/i,'biz']];
+function fixWhere(){if(fixWhere.done||!G)return;fixWhere.done=1;let kinds;try{kinds=new Set(poiList().map(p=>p.k))}catch(_){kinds=new Set()}
+  const add={mall:['mall'],stadium:['stadium'],fest:['stadium','park','square'],park:['park'],rail:['station'],port:['port','ferry'],ferry:['ferry','port'],tunnel:['tunnel'],industry:['industry'],oil:['oil'],museum:['museum'],bridge:['bridge'],hub:['station','bus'],airport:['airport']};
+  for(const [w,ks] of Object.entries(add)){const have=ks.filter(k=>kinds.has(k));if(POIW[w])continue;if(have.length&&(ALT||!(POOL[w]&&POOL[w].length)))POIW[w]=have}
+  for(const d of INC){if(d.where==='lvt')continue;for(const [re,w] of REWH)if(re.test(d.name)&&d.where!==w&&(POIW[w]||(BPOOL[w]&&BPOOL[w].length))){d.where=w;break}}}
+{const o=spawn;spawn=function(){try{fixWhere()}catch(e){console.warn(e)}return o.apply(this,arguments)}}
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
