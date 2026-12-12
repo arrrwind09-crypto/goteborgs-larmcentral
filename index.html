@@ -6079,7 +6079,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__lcDbg={G:()=>G,
 window.__lcGuest=()=>{window.__lcGuestDone=1;window.__GUEST=true;newGame();try{syncReal();syncRate()}catch(_){}G.rate=1;UI.inc=null;UI.sel.clear();sideDirty=true;logDirty=true;document.body.classList.add('guest');try{const ie=document.getElementById('intra');if(ie)ie.hidden=true}catch(_){}};if(window.__GUEST&&!window.__lcGuestDone)window.__lcGuest();setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function valid(g){return g&&g.v===8&&Array.isArray(g.stations)&&Array.isArray(g.vehicles)&&g.stations.every(s=>s.node>=0&&s.node<NN)&&g.vehicles.every(v=>VEH[v.type])}
 function start(data){
-  for(const [name,la,lo] of HOSP){const[x,y]=proj(la,lo);HNODE.push({name,node:nearestNode(x,y),x,y})}
+  for(const [name,la,lo,ela,elo] of HOSP){const[x,y]=proj(la,lo);const[ex,ey]=ela?proj(ela,elo):[x,y];HNODE.push({name,node:nearestNode(ex,ey),x,y})}
   if(!ALT){const[x,y]=proj(57.66102,12.01072);MOLN={name:'Mölndals sjukhus',node:nearestAny(x,y),x,y}}
   for(const [name,la,lo] of OTHERH){const[x,y]=proj(la,lo);ONODE.push({name,node:inGbg(x,y)?nearestNode(x,y):nearestAny(x,y),x,y})}
   let loaded=data&&data.g;
