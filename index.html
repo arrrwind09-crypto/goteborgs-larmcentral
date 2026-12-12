@@ -1264,7 +1264,7 @@ const PATROL_T=['POL','BUSS','YB','DOG','TRAF'];
 const ktypes=k=>{if(k.startsWith('C:'))return['TANK'];if(k==='POL')return PATROL_T;const t=k.split('|');if(t.includes('INS')&&!t.includes('NIH'))t.push('NIH');if(t.includes('DOC')||t.includes('DIM'))for(const x of ['PIV','HKP'])if(!t.includes(x))t.push(x);return t};
 const bySpec=RL=>RL.slice().sort((a,b)=>ktypes(a.k).length-ktypes(b.k).length);
 const ABOVE_RIL=/vakthavande|räddningschef|RCB|brandingenjör/i;
-const matches=(v,r)=>r.k.startsWith('C:')?(v.type==='TANK'&&CKEY[r.k].includes(v.cont||'VATTEN')):r.types.includes(v.type)||(v.type==='CMD'&&r.types.includes('RIL')&&ABOVE_RIL.test(v.label||''))||(v.insp&&r.types.includes('INS'))||(v.uas&&r.types.includes('UAS'))||(v.type==='TANK'&&v.cont==='BAT'&&r.types.includes('BOAT'));
+const matches=(v,r)=>r.k.startsWith('C:')?(v.type==='TANK'&&CKEY[r.k].includes(v.cont||'VATTEN')):r.types.includes(v.type)||(v.type==='CMD'&&r.types.includes('RIL')&&ABOVE_RIL.test(v.label||''))||(v.insp&&v.inspOn&&r.types.includes('INS'))||(v.uas&&r.types.includes('UAS'))||(v.type==='TANK'&&v.cont==='BAT'&&r.types.includes('BOAT'));
 const reqList=def=>Object.entries(def.req).map(([k,n])=>({k,types:ktypes(k),n}));
 const CAPN={'AMB|BED':'ambulans eller bedömningsbil','AMB|LVA|BED':'ambulans, lättvårdsambulans eller bedömningsbil',BED:'bedömningsbil',FIRE:'släckbil',LADDER:'höjdfordon',TANK:'tankbil/lastväxlare',CMD:'insatsledare',RIL:'RIL',DIVE:'dykare',UAS:'drönare',BOAT:'båt',TRANS:'transport/materiel',ROBOT:'robotenhet',CBRN:'CBRNE-enhet',AMB:'ambulans','DOC|DIM|HKP':'läkarkompetens (akutläkare, PIV eller helikopter)',PLE:'sjukvårdsledning (PLE)',PIV:'intensivvård för barn (PIV)',POL:'polispatrull',YB:'polisbefäl',BUSS:'polisbuss',DOG:'hundförare',INS:'insatsstyrka',NIH:'insatshelikopter',PRIL:'polisens insatsledare',PHKP:'polishelikopter',NBS:'bombskydd (NBS)',SPT:'särskild polistaktik (SPT)',TRAF:'trafikpolis','UAS|PHKP':'spaning från luften','HKP|DIM':'ambulanshelikopter (DIMBIL vid flygförbud)',NEO:'neonatalambulans','AMB|LVA':'ambulans (lättvård räcker)','C:VATTEN':'vattencontainer','C:KEM':'kemcontainer','C:RAS':'ras- och tung räddning','C:SKUM':'skumcontainer','C:PUMP':'pumpcontainer','C:LEDN':'ledningsstöd'};
 const reqName=r=>{const s=CAPN[r.k]||r.types.map(t=>VEH[t].name.replace(/ \(.*\)/,'')).join(' eller ');return s[0].toUpperCase()+s.slice(1)};
@@ -1653,7 +1653,7 @@ function addVehicle(st,type,sign,label,reserve,sty){
   const v={id:G.id++,type,st:st.id,name,label:label||VEH[type].name,own,res:!!reserve,sty:sty||null,status:1,x:NX[st.node],y:NY[st.node],node:st.node,path:[],inc:null,ang:0,hd:0};
   G.vehicles.push(v);return v;
 }
-const vlShort=l=>{const x=String(l).replace(/\s*\([^)]*\)/g,'').replace(/,.*$/,'').trim();return x||String(l)},stShort=n=>{const x=String(n).replace(/\s*\([^)]*\)\s*$/,'').trim();return x||String(n)},vlabel=v=>vlShort(v.label||VEH[v.type].name)+(isLV(v)?' · '+CNAME[v.cont||'VATTEN']:'')+(v.own?' (egen)':'');
+const vlShort=l=>{const x=String(l).replace(/\s*\([^)]*\)/g,'').replace(/,.*$/,'').trim();return x||String(l)},stShort=n=>{const x=String(n).replace(/\s*\([^)]*\)\s*$/,'').trim();return x||String(n)},vlabel=v=>vlShort(v.label||VEH[v.type].name)+(isLV(v)?' · '+CNAME[v.cont||'VATTEN']:'')+(v.own?' (egen)':'')+(v.inspOn?' · aktiverad insatspolis':'');
 const stById=id=>G.stations.find(s=>s.id===id);
 const incById=id=>G.incidents.find(s=>s.id===id);
 const vById=id=>G.vehicles.find(v=>v.id===id);
@@ -2031,7 +2031,7 @@ function dispatch(inc,ids,who){
     // utryckningstid när fordonet står på stationen (personalen ska klä sig och sätta sig i bilen)
     const atStation=v.status===1&&!v.path.length&&v.node===homeOf(v).node;
     v.wait=atStation?G.t+(turnout(v)-(homeOf(v).off||0))*(0.8+Math.random()*0.5)+(homeOf(v).off||0):0;if(atStation)missedAck(v);if(v.exer){if(!v.path.length&&v.status!==2)leaveEx(v);else v.exer=null}v.inneT=0;
-    if(v.status===3&&isStandby(incById(v.inc))){leaveScene(v);v.wait=G.t+20}v.inc=inc.id;v.cvy=null;v.park=null;v.status=2;v.prio=inc.prio;inc.U=inc.U||{};if(!inc.U[v.name])inc.U[v.name]={t:v.type,d:G.t,civ:!!v.civ,cont:v.type==='TANK'?(v.cont||'VATTEN'):null};if(v.type==='DIM'&&!G.wx.fly)inc.wxNo=1;routeInc(v,inc);sent.push(v.name);if(v.insp&&reqOf(inc).some(r=>r.types.includes('INS'))){v.wait=Math.max(v.wait||0,G.t)+120;log(v.name+': Insatsutbildade poliser – tar på skyddsväst och tyngre beväpning, rullar om cirka två minuter.')}if(!v.path.length){v.status=3;firstArrival(inc,v)}}
+    if(v.status===3&&isStandby(incById(v.inc))){leaveScene(v);v.wait=G.t+20}v.inc=inc.id;v.cvy=null;v.park=null;v.status=2;v.prio=inc.prio;inc.U=inc.U||{};if(!inc.U[v.name])inc.U[v.name]={t:v.type,d:G.t,civ:!!v.civ,cont:v.type==='TANK'?(v.cont||'VATTEN'):null};if(v.type==='DIM'&&!G.wx.fly)inc.wxNo=1;routeInc(v,inc);sent.push(v.name);if(v.inspOn&&v.gearT&&G.t<v.gearT)v.wait=Math.max(v.wait||0,v.gearT);if(!v.path.length){v.status=3;firstArrival(inc,v)}}
   // räddningstjänst: släckbilen rullar alltid först från stationen, därefter höjdfordon (x30), lastväxlare (x40) och övriga
   {const S={};for(const nm of sent){const v=G.vehicles.find(u=>u.name===nm);if(!v||orgOf(v.type)!=='fire'||!(v.wait>G.t))continue;(S[v.st]=S[v.st]||[]).push(v)}
    for(const k in S){const L=S[k],F=L.filter(v=>v.type==='FIRE');if(!F.length||L.length<2)continue;const fw=Math.min(...F.map(v=>v.wait)),rk=v=>v.type==='LADDER'?1:v.type==='TANK'?2:3;
@@ -3532,7 +3532,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
     if(t==='ROBOT'||c4==='7320'&&/^2 51-/.test(nm))return'f_leo';
     // räddningsbåt på släp (på väg och på station – på platsen sjösätts den som förut)
     // kem- och restvärdesfordon, oavsett förbund
-    if(t==='TRANS'&&/kem|restvärde/i.test(lb))return'f_kem';
+    if(t==='TRANS'&&/kem|restvärde/i.test(lb))return'f_kem';if(/terräng/i.test(lb))return'f_terr';
     // enskilda fordon (anropssignal)
     {const FULL={'LVT 102':'f_lvt102','LVT 103':'f_lvt104','LVT 104':'f_lvt104','LVT 105':'f_lvt104','LVT 117':'f_lvt117','2 51-6510':'f_sl3','2 51-6710':'f_sl3','2 52-4810':'f_sl3','2 51-6740':'f_lvx','2 52-8040':'f_lvx','2 52-8010':'f_sarf1'};if(FULL[nm])return FULL[nm];if(rt==='SARF')return null}
     // Norra Bohuslän och Dalsland: fordon för fordon
@@ -5385,13 +5385,41 @@ let APTDENSE=null;function aptDense(){if(APTDENSE)return APTDENSE;const L=BPOOL.
   if(def&&/polisstation/i.test(def.name)){const P=G.stations.filter(s=>s.type==='pol'&&!s.off&&!stOut(s));if(P.length){const st=P[Math.floor(Math.random()*P.length)],n=st.node,g=nodeGeom(n);return Object.assign(g,{bx:g.px+g.nx*18,by:g.py+g.ny*18,land:spotOk(NL[n]),addr:'Utanför '+stShort(st.orig||st.name),dist:districtOf(NX[n],NY[n]),onRoad:false})}}}catch(e){console.warn(e)}return o.apply(this,arguments)}}
 // ---- PPR syns tydligt, insatsutbildade poliser i Strömstad och Trollhättan, trafikplatser i hela länet ----
 const PPRL='PPR – bedömningsbil med psykiatrisk resurs',INSP={'1 54-5210':1,'1 54-5220':1,'1 54-1210':1,'1 54-1220':1,'1 54-1230':1,'1 54-1240':1};
-function insFix(){if(!G||G._insV===2)return;G._insV=2;for(const v of G.vehicles){const o=v.orig||v.name;if(o==='3 51-9910'&&v.type==='BED')v.label=PPRL;
-  if(INSP[o]&&v.type==='POL'){v.insp=1;v.civ=true;v.sty='CV90CC';v.label='IGV civil (Volvo V90 Cross Country) – insatsutbildade poliser'}}}
+const INSPM=[['BUSSC','VW Caravelle T6'],['INS_P','VW Amarok'],['INS_C','VW Touareg'],['CV90CC','Volvo V90 Cross Country']];
+function insFix(){if(!G||G._insV===3)return;G._insV=3;for(const v of G.vehicles){const o=v.orig||v.name;if(o==='3 51-9910'&&v.type==='BED')v.label=PPRL;
+  if(INSP[o]&&v.type==='POL'){v.insp=1;v.civ=true;const M=INSPM[Object.keys(INSP).indexOf(o)%INSPM.length];v.sty=M[0];v.label='IGV civil ('+M[1]+') – insatsutbildade poliser'}}}
 {const o=step;step=function(dt){insFix();return o.apply(this,arguments)}}
 let TKV=null;function tkLocs(){if(TKV)return TKV;TKV=[];if(!ALT){TKV=TKLOC;return TKV}const M=majNodes(),pick=[];
   for(const n of M){if(deg[n+1]-deg[n]<3)continue;if(pick.some(p=>Math.hypot(NX[p]-NX[n],NY[p]-NY[n])<4000))continue;pick.push(n);if(pick.length>=60)break}
   for(const n of pick){const nm=addrOf(n).replace(/ \d+$/,'').replace(/ vid .*$/,''),r0=nm.split(';')[0],road=/^E\d+$/.test(r0)?r0:/^[A-Z]?\d+$|^[A-Z]$/.test(r0)?(/^\d+$/.test(r0)?'väg '+r0:''):r0;TKV.push(['Trafikplats '+districtOf(NX[n],NY[n])+(road?' ('+road+')':''),GR.lat0-NY[n]/GR.ky,NX[n]/GR.kx+GR.lon0])}
   for(const l of TKLOC){const [x,y]=proj(l[1],l[2]);if(x>0&&y>0&&nearestNode(x,y)>=0)TKV.push(l)}return TKV}
+// ===================== Ärenden: heltidsstationer och ambulanser handlar, tankar, hämtar material =====================
+const ERR_TXT={fire:[['handlar mat till passet','ICA'],['handlar mat till passet','Coop'],['tankar på macken',null],['hämtar slangar och material på depån',null],['tvättar bilen',null],['köper reservdelar till verkstaden',null]],
+  amb:[['handlar mat till passet','ICA'],['köper lunch','restaurangen'],['tankar på macken',null],['hämtar förbrukningsmaterial på apoteket',null],['tvättar och sanerar bilen',null],['köper kaffe',null]]};
+function errOk(v){if(v.inc||v.errand||v.exer||v.svc||v.res||v.unm||v.status!==1||v.path.length||VEH[v.type].fly)return false;const o=orgOf(v.type);if(o==='amb')return v.type==='AMB';
+  if(o!=='fire'||!['FIRE','LADDER','CMD','TANK'].includes(v.type))return false;const st=stById(v.st);return st&&!/deltid/i.test(st.orig||st.name)&&!st.off&&!stOut(st)&&!PARTV.has(v.orig||v.name)}
+let errT=0;function errTick(){if(!G||G.t<errT)return;errT=G.t+60;const h=hourF();
+  for(const v of G.vehicles){const e=v.errand;if(!e)continue;if(v.inc||v.status===2||v.status===3||v.status===5){delete v.errand;continue}
+    if(e.ph===1&&G.t>=e.until){delete v.errand;const hm=homeOf(v);if(hm&&v.node!==hm.node){v.status=4;reroute(v,hm.node);if(!v.path.length)v.status=1}if(myOrg(v))log(`${v.name}: Klara med ärendet, åker tillbaka till stationen.`);sideDirty=true}}
+  if(h<8||h>=21)return;const cand=G.vehicles.filter(v=>errOk(v)&&atBase(v));const busy=G.vehicles.filter(v=>v.errand).length,max=Math.max(1,Math.round((cand.length+busy)*.05));if(busy>=max||!cand.length||Math.random()>.35)return;
+  const v=cand[Math.floor(Math.random()*cand.length)],hm=homeOf(v),o=orgOf(v.type)==='amb'?'amb':'fire';
+  // mål: en affärsbyggnad nära stationen
+  const L=(BPOOL.biz||[]).filter(b=>{const d=Math.hypot(BD[b*5]-NX[hm.node],BD[b*5+1]-NY[hm.node]);return d>400&&d<4500});if(!L.length)return;const b=L[Math.floor(Math.random()*L.length)];
+  const n=nearestNode(BD[b*5],BD[b*5+1]);if(n<0||n===hm.node)return;const [txt,shop]=RND(ERR_TXT[o]);
+  v.errand={ph:0,node:n,txt,where:shop?`${shop}, ${addrOf(n)}`:addrOf(n),until:0};v.status=4;reroute(v,n);if(!v.path.length){delete v.errand;v.status=1;return}
+  if(myOrg(v))log(`${v.name}: Åker iväg och ${txt}${shop?' på '+shop:''}, ${v.errand.where.replace(/^[^,]*, /,'')}. Larmbar under tiden.`);sideDirty=true}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{errTick()}catch(e){console.warn(e)}}return r}}
+{const o=arrive;arrive=function(v){if(v.errand&&v.errand.ph===0&&v.status===4&&v.node===v.errand.node){v.errand.ph=1;v.errand.until=G.t+(12+Math.random()*23)*60;v.status=1;v.path=[];sideDirty=true;return}return o.apply(this,arguments)}}
+{const o=vTask;vTask=function(v){if(v.errand&&!v.inc)return v.errand.ph===0?`På väg för att ${v.errand.txt.replace(/^köper/,'köpa').replace(/^(\S+)ar /,'$1a ')} – ${v.errand.where} (larmbar)`:`${v.errand.txt.charAt(0).toUpperCase()+v.errand.txt.slice(1)} – ${v.errand.where} (larmbar)`;return o.apply(this,arguments)}}
+{const o=dispatch;dispatch=function(inc,ids){for(const id of ids||[]){const v=vById(id);if(v&&v.errand){if(myOrg(v))log(`${v.name}: Avbryter ärendet (${v.errand.txt}) och åker på larmet.`);delete v.errand}}return o.apply(this,arguments)}}
+// insatsutbildade poliser aktiveras av larmoperatören; annars är de vanliga IGV
+function inspFree(inc){const L=G.vehicles.filter(v=>v.insp&&!v.inspOn&&myOrg(v)&&(!v.inc||v.inc===inc.id)&&v.status!==5&&!homeOf(v).off);return L.sort((a,b)=>Math.hypot(a.x-inc.px,a.y-inc.py)-Math.hypot(b.x-inc.px,b.y-inc.py))}
+function inspHTML(inc){if(!inc||isStandby(inc))return'';const need=reqOf(inc).some(r=>r.types.includes('INS')),on=G.vehicles.filter(v=>v.insp&&v.inspOn);const L=inspFree(inc);if(!L.length&&!on.length)return'';
+  if(!need&&!on.length)return `<div class="row"><button class="btn sm" data-insp title="Insatsutbildade poliser byter till skyddsväst och tyngre beväpning (cirka 2 min) och kan sedan larmas som insatsstyrka">Aktivera insatsutbildade poliser (${L.length} bilar)</button></div>`;
+  return `<div class="note"><b>Insatsutbildade poliser:</b> ${on.length?on.map(v=>esc(v.name)).join(', ')+' är aktiverade och räknas som insatsstyrka.':'inga aktiverade.'} ${L.length?`<button class="btn sm" data-insp>Aktivera ${L.length} bil${L.length>1?'ar':''}</button>`:''}</div>`}
+function inspActivate(inc){const L=inspFree(inc);if(!L.length)return;for(const v of L){v.inspOn=1;v.gearT=G.t+120;if(v.path.length&&!v.inc)v.wait=Math.max(v.wait||0,v.gearT)}
+  log('Larmcentralen: Aktiverar insatsutbildade poliser – '+L.map(v=>v.name).join(', ')+'. De tar på skyddsväst och tyngre beväpning och är redo om cirka två minuter.');sideDirty=true}
+{const o=sendHome;sendHome=function(v){if(v&&v.inspOn){v.inspOn=0;v.gearT=0;if(myOrg(v))log(v.name+': Klara, lägger av den tunga utrustningen och återgår till IGV.')}return o.apply(this,arguments)}}
 function tankFix(){if(!G)return;if((G.vehV||0)<5){G.vehV=5;const M=new Map();for(const r of REAL)for(const x of r[5]||[])M.set(x[1],x);for(const v of G.vehicles){const x=M.get(v.orig||v.name);if(!x)continue;if(x[0]!==v.type&&VEH[x[0]]&&!v.inc){v.type=x[0];if(v.type!=='TANK')v.cont=undefined}if(x[2]&&v.label!==x[2])v.label=x[2]}}
   if(G.tankV>=1)return;G.tankV=1;for(const v of G.vehicles)if(v.type==='TANK'&&!isLV(v)&&v.cont&&v.cont!=='VATTEN')v.cont='VATTEN'}
 {const o=step;step=function(dt){tankFix();return o.apply(this,arguments)}}
@@ -5789,7 +5817,7 @@ function renderInc(){
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
   <div><h2><span class="prio p${inc.prio}">${inc.prio?'Prio '+inc.prio:'Ej prioriterat'}</span>${def.name}${inc.skarp?'<span class="skarp">SKARPT LARM</span>':''}</h2>${inc.skarp?`<div class="note skarpn"><b>Skarpt larm:</b> ${esc(inc.skarp)}</div>`:''}${PSYK.has(inc.k)&&G.vehicles.some(v=>/^PPR/.test(v.label||''))?'<div class="note"><b>Psykiatriskt larm:</b> PPR-bilen (bedömningsbil med psykiatrisk resurs) är bäst lämpad – den kan ofta ta hand om patienten utan ambulans.</div>':''}<div class="muted">${inc.addr}, ${inc.dist} · inkom för ${mmss(G.t-inc.created)} sedan${inc.resp!==undefined?' · första enhet framme efter '+mmss(inc.resp):''}${inc.pat&&!inc.falsk?' · '+inc.pat+' patient'+(inc.pat>1?'er':'')+' till sjukhus':''} · ${inc.land>=0?'helikopter kan landa i närheten':'ingen landningsplats för helikopter'}</div>${rkLine(inc)}</div>
   <div class="call">”${inc.call}”</div>${inc.desc||inc.opName?`<div class="note"><b>Din registrering:</b> ${esc(inc.opName||'')}${inc.desc?' – '+esc(inc.desc):''}</div>`:''}
-  ${inc.unc?`<div class="note"><b>Osäker position:</b> mobilposition med ca ${inc.unc.r} m osäkerhet. Enheterna får söka när de kommer fram. <button class="btn sm" data-callback>Ring tillbaka till inringaren</button></div>`:''}${dupHTML(inc)}${reqCard(inc)}${isStandby(inc)?'<div class="row"><button class="btn sm" data-endsb>Avsluta brytpunkten</button><span class="muted">Enheterna här kan larmas vidare direkt.</span></div>':'<div class="row"><button class="btn sm" data-mksb title="Skapa en brytpunkt i närheten där polis, räddningstjänst och ambulans kan stå redo">Brytpunkt här</button><button class="btn sm" data-placesb title="Klicka sedan på kartan där brytpunkten ska ligga">Välj plats för brytpunkt på kartan</button></div>'}${extHTML(inc)}${dqHTML(inc)}${inc.ask?`<div class="note ask"><b>Anrop från ${inc.ask.who}:</b> ${inc.ask.text}<div class="row"><button class="btn sm" data-ask="1">${inc.ask.kind==='heli'?'Ja, skicka helikopter':'Ja, ordnar det'}</button><button class="btn sm" data-ask="0">${inc.ask.kind==='heli'?'Nej, ingen helikopter':'Nej'}</button></div></div>`:''}
+  ${inc.unc?`<div class="note"><b>Osäker position:</b> mobilposition med ca ${inc.unc.r} m osäkerhet. Enheterna får söka när de kommer fram. <button class="btn sm" data-callback>Ring tillbaka till inringaren</button></div>`:''}${dupHTML(inc)}${reqCard(inc)}${isStandby(inc)?'<div class="row"><button class="btn sm" data-endsb>Avsluta brytpunkten</button><span class="muted">Enheterna här kan larmas vidare direkt.</span></div>':'<div class="row"><button class="btn sm" data-mksb title="Skapa en brytpunkt i närheten där polis, räddningstjänst och ambulans kan stå redo">Brytpunkt här</button><button class="btn sm" data-placesb title="Klicka sedan på kartan där brytpunkten ska ligga">Välj plats för brytpunkt på kartan</button></div>'}${inspHTML(inc)}${extHTML(inc)}${dqHTML(inc)}${inc.ask?`<div class="note ask"><b>Anrop från ${inc.ask.who}:</b> ${inc.ask.text}<div class="row"><button class="btn sm" data-ask="1">${inc.ask.kind==='heli'?'Ja, skicka helikopter':'Ja, ordnar det'}</button><button class="btn sm" data-ask="0">${inc.ask.kind==='heli'?'Nej, ingen helikopter':'Nej'}</button></div></div>`:''}
   ${!inc.prio?`<div class="note prioset"><b>Bedöm prioritet:</b><button class="btn sm" data-setp="1">Prio 1 – livshotande</button><button class="btn sm" data-setp="2">Prio 2 – brådskande</button><button class="btn sm" data-setp="3">Prio 3 – ej brådskande</button></div>`:''}
   ${inc.note?`<div class="note"><b>Lägesrapport:</b> ${inc.note}</div>`:''}
   <div class="chips">${chips}</div>
@@ -5855,11 +5883,12 @@ panel.addEventListener('change',onPanelChange);
 panel.addEventListener('input',e=>{if(e.target.id==='vq'){UI.q=e.target.value;sideDirty=true}});
 const onPanelClick=e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='OPTION')return;
-  const t=e.target.closest('[data-edit],[data-save],[data-cancel],[data-stname],[data-move],[data-row],[data-vtab],[data-sort],[data-addkey],[data-next],[data-showinc],[data-quick],[data-all],[data-add],[data-unsel],[data-clear],[data-gonext],[data-cat],[data-grp],[data-inc],[data-back],[data-auto],[data-go],[data-home],[data-st],[data-buy],[data-build],[data-reset],[data-del],[data-rate],[data-rep],[data-repback],[data-cv],[data-setp],[data-iopen],[data-endsb],[data-mksb],[data-ext],[data-extopen],[data-placesb],[data-sbev],[data-openreq],[data-callback],[data-merge],[data-ask],[data-dq],[data-newpass],[data-sugg],[data-selfp],[data-unpost]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-edit],[data-save],[data-cancel],[data-stname],[data-move],[data-row],[data-vtab],[data-sort],[data-addkey],[data-next],[data-showinc],[data-quick],[data-all],[data-add],[data-unsel],[data-clear],[data-gonext],[data-cat],[data-grp],[data-inc],[data-back],[data-auto],[data-go],[data-home],[data-st],[data-buy],[data-build],[data-reset],[data-del],[data-rate],[data-rep],[data-repback],[data-cv],[data-setp],[data-iopen],[data-endsb],[data-mksb],[data-ext],[data-extopen],[data-insp],[data-placesb],[data-sbev],[data-openreq],[data-callback],[data-merge],[data-ask],[data-dq],[data-newpass],[data-sugg],[data-selfp],[data-unpost]');if(!t)return;const d=t.dataset;
   if(d.iopen){openIntra(d.iopen)}
   else if('endsb' in d){const i=incById(UI.inc);if(i)endStandby(i)}
   else if('placesb' in d){const i=incById(UI.inc);if(i){UI.sbPlace={inc:i.id};cv.classList.add('build');flash('Klicka på kartan där brytpunkten ska ligga.')}}
    else if(d.ext){const i=incById(UI.inc);if(i)extAsk(i,d.ext)}
+   else if('insp' in d){const i=incById(UI.inc);if(i)inspActivate(i)}
    else if('extopen' in d){UI.extOpen=!UI.extOpen;sideDirty=true}
    else if('mksb' in d){const i=incById(UI.inc);if(i)makeStandby(i.bx+110,i.by+70,'Brytpunkt vid '+i.addr,0,i.id)}
   else if(d.sbev!==undefined){const e=(G.ev||[])[+d.sbev];if(e)makeStandby(e.x+80,e.y+60,'Brytpunkt – '+e.n,e.to+1800)}
