@@ -3860,6 +3860,24 @@ function stabsTick(){G.stabs=G.stabs||{};for(const h of (typeof allHosp==='funct
 {const o=hospPage;hospPage=function(P){const h=o.apply(this,arguments);const S=Object.keys(G.stabs||{});return (S.length?`<div class="icard warnc"><h4>Stabsläge</h4>${S.map(n=>`<div class="iline"><b>${esc(n)}</b> – förstärkningsläge till ca ${tod(G.stabs[n])}, överlämningar går snabbare</div>`).join('')}</div>`:'')+h}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff&&G.t>=(G.stabT||0)){G.stabT=G.t+60;try{stabsTick()}catch(e){console.warn(e)}}return r}}
 
+// ===================== Rätt larm på rätt byggnad =====================
+const WHERERX=[[/lägenhet|flerbostad|trapphus|balkong|höghus|flerfamilj|soprum|tvättstuga/i,'apt'],[/villa|radhus|parhus|enplans|småhus|fritidshus|sommarstuga/i,'house'],[/industri|lager|fabrik|tryckeri|verkstad(?!s)|spannmålstork/i,'indb'],[/kontor|butik|restaurang|hotell|gym/i,'biz']];
+{const o=buildInc;buildInc=function(def){try{if(def&&(def.where==='res'||def.where==='bld'||def.where==='home'||def.where==='house'||def.where==='apt')){const t=def.name+' '+((def.calls||[])[0]||'');const m=WHERERX.find(x=>x[0].test(def.name))||WHERERX.find(x=>x[0].test(t));if(m&&m[1]!==def.where&&BPOOL[m[1]]&&BPOOL[m[1]].length>20)def={...def,where:m[1]}}}catch(_){}return o.call(this,def)}}
+// ===================== Övningar på passande platser =====================
+const EXWANT=[[/skjut/i,['skjutbana','industry','airport']],[/körning|fordonsstopp|trafikpolis/i,['airport','industry','port']],[/hund/i,['park','forest']],[/bomb|nbs|insatsstyrkan|pdv|tillslag|polisflyget/i,['industry','port','school','stadium']],[/masskade/i,['stadium','airport','industry']],[/säker körning/i,['airport','industry']],[/tung räddning|losstagning|brand i fordon|kemövning|släckövning/i,['industry','port','airport']],[/vattenförsörjning|pumpövning/i,['water','port']]];
+function exLocFor(kind,x0,y0){const W=EXWANT.find(w=>w[0].test(kind));if(!W)return null;const C=[];
+  for(const k of W[1]){if(k==='skjutbana'){for(const l of EXLOC)if(/skjutbana/i.test(l[0])){const [x,y]=proj(l[1],l[2]);C.push([l[0],x,y,0])}continue}
+    if(k==='water'){for(let i=0;i<WSPOT.length;i+=3)C.push(['kajen vid '+addrOf(WSPOT[i]),NX[WSPOT[i]],NY[WSPOT[i]],1]);continue}
+    if(k==='forest'){const P=POOL.forest||[];for(let i=0;i<Math.min(P.length,200);i++){const n=P[Math.floor(Math.random()*P.length)];C.push(['skogen vid '+addrOf(n).replace(/ \d+$/,''),NX[n],NY[n],1])}continue}
+    for(const p of poiList())if(p.k===k)C.push([p.name,p.x,p.y,0]);
+    if(k==='industry'){for(const l of EXLOC)if(/industri|hamn|ring|backa|arendal/i.test(l[0])){const [x,y]=proj(l[1],l[2]);C.push([l[0],x,y,0])}}
+    if(k==='airport'){for(const l of EXLOC)if(/flyg|fält|säve/i.test(l[0])){const [x,y]=proj(l[1],l[2]);C.push([l[0],x,y,0])}}
+    const near=C.filter(c=>Math.hypot(c[1]-x0,c[2]-y0)<14000);if(near.length)return near.sort((a,b)=>Math.hypot(a[1]-x0,a[2]-y0)-Math.hypot(b[1]-x0,b[2]-y0)).slice(0,4)[Math.floor(Math.random()*Math.min(4,near.length))];C.length=0}return null}
+{const o=exTry;exTry=function(){const n0=(G.ex||[]).length;const r=o.apply(this,arguments);try{if(r&&(G.ex||[]).length>n0){const ex=G.ex[G.ex.length-1];const U=G.vehicles.filter(v=>v.exer===ex.id);if(!U.length||G.exPlanUse&&G.exPlanUse.loc)return r;
+    const h=homeOf(U[0]),L=exLocFor(ex.kind,NX[h.node],NY[h.node]);if(!L)return r;const node=nearestNode(L[1],L[2]);if(node<0)return r;
+    const old=ex.name;ex.name=L[0];ex.x=NX[node];ex.y=NY[node];ex.node=node;for(const v of U){if(VEH[v.type].fly)flyTo(v,NX[node],NY[node],node);else{v.status=4;reroute(v,node);if(!v.path.length)v.status=1}}
+    const e=G.log.find(x=>typeof x[1]==='string'&&x[1].includes(ex.kind)&&x[1].includes(old));if(e)e[1]=e[1].replace(old,L[0])}}catch(e){console.warn(e)}return r}}
+
 {const o=timeW;timeW=function(d){let w=o.apply(this,arguments);if(d&&d.where==='vc'){const h=hourF();if(typeof VCLP==='undefined'||!VCLP.length)return 0;if(isWeekend()||h<8||h>=21)return 0;if(h>=17)w*=.3}return w}}
 // eftersök efter tappad jakt: bilen hittas övergiven en bit bort
 function lostTick(){if(!G)return;for(const inc of G.incidents){if(!inc.lostFind||G.t<inc.lostFind||inc.rep)continue;inc.lostFind=0;const [x,y]=inc.lostXY||[inc.px,inc.py];let n=-1;for(let t=0;t<30;t++){const a=Math.random()*6.28,r=500+Math.random()*1800,c=nearestNode(x+Math.cos(a)*r,y+Math.sin(a)*r);if(c>=0&&OK[c]&&NAMEOF[c]>=0){n=c;break}}if(n<0)continue;
@@ -4145,9 +4163,12 @@ function drawSprite(c,v,x,y,key,len,lit,now,sel){const S=VIMG[key];if(!S)return 
   c.save();if(key!=='a_hkp'&&key!=='p_hkp'&&key!=='p_hkp2'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+H*.32,W*.42,H*.12,0,0,7);c.fill()}
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;c.beginPath();c.ellipse(x,y+H*.3,W*.5,H*.2,0,0,7);c.stroke()}
   c.translate(x,y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,-W/2,-H*.62,W,H);
-  if(lit&&!S.b.length&&key!=='a_hkp'&&key!=='p_hkp'&&key!=='p_hkp2'){const ph=Math.floor(now/130)%2,bw=W*.2,by=-H*.62+H*.06;c.fillStyle=ph?'#2a6bff':'#9cc4ff';c.fillRect(-bw/2,by,bw/2-1,H*.07);c.fillStyle=ph?'#9cc4ff':'#2a6bff';c.fillRect(1,by,bw/2-1,H*.07)}
+  const civ=/^c_/.test(key)||!!v.civ;if(lit&&!civ&&!S.b.length&&key!=='a_hkp'&&key!=='p_hkp'&&key!=='p_hkp2'){const ph=Math.floor(now/130)%2,bw=W*.2,by=-H*.62+H*.06;c.fillStyle=ph?'#2a6bff':'#9cc4ff';c.fillRect(-bw/2,by,bw/2-1,H*.07);c.fillStyle=ph?'#9cc4ff':'#2a6bff';c.fillRect(1,by,bw/2-1,H*.07)}
   c.restore();
-  if(lit){const ph=Math.floor(now/110)%4,ry=y-H*.5,R=W*.85;c.save();c.globalCompositeOperation='lighter';
+  if(lit&&civ){const fr=(fl?1:-1)*(S.fr?-1:1),ph=Math.floor(now/65)%10,P=[[ -W*.43*fr,-H*.08,ph===0||ph===2],[-W*.16*fr,-H*.42,ph===4||ph===6],[W*.44*fr,-H*.16,ph===5||ph===7],[-W*.43*fr+W*.05*fr,-H*.06,ph===1||ph===3]];c.save();c.globalCompositeOperation='lighter';
+    for(const [dx,dy,on] of P){if(!on)continue;const gx=x+dx,gy=y+dy,R=W*.42,g=c.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,'rgba(235,245,255,1)');g.addColorStop(.08,'rgba(120,175,255,.95)');g.addColorStop(.3,'rgba(40,100,255,.45)');g.addColorStop(1,'rgba(30,90,255,0)');c.fillStyle=g;c.fillRect(gx-R,gy-R,2*R,2*R);c.fillStyle='#fff';c.beginPath();c.arc(gx,gy,Math.max(1.2,W*.018),0,7);c.fill()}
+    if(ph<4){const g2=c.createRadialGradient(x,y+H*.3,0,x,y+H*.3,W*.7);g2.addColorStop(0,'rgba(60,120,255,.25)');g2.addColorStop(1,'rgba(60,120,255,0)');c.fillStyle=g2;c.fillRect(x-W*.7,y+H*.3-W*.7,W*1.4,W*1.4)}c.restore()}
+  else if(lit){const ph=Math.floor(now/110)%4,ry=y-H*.5,R=W*.85;c.save();c.globalCompositeOperation='lighter';
     for(const [dx,on] of [[-W*.14,ph===0||ph===1],[W*.14,ph===2||ph===3]]){if(!on)continue;const gx=x+dx,g=c.createRadialGradient(gx,ry,0,gx,ry,R);g.addColorStop(0,'rgba(180,215,255,1)');g.addColorStop(.12,'rgba(90,150,255,.9)');g.addColorStop(.4,'rgba(30,90,255,.45)');g.addColorStop(1,'rgba(30,90,255,0)');c.fillStyle=g;c.fillRect(gx-R,ry-R,2*R,2*R)}
     if(ph%2===0){const g2=c.createRadialGradient(x,y+H*.3,0,x,y+H*.3,W*.9);g2.addColorStop(0,'rgba(60,120,255,.35)');g2.addColorStop(1,'rgba(60,120,255,0)');c.fillStyle=g2;c.fillRect(x-W*.9,y+H*.3-W*.9,W*1.8,W*1.8)}
     c.restore()}
