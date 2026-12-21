@@ -778,7 +778,7 @@ window.__LCBOOT=function(main,layout){
   // kommuner som har karta i spelet (kommunkod -> stad i spelet)
   const PLAY={'1480':'goteborg','1384':'vg','1383':'vg','1382':'vg','1380':'vg','1381':'vg','1315':'vg','1401':'vg','1402':'vg','1407':'vg','1415':'vg','1419':'vg','1421':'vg','1427':'vg','1430':'vg','1435':'vg','1438':'vg','1439':'vg','1440':'vg','1441':'vg','1442':'vg','1443':'vg','1444':'vg','1445':'vg','1446':'vg','1447':'vg','1452':'vg','1460':'vg','1461':'vg','1462':'vg','1463':'vg','1465':'vg','1466':'vg','1470':'vg','1471':'vg','1472':'vg','1473':'vg','1481':'vg','1482':'vg','1484':'vg','1485':'vg','1486':'vg','1487':'vg','1488':'vg','1489':'vg','1490':'vg','1491':'vg','1492':'vg','1493':'vg','1494':'vg','1495':'vg','1496':'vg','1497':'vg','1498':'vg','1499':'vg'};
 // bara kommuner med egna RAKEL-listor (inga preliminära stationer) går att spela
-for(const id of ['1473'])delete PLAY[id];
+
   const MODES=[['SOS','SOS Alarm','Alla tre verksamheterna: räddningstjänst, ambulans och polis.'],['LC','LC – räddningstjänsten','Du larmar räddningstjänsten. Övriga sköts automatiskt.'],['SVLC','SVLC – sjukvården','Du larmar ambulanser, läkarbilar och helikopter.'],['RLC','RLC – polisen','Du larmar polisens enheter.'],['LARM','Larmoperatör','Du tar 112-samtalen och skickar dem vidare.']];
   const LEVELS=['Larmoperatör','Sjukvårdens ledningscentral','Räddningstjänstens ledningscentral','Polisens ledningscentral','SOS-operatör','Vakthavande'];
   const isAdmin=()=>{try{const s=JSON.parse(sessionStorage.getItem('gbg-auth')||'null');return !!(s&&s.admin)}catch(_){return false}};
@@ -3889,7 +3889,7 @@ function rkRoles(inc){const U=rkUnits(inc),on=U.filter(v=>v.status===3),fst=L=>L
   if(r.smoke){const fs=r.sty.slice().sort((a,b)=>rkAt(inc,a)-rkAt(inc,b));r.rd=fs[0];r.rdl=fs[1]||fs[0]}
   r.orgOn=new Set(on.map(v=>orgOf(v.type)));
   return r}
-function rkFree(kind,self){const used=new Set(G.incidents.filter(i=>i!==self&&!i.rep&&i.rk&&i.rk[kind]).map(i=>i.rk[kind]));let L=RK[kind];if(ALT&&window.LC_VG&&self&&(kind==='fire'||kind==='rd')){let kf=null;try{const id=komAt(self.px,self.py),K=window.LC_VG.kommuner.find(k=>k.id===id);kf=K&&K.kf}catch(_){}const P={GR:'GR',FB:'Fyrbodal',BR:'Boråsregionen',SK:'Skaraborg',HA:'Halland'}[kf];if(P){const want=P+(kind==='fire'?' Räddningsinsats ':' Rökdykarinsats ');L=Array.from({length:kind==='fire'?20:10},(_,i)=>want+(i+1))}}return L.find(c=>!used.has(c))||null}
+function rkFree(kind,self){const used=new Set(G.incidents.filter(i=>i!==self&&!i.rep&&i.rk&&i.rk[kind]).map(i=>i.rk[kind]));let L=RK[kind];if(ALT&&window.LC_VG&&self&&(kind==='fire'||kind==='rd')){let kf=null;try{const id=komAt(self.px,self.py),K=window.LC_VG.kommuner.find(k=>k.id===id);kf=K&&K.kf}catch(_){}const P={GR:'GR',FB:'Fyrbodal',BR:'Boråsregionen',SK:'Skaraborg',HA:'Halland'}[K&&K.rtj==='RSG'?'GR':kf];if(P){const want=P+(kind==='fire'?' Räddningsinsats ':' Rökdykarinsats ');L=Array.from({length:kind==='fire'?20:10},(_,i)=>want+(i+1))}}return L.find(c=>!used.has(c))||null}
 // fördela talgrupper och meddela över radion när ledningsroller tas
 function rkUpd(inc){if(!inc||inc.rep||!inc.id)return;const U=rkUnits(inc);if(!U.length)return;const rk=inc.rk||(inc.rk={}),orgs=new Set(U.map(v=>orgOf(v.type)));
   if(!inc.manual&&orgs.size>1&&!rk.raps){rk.raps=rkFree('raps',inc);if(rk.raps&&(incMine(inc)))lcSay(`${INCK[inc.k].name}, ${inc.addr}: samverkan sker i ${rk.raps}. ${[...orgs].map(o=>RKN[o]).join(', ')} ansluter i ${rk.raps} under framkörning.`)}
