@@ -680,6 +680,10 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
 #startmenu .card.cont .ic{width:44px;height:44px;border-radius:50%;background:#f2a516;color:#10191c;display:grid;place-items:center;font-size:18px;flex:none}
 #startmenu .card.cont>span:last-child{display:block;flex:1;text-align:left}#startmenu .card.cont b{font-size:24px}#startmenu .card.daily{max-width:720px;width:100%;margin-top:14px;border-top-color:#c2392f;background:linear-gradient(90deg,#2a1716,#10191c)}#startmenu .card.cont .ago{color:#6d858c;font-size:12px}
 @media (max-width:640px){#startmenu .cards{grid-template-columns:1fr}}
+#startmenu .smstat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;max-width:720px}#startmenu .smstat span{background:#152226;border:1px solid #24383d;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#9fb4ba}#startmenu .smstat b{color:#e9f1f2}
+#startmenu .smsec{margin:6px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7f969c;max-width:720px;width:100%}
+#startmenu .smnote{margin:8px 0 0;font-size:12px;color:#6d858c;max-width:720px}
+#startmenu .smnews{margin-top:18px;max-width:720px;width:100%;background:#121d20;border:1px solid #22353a;border-left:3px solid #2fbf83;border-radius:10px;padding:10px 16px;font-size:13px;color:#b9cacf}#startmenu .smnews ul{margin:6px 0 0;padding-left:18px}#startmenu .smnews li{margin:2px 0}
 #startmenu .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 #startmenu .mapbox{background:#0c1417;border:1px solid #1d2c32;border-radius:12px;padding:10px}
 #startmenu svg{width:100%;height:auto;display:block;max-height:72vh}
@@ -791,7 +795,7 @@ window.__LCBOOT=function(main,layout){
   const allowed=()=>{const c=career();return c.done?49:1+c.lvl};
   const unlocked=()=>ls.get('gbg-career-kom',[]);
   // ---- start av spelet ----
-  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;if(!window.__GUEST&&opts&&opts.start!=='lvt')ls.set('lc-last',{city,opts,at:Date.now()});try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
+  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;opts=opts||{};const resume=!!opts.resume;{const o2=Object.assign({},opts);delete o2.resume;const prev=ls.get('lc-last',null);if(!window.__GUEST&&opts.start!=='lvt')ls.set('lc-last',{city,opts:o2,at:Date.now(),snap:resume&&prev?prev.snap:null});opts=o2}window.LC_RESUME=resume;window.LC_FRESH=!resume&&(opts.start==='free'||opts.start==='career');try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
     const msg=el&&el.querySelector('.msg');
     window.LC_VG=VG;window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
     if(city==='halmstad'){if(msg)msg.textContent='Laddar kartan över Halmstad kommun …';
@@ -827,15 +831,15 @@ window.__LCBOOT=function(main,layout){
       const LL=ls.get('lc-last',null),cc=career(),fk=ls.get('lc-free-kom',[]),kn=a=>(a||[]).map(id=>K(id)&&K(id).n).filter(Boolean);
       const lastTxt=LL?(LL.city==='goteborg'?'Klassiska Göteborg':LL.city==='halmstad'?'Halmstad':kn(LL.opts&&LL.opts.kom).join(', ')||'Västra Götaland')+' · '+(LL.opts&&LL.opts.start==='career'?'Karriär':'Frispel'):'';
       const ago=LL?(()=>{const m=Math.round((Date.now()-LL.at)/60000);return m<60?m+' min sedan':m<1440?Math.round(m/60)+' tim sedan':Math.round(m/1440)+' dagar sedan'})():'';
-      h+=`<div class="smhead"><span class="dot"></span><div><h1>Larmcentralen</h1><p class="sub">Ta emot samtal, prioritera och larma ut räddningstjänst, ambulans och polis i Västra Götaland.</p></div></div>`;
-      if(LL&&!window.__GUEST)h+=`<button class="card cont" data-go="continue"><span class="ic">▶</span><span><b>Fortsätt</b><small>${esc(lastTxt)}<br><span class="ago">Senast spelat ${ago}</span></small></span></button>`;
-      h+=`<div class="cards">
-        <button class="card" data-go="career"><span class="tag">Grad: ${esc(LEVELS[Math.min(cc.lvl,LEVELS.length-1)])}</span><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp ännu en grannkommun i Västra Götalands län.</small></button>
-        <button class="card" data-go="free"><span class="tag">${fk.length?esc(kn(fk).slice(0,3).join(", "))+(fk.length>3?" …":""):"Välj kommuner"}</span><b>Frispel</b><small>Välj själv vilka kommuner du vill ansvara för och vilket arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>`;
-      {const DB={storm:['Stormnatten','En höststorm drar in. Träd över vägarna, takplåtar och flygförbud.'],skyfall:['Skyfallet','Ett kraftigt skyfall. Källare och vägar svämmar över.'],mci:['Den stora olyckan','Ett vanligt morgonpass – tills en stor trafikolycka med buss inträffar.'],nyar:['Nyårsnatt','Fyrverkerier, fester och fulla gator.'],mids:['Midsommarafton','Bad, båtar, fylla och trafik.']},DK=['storm','skyfall','mci','nyar','mids'];
-        const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let hh=0;for(const ch of day)hh=(hh*31+ch.charCodeAt(0))>>>0;const b=DB[DK[hh%DK.length]],D=ls.get('lc-daily',{});
-        const area=LL?lastTxt.split(' · ')[0]:'Göteborg och Kungälv';
-        h+=`<button class="card daily" data-go="daily"><span class="tag">${D.d===day?'Ditt bästa idag: '+D.best+' p':'Ej spelad idag'}</span><b>Dagens utmaning: ${esc(b[0])}</b><small>${esc(b[1])} Två timmar i ${esc(area)}. Samma utmaning för alla i dag – en ny varje dag.</small></button>`}
+      h+=`<div class="smhead"><span class="dot"></span><div><h1>Larmcentralen</h1><p class="sub">Ta emot samtal, prioritera och larma ut räddningstjänst, ambulans och polis i Västra Götaland och Halland.</p></div></div>`;
+      {const un0=ls.get('gbg-career-kom',[]);h+=`<div class="smstat"><span>Grad <b>${esc(LEVELS[Math.min(cc.lvl,LEVELS.length-1)])}</b></span><span><b>${un0.length}</b> kommuner upplåsta i karriären</span><span><b>${Object.keys(PLAY).length}</b> spelbara kommuner</span></div>`}
+      if(LL&&!window.__GUEST){const sn=LL.snap||null,clk=sn&&sn.clock?' · speltid '+esc(sn.clock):'',open=sn&&sn.inc!=null?' · '+sn.inc+' pågående larm':'',lastAt=sn&&sn.at?sn.at:LL.at,m=Math.round((Date.now()-lastAt)/60000),ago2=m<1?'nyss':m<60?m+' min sedan':m<1440?Math.round(m/60)+' tim sedan':Math.round(m/1440)+' dagar sedan';
+        h+=`<button class="card cont" data-go="continue"><span class="ic">▶</span><span><b>Fortsätt passet</b><small>${esc(lastTxt)}${clk}${open}<br><span class="ago">Sparat ${ago2} – du kommer tillbaka exakt där du slutade, med alla larm och enheter.</span></small></span></button>`}
+      h+=`<h3 class="smsec">Nytt pass</h3><div class="cards">
+        <button class="card" data-go="career"><span class="tag">Grad: ${esc(LEVELS[Math.min(cc.lvl,LEVELS.length-1)])}</span><b>Karriär</b><small>Börja i en kommun och klara passen för att gå upp i grad. Varje ny grad låser upp en grannkommun.</small></button>
+        <button class="card" data-go="free"><span class="tag">${fk.length?esc(kn(fk).slice(0,3).join(", "))+(fk.length>3?" …":""):"Välj kommuner"}</span><b>Frispel</b><small>Välj själv kommuner och arbetsläge: SOS Alarm, LC, SVLC, RLC eller larmoperatör.</small></button></div>
+        <p class="smnote">Ett nytt pass ersätter det sparade passet i samma område.</p>`;
+      h+=`<div class="smnews"><b>Nytt i spelet</b><ul><li>Halland: Kungsbacka, Varberg, Falkenberg, Halmstad, Laholm och Hylte</li><li>Töreboda och Donsö på kartan</li><li>Fordonen kör ut genom stationens framsida och håller realistiska farter</li><li>Tydligare krockbild och status på station eller ute i larmlistan</li></ul></div>`;
       if(adm)h+=`<div class="cards" style="margin-top:14px"><button class="card" data-go="halmstad"><b>Halmstad</b><small>Endast admin. Halmstads kommun i Halland, tills hela Västra Götaland är klart.</small></button></div>`;
       if(!document.getElementById('auth')&&window.__LCADMINS.length&&!adm)h+=`<div class="adm" style="max-width:320px"><b>Admin</b><br><input id="smU" placeholder="Användarnamn" autocomplete="username"><input id="smP" type="password" placeholder="Lösenord" autocomplete="current-password"><button data-go="adminlogin">Logga in</button><div class="msg" id="smA"></div></div>`;
     }else{
@@ -882,7 +886,7 @@ window.__LCBOOT=function(main,layout){
       else if(g==='back'){step='start';sel=new Set();render()}
       else if(g==='halmstad')launch('halmstad',{start:'free'});
       else if(g==='daily'){window.LC_DAILY=1;const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,Object.assign({},L.opts||{},{start:'free',mode:(L.opts&&L.opts.mode)||'SOS'}));else launch('vg',{start:'free',mode:'SOS',kom:['1480','1482']})}
-       else if(g==='continue'){const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,L.opts||{})}
+       else if(g==='continue'){const L=ls.get('lc-last',null);if(L&&L.city)launch(L.city,Object.assign({},L.opts||{},{resume:1}))}
       else if(g==='adminlogin')adminLogin();
       else if(g==='play'){const L=[...sel];if(step==='free')ls.set('lc-free-kom',L);const city=L.length>1?'vg':PLAY[L[0]];launch(city,{start:step,mode:step==='free'?mode:null,kom:L})}});
     el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.k){e.preventDefault();pick(e.target.dataset.k)}});
@@ -1845,10 +1849,18 @@ function parkAt(v,inc){
     const [sx,off,da]=T[k];inc.rs.push(k);v.slot=[inc.id,'r',k];
     const p=posAlong(inc,sx,off);v.park=[p[0],p[1],p[2]+da*Math.PI/180];
     v.exitPts=exitPath(inc);dryPark(v,inc);return}
+  if(openPark(v,inc))return;
   const occ=inc.occ||(inc.occ={a:[],b:[]}),r=curbSlot(v,inc,occ,0,-400,400,4.2,-4.2);
   v.slot=[inc.id,r.side,r.s0];v.park=r.park;inc.nAt++;v.exitPts=exitPath(inc);dryPark(v,inc);
 }
+const OPENK=new Set(['school','square','stadium','park','mall','theme','museum']);
+function openPark(v,inc){if(!OPENK.has(inc.poiK)||VEH[v.type].fly||v.type==='BOAT')return false;const dx=inc.bx-inc.px,dy=inc.by-inc.py,D=Math.hypot(dx,dy);if(D<14||D>140)return false;
+  inc.op=inc.op||[];const i=[0,1,2,3,4,5].find(k=>!inc.op.includes(k));if(i===undefined)return false;
+  // en bit in från vägen mot platsen, fordonen bredvid varandra
+  const ux=dx/D,uy=dy/D,f=Math.min(.55,(D-10)/D),side=(i%2?1:-1)*Math.ceil(i/2)*5.5,x=inc.px+dx*f-uy*side,y=inc.py+dy*f+ux*side;if(waterAt(x,y))return false;
+  inc.op.push(i);v.slot=[inc.id,'o',i];v.park=[x,y,Math.atan2(dy,dx)];inc.nAt=(inc.nAt||0)+1;v.exitPts=[[inc.px,inc.py,-1,.6]].concat(exitPath(inc));return true}
 function leaveScene(v){
+  if(v.slot&&v.slot[1]==='o'){const inc=incById(v.slot[0]);if(inc&&inc.op){const i=inc.op.indexOf(v.slot[2]);if(i>=0)inc.op.splice(i,1);inc.nAt=Math.max(0,(inc.nAt||1)-1)}v.slot=null}
   if(v.slot&&v.slot[1]==='r'){const inc=incById(v.slot[0]);if(inc&&inc.rs){const i=inc.rs.indexOf(v.slot[2]);if(i>=0)inc.rs.splice(i,1)}v.slot=null}
   if(v.slot&&v.slot[3]==='stg'){const inc=incById(v.slot[0]);if(inc&&inc.stg){const a=inc.stg.occ[v.slot[1]],i=a.findIndex(x=>x[0]===v.slot[2]);if(i>=0)a.splice(i,1);inc.stg.n=Math.max(0,inc.stg.n-1)}v.slot=null}
   if(v.slot){const inc=incById(v.slot[0]);if(inc&&inc.occ){const a=inc.occ[v.slot[1]],i=a.findIndex(x=>x[0]===v.slot[2]);if(i>=0)a.splice(i,1);inc.nAt=Math.max(0,(inc.nAt||1)-1)}v.slot=null}
@@ -1993,7 +2005,7 @@ function geomNear(x,y,R){R=R||160;const M=ngrid(),cx=Math.floor(x/NGC),cy=Math.f
   if(!best){const n=nearestNode(x,y);return nodeGeom(n)}return best}
 function poiInc(kinds){const L=poiList().filter(p=>kinds.includes(p.k)&&!G.incidents.some(i=>Math.hypot(i.bx-p.x,i.by-p.y)<60));if(!L.length)return null;
   const p=L[Math.floor(Math.random()*L.length)];let best=geomNear(p.x,p.y);const n=best.node;
-  return Object.assign(best,{bx:p.x,by:p.y,land:spotOk(NL[n]),addr:p.name,dist:districtOf(p.x,p.y),onRoad:false})}
+  return Object.assign(best,{bx:p.x,by:p.y,land:spotOk(NL[n]),addr:p.name,dist:districtOf(p.x,p.y),onRoad:false,poiK:p.k})}
 // platser vid kaj och strand där vägen ligger högst ca 30 m från vattnet: [vägnod, x, y i vattnet] (beräknat från OSM:s strandlinjer och vattenytor)
 const WSPOT=ALT?CFG.geo.wspot:[53,12515,11269,56,12740,10866,58,12953,10848,66,12654,11184,69,12644,11101,70,12242,11447,75,12341,11401,153,11981,11607,155,11572,11438,156,12128,11564,161,12072,11028,166,11920,10969,174,13353,10851,189,14566,14108,190,14539,14053,516,10760,10842,517,10877,11117,537,11031,11025,585,11523,18167,853,10675,17642,916,12674,11030,1108,8839,12652,1531,14737,8637,1679,16229,8159,1741,13800,11641,1760,13049,10842,1767,13122,10841,1770,13265,10840,1773,13367,10842,1779,13452,10837,1781,13623,10829,1792,13835,10434,1793,13806,10487,1794,13868,10376,1796,13908,10291,1799,13883,10349,1806,13929,10265,1810,13969,10094,1854,13022,10850,1855,13249,10851,1876,13558,10836,1879,13709,11184,1886,13731,11286,1895,13757,11391,1904,13797,11525,1908,13796,11704,1909,13790,11787,1925,13849,11964,2310,13030,9417,2311,13109,9153,2604,11680,11584,2608,11740,11608,2612,11621,11500,2678,13191,10840,2706,10040,11363,2713,9954,11134,2810,12354,10955,3073,14336,13514,3075,14378,13637,3076,14442,13811,3168,14931,4805,3275,11581,11219,3276,11539,11266,3566,17491,7917,3613,14314,13465,3936,11417,18146,4477,12144,10983,4480,12273,10945,4818,9104,18651,4916,9813,18327,5640,14469,13887,5652,14155,13073,6076,9898,10787,6078,9876,10853,6080,9860,10920,6081,9848,10989,6111,11268,10453,6204,4991,15594,6207,5092,15693,6216,5053,15462,6221,5371,14988,6226,5440,14843,6228,5657,14804,6232,5825,14578,6591,5285,16569,6594,9922,10726,6613,5845,17848,6654,8965,11912,6663,9841,11058,6670,9601,11463,7180,14010,9940,7232,14046,12809,7330,13985,9620,7394,12583,13032,7601,9425,7352,7705,12068,11009,7978,9301,11562,8050,2211,12547,8051,2088,12863,8081,2668,10679,8123,13776,9321,8125,13736,9351,8177,12247,11479,8181,12363,10918,8533,12523,11281,8541,12753,10916,8544,12598,10850,8587,8924,12589,8613,13967,12548,8639,14331,8927,9065,14909,4885,9213,11832,10905,9324,10197,17890,9339,11353,17937,9341,11372,17962,9345,11373,18053,9398,8838,11844,9426,8523,14231,9569,3257,2994,10071,17490,7905,10296,13941,12074,10498,26,12898,10529,13831,11953,10653,22847,543,10743,15033,8615,10820,18887,781,10991,20387,993,11014,13661,10868,11049,13991,10009,11261,6531,18643,11319,6675,18694,11401,1270,11476,11402,1657,11808,11461,8689,12719,11520,14264,13331,11536,14590,4939,11651,5679,17533,11654,11869,10978,11898,9120,11758,11901,5522,15676,11906,5226,15251,12171,12655,10872,12833,12579,10857,12944,11102,10985,13367,11638,11156,13491,12241,10452,13737,15637,8416,14213,14558,8695,14353,14501,13961,14354,14348,13557,14767,12461,11333,14809,7067,19383,14812,5807,17602,14857,5125,15673,14896,8892,11839,15087,11987,11017,15102,985,11427,15128,12797,10851,15363,12850,10845,15417,10629,11070,15658,13321,10850,16096,20754,2923,16097,20779,3046,16359,14359,8787,16364,14378,8838,16455,11614,18169,16479,4967,16022,16507,12318,10932,16918,13454,10847,17305,7632,366,17477,11373,18001,17593,14202,13185,17871,3265,12423,17909,13593,9426,18006,4989,3192,18014,5013,3197,18114,11916,10992,18500,9244,11602,18504,14441,7050,18507,10835,10793,18509,10800,10826,18580,14031,12750,18581,13961,12496,18990,11979,10526,19157,13692,11074,19435,10326,11351,19839,12277,11401,19846,13666,10920,20620,13629,10842,20663,14316,13468,20749,14318,5478,20751,14334,5541,20752,14366,5609,20862,1594,11954,21146,12957,10843,21647,12192,11546,22414,5928,17908,22721,1597,12138,22722,2020,12279,22724,389,12583,22855,9836,11139,22888,19499,3726];
 const HALSKIP=new Set(['tramhit']);
@@ -3422,7 +3434,7 @@ async function cloudInit(){let db=null,user=null;try{if(!window.claude||!window.
   CLOUD.db=db;CLOUD.uid=uid;
   try{const to=new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000));const r=await Promise.race([cloudLoad(),to]);
     if(r){const lt=G.savedAt?Date.parse(G.savedAt):0,ct=Date.parse(r.meta.saved)||0;
-      if(CLOUD.freshStart||ct>lt+5000){applySave(r.g);log(`Larmcentralen: Molnsparat pass inläst (sparat ${new Date(ct).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})}).`)}}
+      if(!CLOUD.skipLoad&&(CLOUD.freshStart||ct>lt+5000)){applySave(r.g);log(`Larmcentralen: Molnsparat pass inläst (sparat ${new Date(ct).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})}).`)}}
     CLOUD.ready=true;CLOUD.status=r?'Ansluten – passet sparas i molnet':'Ansluten – första sparningen sker strax';if(!r)setTimeout(()=>cloudSave(),5000)}
   catch(e){CLOUD.ready=true;CLOUD.status=e&&e.code==='timeout'?'Molnet svarar inte just nu – försöker spara senare':'Kunde inte läsa molnet just nu'}}
 setInterval(()=>{if(CLOUD.ready&&Date.now()-CLOUD.last>120000)cloudSave()},20000);
@@ -5428,7 +5440,7 @@ const EXTORD=['sar','ssrs','kbv','vag','trv','el','va','gas','sanering','jagare'
 function extHTML(inc){if(!inc||isStandby(inc))return'';const E=inc.ext||{};
   const rows=EXTORD.filter(k=>E[k]).map(k=>{const e=E[k],D=EXT[k];const st=e.st==='ask'?'bedömer…':e.st==='no'?'skickar inget':e.st==='on'?(k==='tolk'?'tolk inkopplad':`${e.n} ${D.u[e.n>1?1:0]} på plats`):(k==='tolk'?`kopplas in ca ${tod(e.at)}`:`${e.n} ${D.u[e.n>1?1:0]}, framme ca ${tod(e.at)}`);return `<li><b>${esc(D.n)}</b> – ${st}${e.why?` <small class="muted">(${esc(e.why)})</small>`:''}</li>`}).join('');
   const op=UI.extOpen||rows;return `<div class="extbox"><button class="btn sm exth" data-extopen>${op?'▾':'▸'} Begär andra organisationer</button>${op?'':'</div>'}${!op?'':`<div class="row extbtns">${EXTORD.map(k=>`<button class="btn sm${E[k]?' on':''}" data-ext="${k}"${E[k]?' disabled':''}>${esc(EXT[k].n)}</button>`).join('')}</div>${rows?`<ul class="extl">${rows}</ul>`:'<div class="muted">Klicka i vad som behövs – organisationen bedömer själv hur mycket som skickas.</div>'}</div>`}`}
-function extAsk(inc,k){if(!inc||!EXT[k])return;inc.ext=inc.ext||{};if(inc.ext[k])return;inc.ext[k]={st:'ask',t:G.t,dec:G.t+30+Math.random()*60};log(`Larmcentralen: Begär ${EXT[k].n} till ${INCK[inc.k].name}, ${inc.addr}.`);sideDirty=true}
+function extAsk(inc,k){if(!inc||!EXT[k])return;inc.ext=inc.ext||{};if(inc.ext[k])return;inc.ext[k]={st:'ask',t:G.t,dec:G.t+10+Math.random()*15};log(`Larmcentralen: Begär ${EXT[k].n} till ${INCK[inc.k].name}, ${inc.addr}.`);sideDirty=true}
 function extSize(inc){const def=INCK[inc.k],n=Object.values(reqOf(inc).reduce((a,r)=>(a[r.k]=r.n,a),{})).reduce((a,b)=>a+b,0)+(inc.pat||0);return n>=8||isBig(def)?3:n>=5?2:1}
 let extT=0;function orgTick(){if(!G||G.t<extT)return;extT=G.t+3;
   for(const inc of G.incidents){if(!inc.ext||inc.rep)continue;const def=INCK[inc.k],txt=def.name+' '+(inc.call||'')+' '+(inc.note||'');
@@ -5751,6 +5763,31 @@ const INCCAT={stop:'pol',standby:'alarm',eventcover:'pol',ammonia:'hazard',powde
 for(const k in INCK)if(INCCAT[k]==='fire'||/brand|rök/i.test(INCK[k].name||''))INCK[k].prio=1; // bränder är alltid prio 1
 Object.assign(INCCAT,{pdvschoolfalse:'pol',schoolbomb:'hazard',schoolfirealarm:'alarm',schoolknife:'pol',schoolallergy:'med',schoolchem:'hazard',schooltheft:'pol',schoolthreatsoc:'pol',carbomb:'hazard',ammo:'hazard',railpackage:'hazard',mallbomb:'hazard',blastdoor:'hazard',bikecrash:'med',graffiti:'pol',burglaralarm:'pol',harass:'pol',shopthreat:'pol',looseanimal:'pol',binroom:'fire',oilspill:'hazard',cattree:'tree',restalarm:'alarm',balcony:'fire',diabetic:'med',headinj:'med',abdominal:'med',childfever:'med',grenade:'hazard',detonation:'hazard',carburg:'pol',drunkdrive:'pol',trafhaz:'pol',trainhit:'med',trackperson:'pol',trainfire:'fire',stationthreat:'pol',stationill:'med',tramhit:'med',tramfight:'pol',busfire:'fire',aircraft:'hazard',airportthreat:'pol',ferryfight:'pol',quayfall:'water',ferrycar:'fire',portleak:'hazard',portinjury:'med',factory:'med',refinery:'hazard',tunnelcrash:'car',tunnelfire:'fire',bridgejump:'pol',parkassault:'pol',dogbite:'med',museumalarm:'alarm'});
 const ICOL={fire:'#d8392b',alarm:'#c8352a',tree:'#c9531f',hazard:'#d18f0f',med:'#178a49',pol:'#1f55b3',car:'#dd7413',water:'#1d78b3'};
+// krocklayout per larm (samma varje gång för samma larm): [längs vägen m, sidled m, vinkel rad, fordon, avåkning]
+function crashLay(inc){if(inc._cl)return inc._cl;const nm=INCK[inc.k].name+' '+(inc.call||''),h=(inc.id*2654435761>>>0)%1000/1000,big=/buss/i.test(nm)?'CIVBUS':/lastbil|tankbil|släpvagn|långtradare|trailer|last har fallit|farligt gods/i.test(nm)?'CIVTRK':null;
+  let t=/fler|serie|kedje|seriekrock|flera bilar/i.test(nm)?'chain':/frontal|möt/i.test(nm)?'head':/singel|avåkning|diket|voltat|vält|på taket|träd|stolpe|vilt|älg|rådjur|motorcykel|mc\b/i.test(nm)?'single':h<.45?'rear':h<.75?'side':'head';
+  const A=big||'CIV1',L=[];
+  if(t==='rear'){L.push([2.4,.2,0,A],[-2.6,.15,.12,'CIV2'])}
+  else if(t==='head'){L.push([2.2,.5,Math.PI-.35,A],[-2.1,.2,-.3,'CIV2'])}
+  else if(t==='side'){L.push([0,.4,.1,A],[-.4,-3.6,Math.PI/2-.25,'CIV2'])}
+  else if(t==='single'){L.push([1,4.6+h*2,(h<.5?.9:-.8)+(h-.5),A,1])}
+  else{L.push([6,.3,.05,A],[1.2,.2,-.1,'CIV2'],[-3.6,.35,.18,'CIV1'],[-8.4,-.4,-.25,'CIV2'])}
+  return inc._cl={t,L}}
+function drawCrash(inc,z){const C=crashLay(inc),base=Math.atan2(inc.uy,inc.ux),P=(s2,o2)=>toScreen(inc.px+inc.ux*s2+inc.nx*o2,inc.py+inc.uy*s2+inc.ny*o2);
+  ctx.save();
+  // sladdspår bakom varje bil
+  ctx.strokeStyle='rgba(25,25,25,.55)';ctx.lineWidth=Math.max(1.2,.35*z);ctx.lineCap='round';
+  for(const [s2,o2,a2] of C.L){const dir=base+a2;for(const sd of [-.7,.7]){const ox=-Math.sin(dir)*sd,oy=Math.cos(dir)*sd;const [x1,y1]=toScreen(inc.px+inc.ux*s2+inc.nx*o2+ox,inc.py+inc.uy*s2+inc.ny*o2+oy),[x2,y2]=toScreen(inc.px+inc.ux*s2+inc.nx*o2-Math.cos(dir)*14+ox,inc.py+inc.uy*s2+inc.ny*o2-Math.sin(dir)*14+oy);ctx.beginPath();ctx.moveTo(x2,y2);ctx.quadraticCurveTo((x1+x2)/2+(sd*2),(y1+y2)/2,x1,y1);ctx.stroke()}}
+  // fordonen
+  for(const [s2,o2,a2,k2,off] of C.L){const [cx2,cy2]=P(s2,o2);ctx.save();ctx.translate(cx2,cy2);ctx.rotate(base+a2);const Lr=(VSTYLE[k2].L||4.6)/4.6;drawVeh(ctx,k2,Math.max((9+4.6*.6)*Math.min(Lr,1.9),4.6*Lr*z),false,false);
+    // intryckt front: mörk kil
+    const w=Math.max(5,1.8*z),Lp=Math.max((9+4.6*.6)*Math.min(Lr,1.9),4.6*Lr*z);ctx.fillStyle='rgba(30,20,15,.55)';ctx.beginPath();ctx.moveTo(Lp/2,-w/2);ctx.lineTo(Lp/2-w*.7,0);ctx.lineTo(Lp/2,w/2);ctx.closePath();ctx.fill();ctx.restore()}
+  // krockpunkt och splitter
+  let ix=0,iy=0;if(C.L.length>1){const a=C.L[0],b=C.L[1];ix=(a[0]+b[0])/2;iy=(a[1]+b[1])/2}else{ix=C.L[0][0];iy=C.L[0][1]-1.5}
+  const [kx,ky]=P(ix,iy),R=Math.max(6,2.4*z);let sd=inc.id*7919;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  for(let k=0;k<26;k++){const ang=rnd()*6.283,d=rnd()*R*1.8;ctx.fillStyle=k%3?'rgba(220,235,245,.85)':'rgba(255,160,40,.85)';ctx.fillRect(kx+Math.cos(ang)*d,ky+Math.sin(ang)*d,Math.max(1.2,.25*z),Math.max(1.2,.25*z))}
+  if(z>.3){ctx.strokeStyle='rgba(255,215,60,.95)';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r=k%2?R*.45:R;const px=kx+Math.cos(a)*r,py=ky+Math.sin(a)*r;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke()}
+  ctx.restore()}
 function drawIncIcon(c,x,y,cat,ring,pulse,prog,sel,unseen,prio,now){
   const r=12.5,cy=y-r-9,col=ICOL[cat];now=now||0;
   if(unseen){const f=(now%1000)/1000,on=Math.floor(now/400)%2===0;
@@ -5815,9 +5852,7 @@ function draw(now){
   if(VCLP.length&&z>.12){ctx.save();for(const v of VCLP){const [x,y]=toScreen(v.x,v.y);if(x<-30||x>cw+30||y<-30||y>ch+30)continue;ctx.fillStyle='#fff';ctx.strokeStyle='#1f7a4a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#1f9a5a';ctx.fillRect(x-1.6,y-5,3.2,10);ctx.fillRect(x-5,y-1.6,10,3.2);if(z>.35){ctx.font='600 11px "IBM Plex Sans", sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(10,17,19,.85)';ctx.strokeText(v.n,x,y+19);ctx.fillStyle='#d8f3e3';ctx.fillText(v.n,x,y+19)}}ctx.restore()}
   for(const inc of G.incidents){if(!MINE.has(inc.id))continue;const [x,y]=toScreen(...incPos(inc)),c=counts(inc);
     const ring=inc.working?'#2fbf83':c.any?'#f2a516':'#ffffff';
-    if(INCCAT[inc.k]==='car'&&z>.18){const base=Math.atan2(inc.uy,inc.ux);
-      const nm3=INCK[inc.k].name,big3=/buss/i.test(nm3)?'CIVBUS':/lastbil|tankbil|släpvagn|långtradare|trailer|last har fallit|farligt gods/i.test(nm3)?'CIVTRK':null;for(const [s2,o2,a2,k2] of (big3?[[5.2,.4,.35,big3],[-3.4,-.7,-.95,'CIV2']]:[[2.6,.4,.55,'CIV1'],[-2.8,-.6,-.95,'CIV2']])){const [cx2,cy2]=toScreen(inc.px+inc.ux*s2+inc.nx*o2,inc.py+inc.uy*s2+inc.ny*o2);
-        ctx.save();ctx.translate(cx2,cy2);ctx.rotate(base+a2);{const Lr=(VSTYLE[k2].L||4.6)/4.6;drawVeh(ctx,k2,Math.max((9+4.6*.6)*Math.min(Lr,1.9),4.6*Lr*z),false,false)}ctx.restore()}}
+    if(INCCAT[inc.k]==='car'&&z>.18)drawCrash(inc,z);
     drawUnc(ctx,inc,x,y);drawIncIcon(ctx,x,y,INCCAT[inc.k]||'fire',ring,!c.any&&!inc.rep&&(inc.prio===1||!inc.prio)?(now%2400)/2400:-1,inc.working?inc.progress:-1,UI.inc===inc.id,!inc.seen&&!c.any&&!inc.rep,inc.prio,now);
   }
   const turn=10*Math.max(1,speed)*fdt,ADJ2=new Map();
@@ -5947,9 +5982,10 @@ function postSel(v,st){if(VEH[v.type].patrol||VEH[v.type].fly||v.type==='ST')ret
 function contSel(v,st){if(!st.cont)return '';const types=[...new Set(st.cont)];const ok=atBase(v);
   return `<select class="ed csel" data-cont="${v.id}" ${ok?'':'disabled'} title="${ok?'Välj container':'Byt container när fordonet är på stationen'}">${types.map(k=>{const f=contFree(st,k,v);return `<option value="${k}" ${(v.cont||'VATTEN')===k?'selected':''} ${f>0||(v.cont===k)?'':'disabled'}>${CNAME[k]}${f>0?' ('+f+' ledig'+(f>1?'a':'')+')':''}</option>`}).join('')}</select>`}
 function contSummary(st){const types=[...new Set(st.cont)];return types.map(k=>{const tot=st.cont.filter(x=>x===k).length,f=contFree(st,k,null);return `<span class="chip ${f>0?'ok':''}"><i class="cico c-${k}"></i>${CNAME[k]} · ${f} av ${tot} på stationen</span>`}).join('')}
+function coAmbOf(fs){if(!fs||fs.type!=='fire')return[];return G.stations.filter(a=>{if(a.type!=='amb'||!coFire(a))return false;let best=null,bd=1e9;for(const f of G.stations){if(f.type!=='fire')continue;let d=Math.hypot(NX[f.node]-NX[a.node],NY[f.node]-NY[a.node]);try{const p=stIconXY(f),q=stIconXY(a);d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1]))}catch(_){}if(d<bd){bd=d;best=f}}return best===fs})}
 function renderUnits(){
   const st=UI.st&&stById(UI.st);
-  if(st){const b=BLD[st.type],vs=G.vehicles.filter(v=>v.st===st.id||v.post===st.id).sort((a,c)=>(TORDER[a.type]-TORDER[c.type])||(a.res-c.res)||a.name.localeCompare(c.name));
+  if(st){const b=BLD[st.type],coA=coAmbOf(st).map(a=>a.id),vs=G.vehicles.filter(v=>v.st===st.id||v.post===st.id||coA.includes(v.st)&&(v.post==null||v.post===v.st)).sort((a,c)=>(TORDER[a.type]-TORDER[c.type])||(a.res-c.res)||a.name.localeCompare(c.name));
     const rows=vs.map(v=>UI.edit===v.id?`<div class="vr edrow"><span>${viconV(v)}</span><span class="nm"><input class="ed" id="edn" value="${esc(v.name)}" aria-label="Anropssignal"><input class="ed" id="edl" value="${esc(v.label||'')}" aria-label="Fordonsbeskrivning"></span><button class="btn sm" data-save="${v.id}">Spara</button><button class="btn sm" data-cancel>Avbryt</button></div>`
       :`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}${resTag(v)}<small>${vlabel(v)} · ${statusText(v)}${v.inc&&incById(v.inc)?' · '+INCK[incById(v.inc).k].name:''}</small>${isLV(v)&&st.cont&&v.st===st.id?'<span class="cline">'+contSel(v,st)+'</span>':''}${postSel(v,st)}</span><span class="row" style="gap:4px"><button class="btn sm" data-edit="${v.id}">Ändra</button>${v.status===1&&!v.path.length?`<button class="btn sm" data-del="${v.id}">Ta bort</button>`:''}</span>${codeBox(v.status)}</div>`).join('');
     const buys=b.veh.map(t=>`<button data-buy="${t}">${vicon(t)}+ ${VEH[t].name}</button>`).join('');
@@ -6187,7 +6223,8 @@ function serviceTick(){
   else{v.label=(v.label||VEH[v.type].name)+' – reservfordon';log(`Larmcentralen: ${v.name} på ${s.name} har gått på verkstad (${why}). En bil ur fordonspoolen har tagit över med samma anropssignal, beräknat tillbaka ca ${tod(G.t+dur)}.`)}
   sideDirty=true;
 }
-function save(){if(window.__GUEST)return;try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}}
+function save(){if(window.__GUEST)return;try{G.savedAt=new Date().toISOString();localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}
+  try{const L=JSON.parse(localStorage.getItem('lc-last')||'null');if(L&&!G.lvtMode){L.snap={clock:tod(G.t),inc:G.incidents.filter(i=>!i.rep&&i.k!=='standby').length,at:Date.now()};localStorage.setItem('lc-last',JSON.stringify(L))}}catch(_){}}
 addEventListener('pagehide',save);
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__lcDbg={G:()=>G,lvt:()=>lvtSpawn('only'),UI:()=>UI,counts:i=>counts(i),cam:()=>cam,proj:(a,b)=>proj(a,b),H:()=>HNODE};
 window.__lcGuest=()=>{window.__lcGuestDone=1;window.__GUEST=true;newGame();try{syncReal();syncRate()}catch(_){}G.rate=1;UI.inc=null;UI.sel.clear();sideDirty=true;logDirty=true;document.body.classList.add('guest');try{const ie=document.getElementById('intra');if(ie)ie.hidden=true}catch(_){}};if(window.__GUEST&&!window.__lcGuestDone)window.__lcGuest();setInterval(save,30000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -6196,9 +6233,7 @@ function start(data){
   for(const [name,la,lo,ela,elo] of HOSP){const[x,y]=proj(la,lo);const[ex,ey]=ela?proj(ela,elo):[x,y];HNODE.push({name,node:nearestNode(ex,ey),x,y})}
   if(!ALT){const[x,y]=proj(57.66102,12.01072);MOLN={name:'Mölndals sjukhus',node:nearestAny(x,y),x,y}}
   for(const [name,la,lo] of OTHERH){const[x,y]=proj(la,lo);ONODE.push({name,node:inGbg(x,y)?nearestNode(x,y):nearestAny(x,y),x,y})}
-  let loaded=data&&data.g;
-  if(!valid(loaded)){loaded=null;try{const s=localStorage.getItem(SAVE);if(s)loaded=JSON.parse(s)}catch(_){}}
-  if(valid(loaded))G=loaded;else{newGame();CLOUD.freshStart=true}
+  let loaded=data&&data.g; if(!valid(loaded)&&!window.LC_FRESH){loaded=null;try{const s=localStorage.getItem(SAVE);if(s)loaded=JSON.parse(s)}catch(_){}} if(valid(loaded))G=loaded;else{newGame();CLOUD.freshStart=!window.LC_FRESH;if(window.LC_FRESH){CLOUD.skipLoad=true;setTimeout(()=>{try{save()}catch(_){}},1500)}}
   syncReal();syncRate();
   window.claude?.hot?.snapshot?.(()=>({g:G}));
   resize();setHint();
@@ -6208,7 +6243,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 setTimeout(()=>{try{if(ALT){const pw=Math.min(330,cw*.26),w=GBB[2]-GBB[0],h=GBB[3]-GBB[1],vw=Math.max(200,cw-2*pw),vh=Math.max(200,ch-60);cam.z=Math.max(.008,Math.min(.6,.92*Math.min(vw/w,vh/h)));cam.x=(GBB[0]+GBB[2])/2;cam.y=(GBB[1]+GBB[3])/2+30/cam.z}}catch(_){}
 try{G.lvtMode=window.LC_START==='lvt'?1:0;if(lvtOn()){const [x,y]=lvtC();cam.x=x;cam.y=y;cam.z=Math.max(cw,ch)/(2*9000);if(!G.lvtLog){G.lvtLog=1;log('Larmcentralen: Spelläge Landvetter – alla larm kommer från Göteborg Landvetter Airport. Du kan larma enheter från Härryda och grannkommunerna.')}}}catch(_){}
-  try{if(window.LC_START==='career')careerStart();else if(window.LC_MODE&&MODES[window.LC_MODE]&&G.mode!==window.LC_MODE)setMode(window.LC_MODE)}catch(e){console.warn(e)}},400);
+  try{if(window.LC_START==='career'&&!window.LC_RESUME)careerStart();else if(window.LC_MODE&&MODES[window.LC_MODE]&&G.mode!==window.LC_MODE)setMode(window.LC_MODE)}catch(e){console.warn(e)}},400);
 };
 
 const __LCLAYOUT=function(){
