@@ -296,7 +296,8 @@ aside.win.floating{border-left:1px solid var(--line)}
 .vtbl tr.need td:first-child{box-shadow:inset 3px 0 0 var(--s3)}
 .vtbl .fn{min-width:0}.vtbl .eta{font-family:var(--mono);white-space:nowrap}.vtbl .stn{color:var(--muted);font-size:11px}
 .vtbl .why{color:var(--s2);font-size:11px}
-.rpt.sbar{border-left-color:#2fbf83}.rpt.sbar b{color:#7fdcae}a.jlink{color:#7fdcae;cursor:pointer;text-decoration:underline}
+.tgask{position:fixed;inset:0;background:rgba(5,10,12,.6);display:grid;place-items:center;z-index:9999}.tgbox{background:#132024;border:1px solid #2a4248;border-radius:12px;padding:18px 22px;max-width:420px;color:#dbe6e8;font-size:14px}.tgbox h3{margin:0 0 10px}.tgbox label{display:block;margin:8px 0;cursor:pointer}.tgbox small{display:block;color:#8ea3a9;margin-left:22px}.tgbox button{margin-top:10px;background:#f2a516;color:#10191c;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}.tgbox p{font-size:12px;color:#7f969c;margin:10px 0 0}
+.isbar{border-left:3px solid #2fbf83;padding:4px 0 4px 8px;margin:8px 0;line-height:1.45}.rpt.sbar{border-left-color:#2fbf83}.rpt.sbar b{color:#7fdcae}a.jlink{color:#7fdcae;cursor:pointer;text-decoration:underline}
 .ijr{margin-top:14px}.ijr h4{margin:0 0 6px}.ijt th{width:38%;text-align:left;font-weight:600}.ijt small{color:#8a9aa0}.retts{padding:0 6px;border-radius:4px;color:#fff}.retts.Röd{background:#c62f2f}.retts.Orange{background:#e07b1a}.retts.Gul{background:#d8b21c;color:#222}.retts.Grön{background:#2d9a52}
 .rpt{display:block;border-left:3px solid #f2a516;padding:2px 0 2px 7px;margin:2px 0;line-height:1.45}.rpt b{color:#f6c560}
 .crew{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;font-size:10.5px;line-height:15px}.crew>*{font-style:normal;background:rgba(200,60,50,.16);color:#f0a29b;border-radius:4px;padding:0 5px;font-family:'IBM Plex Mono',monospace}.crew>b{background:rgba(242,165,22,.2);color:#f6c560}.crew>i.lia{background:rgba(70,140,230,.18);color:#8ab8f5;font-family:inherit}
@@ -1659,7 +1660,7 @@ function addStation(type,node,realName,approx){
 const isLV=v=>v&&v.type==='TANK'&&(/lastväxlare/i.test(v.label||'')||!/tankbil/i.test(v.label||''));
 function addVehicle(st,type,sign,label,reserve,sty){
   let name=sign,own=false;
-  if(!name){own=true;const pre={fire:'2',amb:'3',pol:'1'}[st.type];do{name=`${pre} 51-${1000+Math.floor(Math.random()*9000)}`}while(G.vehicles.some(v=>v.name===name))}
+  if(!name){own=true;const pre={fire:'2',amb:'3',pol:'1',tg:'4'}[st.type]||'4';do{name=`${pre} 51-${1000+Math.floor(Math.random()*9000)}`}while(G.vehicles.some(v=>v.name===name))}
   const v={id:G.id++,type,st:st.id,name,label:label||VEH[type].name,own,res:!!reserve,sty:sty||null,status:1,x:NX[st.node],y:NY[st.node],node:st.node,path:[],inc:null,ang:0,hd:0};
   G.vehicles.push(v);return v;
 }
@@ -1677,7 +1678,7 @@ function free(v){if(v.type==='ST')return false;if(v.away||v.sickT&&G.t<v.sickT)r
 function why(v,inc){if(v.away)return 'Baserad i Stockholm just nu';if(v.sickT&&G.t<v.sickT)return 'Obemannad – personalbrist detta pass';if(v.shiftT&&G.t<v.shiftT)return 'Skiftbyte, klar ca '+tod(v.shiftT);if(v.svc&&v.svc.out){const r=v.svc.r&&vById(v.svc.r);return 'På verkstad'+(r?', ersätts av '+r.name:', ingen reserv fanns')+' – tillbaka ca '+tod(v.svc.until)}if(dayOff(v))return 'Dagbil, bemannad 07–19';if(v.fuelT&&G.t<v.fuelT)return 'Tankar och fyller på, klar ca '+tod(v.fuelT);if(v.type==='ST')return 'Sjuktransport – sköts automatiskt';if((v.type==='PHKP'||v.type==='NIH')&&!G.wx.fly)return 'Flygförbud på grund av väder';if(v.type==='HKP'){if(!G.wx.fly)return 'Flygförbud på grund av väder';if(inc&&inc.land<0)return 'Ingen landningsplats nära skadeplatsen'}
   const p=partner(v);if(p&&!atBase(p)&&(v.status===1||v.status===4))return v.type==='HKP'?'Besättningen är ute med DIMBIL':'Besättningen flyger helikoptern';return ''}
 const canSend=(v,inc)=>free(v)&&!unmanned(v)&&!(v.type==='HKP'&&inc&&inc.land<0&&!inc.roadClosed)&&!(inc&&isAirFire(stById(v.st))&&Math.hypot(inc.px-NX[stById(v.st).node],inc.py-NY[stById(v.st).node])>3000);
-const turnout0=v=>(v.shiftT&&G.t<v.shiftT?90:0)+(v.type==='INS'&&/^FRI/.test(v.label||'')?300:0)+((v.type==='HKP'||v.type==='PHKP'||v.type==='NIH')?300:PARTV.has(v.orig||v.name)&&!dayFull(v)?390:({fire:80,amb:55,pol:30}[stById(v.st).type]))+(homeOf(v).off||0);
+const turnout0=v=>(v.shiftT&&G.t<v.shiftT?90:0)+(v.type==='INS'&&/^FRI/.test(v.label||'')?300:0)+((v.type==='HKP'||v.type==='PHKP'||v.type==='NIH')?300:PARTV.has(v.orig||v.name)&&!dayFull(v)?390:({fire:80,amb:55,pol:30,tg:45}[stById(v.st).type]||60))+(homeOf(v).off||0);
 // reservfordon (står obemannade): personal måste flytta över och utrustningen kontrolleras. Ersättningsfordon vid service: ovan bil för besättningen.
 // obemannad reserv: personal måste flytta över. Reserv som ersätter ett fordon på verkstad är bemannad av den ordinarie besättningen.
 const turnout=v=>{if(orgOf(v.type)==='fire'&&isAirFire(homeOf(v)))return 30;const t=turnout0(v)+(G.rakelDown>G.t?40:0);return v.res&&!v.lent?t*2.5+150:v.svc&&!v.svc.out?t*1.3+25:t};
@@ -2921,7 +2922,7 @@ function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks()
   else if(P.page==='trafik'){const Z=G.zones||[];body=crumb('Trafik och drift')+`<h3>Trafik och drift</h3>${Z.length?`<table class="itbl"><tr><th>Typ</th><th>Plats</th><th>Gäller till</th><th></th></tr>${Z.map((z,i)=>`<tr><td>${badge(z.f>=100?'Avstängd':'Kö/trängsel',z.f>=100?'red':'orange')}</td><td>${z.name}</td><td class="mono">${z.until?'ca '+tod(z.until):z.inc?'tills ärendet är klart':'–'}</td><td><button class="ibtn sm" data-izone="${i}">Visa på kartan</button></td></tr>`).join('')}</table>`:'<div class="iempty">Inga avstängningar eller köer just nu.</div>'}
     <h4 class="isec">Väder och flyg</h4>${kv([['Väder',WXC[G.wx.c||'mulet'].n],['Helikoptrar',G.wx.fly?'Flygväder':'Flygförbud',G.wx.fly?'':'bad'],['Nästa väderbedömning','ca '+tod(G.wx.next)]])}
     <h4 class="isec">Evenemang i dag</h4>${(G.ev||[]).filter(e=>G.t<=e.to).map(e=>`<div class="iline">${e.n} · ${tod(e.from)}–${tod(e.to)} · ${e.v}</div>`).join('')||'<div class="iline muted">Inga evenemang</div>'}`}
-  else if(P.page==='sjukhus')body=crumb('Sjukhus och vård')+'<h3>Sjukhus och vårdcentraler</h3>'+hospPage(P);
+  else if(P.page==='sjukhus')body=crumb('Sjukhus och vård')+'<h3>Sjukhus och vårdcentraler</h3>'+sbarIn()+hospPage(P);
   else if(P.page==='kontakt'){const A=pendingAsks();body=crumb('Kontakter och jourer')+`<h3>Kontakter och jourer</h3>${A.length?`<div class="icard warnc"><h4>Radioanrop som väntar</h4>${A.map(i=>`<div class="iline"><b>${i.ask.who}</b> (${i.addr}): ${i.ask.text}</div>`).join('')}<p class="ihint">Ring rätt kontakt nedan så besvaras anropet automatiskt.</p></div>`:''}
     <table class="itbl"><tr><th>Kontakt</th><th>Snabbval</th><th></th></tr>${CONTACTS.map(([nm,tel,re],i)=>{const hit=A.some(x=>re.test(x.ask.text));return `<tr class="${hit?'ihit':''}"><td>${nm}${hit?' '+badge('Efterfrågas','orange'):''}</td><td class="mono">${tel}</td><td><button class="ibtn sm ${hit?'pri':''}" data-iring="${i}">Ring</button></td></tr>`}).join('')}</table><p class="ifoot">Snabbvalen kopplar via larmcentralens växel. Alla kontakter är påhittade.</p>`}
   else if(P.page==='logg'){const L=G.log.filter(e=>e[2]!=='u'&&e[2]!=='lc');body=crumb('Händelselogg')+`<h3>Händelselogg</h3><p class="ihint">Larmcentralens egna noteringar: nya ärenden, evenemang, väder, verkstad, övningar, trafikkontroller och annat som inte är radiotrafik. Radiotrafiken finns i radiopanelen.</p>${L.length?`<table class="itbl"><tr><th>Tid</th><th>Händelse</th></tr>${L.map(([t,m])=>`<tr><td class="mono">${t}</td><td>${esc(m)}</td></tr>`).join('')}</table>`:'<div class="iempty">Inga händelser ännu.</div>'}`}
@@ -3505,6 +3506,8 @@ function mkJournal(v,inc,h){try{seedReg()}catch(_){}const t=(INCK[inc.k].name+' 
     'R – '+J.rek];
   (G.jr=G.jr||[]).unshift(J);if(G.jr.length>80)G.jr.length=80;(inc.jrs=inc.jrs||[]).push(J.id);v.jr=J.id;if(p){p.vk=J.date+' – ambulans '+v.name+' till '+h;(p.jr=p.jr||[]).push(J.id)}
   return J}
+function sbarIn(){const L=G.vehicles.filter(v=>v.status===5&&v.jr).map(v=>[v,(G.jr||[]).find(j=>j.id===v.jr)]).filter(x=>x[1]);if(!L.length)return '';
+  return `<div class="icard"><h4>Inkommande ambulanser – SBAR</h4><p class="ihint">Skickas skriftligt av ambulansen till mottagande akutmottagning under transporten.</p>${L.map(([v,J])=>`<div class="isbar"><b>${v.name} → ${esc(J.hosp)}</b> · ankomst ca ${tod(G.t+remain(v))} · ${J.prio.toLowerCase()} · <span class="retts ${J.retts}">${J.retts}</span><br>${J.sbar.map(esc).join('<br>')} <a class="jlink" data-openj="${J.pnr}">Patient</a></div>`).join('')}</div>`}
 function jrHTML(J){const r=(k,val)=>val?`<tr><th>${k}</th><td>${val}</td></tr>`:'';const vt=J.vit;
   return `<div class="ijr"><h4>Ambulansjournal ${J.date} · ${J.rakel}</h4><table class="itbl ijt">
   ${r('Journalföring av',esc(J.namn)+' · '+esc(J.pnr))}${r('Specialenhet',J.spec.join(', ')||'–')}${r('Datum för uppdrag',J.date)}
@@ -3517,9 +3520,66 @@ function jrHTML(J){const r=(k,val)=>val?`<tr><th>${k}</th><td>${val}</td></tr>`:
   ${r('Smärtans lokalisation',J.loc)}${r('Typ av smärta',J.typ)}${r('Skador',J.sk.join(', '))}${r('Fraktur, lokalisation',J.frak)}${r('Infart satt',J.infart?'Ja':'Nej')}${J.pvk?r('PVK',J.pvk+' · '+J.pvkPl):''}
   ${r('Genomförda åtgärder',J.at.join(', ')||'Inga')}${r('Läkemedel',J.lm.length?J.lm.map(m=>m[0].replace('Övrigt: ','')+' '+m[1]+' – god effekt').join('<br>'):'Inga')}
   ${r('Transporterad till',esc(J.hosp))}${r('Transportprioritet',J.prio)}${r('Överrapportering (SBAR)',J.sbar.map(esc).join('<br>'))}${r('Avvikelser',esc(J.avv))}</table></div>`}
-{const o=toHospital;toHospital=function(v,inc){const r=o.apply(this,arguments);try{if(orgOf(v.type)==='amb'&&inc&&!inc.falsk){const J=mkJournal(v,inc,v.hosp);if(mode().org.includes('amb'))rlog(v,`<span class="rpt sbar"><b>SBAR – ${v.name} till ${esc(hShort(v.hosp))}</b><br>${J.sbar.map(esc).join('<br>')}</span>`)}}catch(e){console.warn(e)}return r}}
-{const o=hospArrive;hospArrive=function(v){const r=o.apply(this,arguments);try{const J=v.jr&&(G.jr||[]).find(j=>j.id===v.jr);if(J&&mode().org.includes('amb'))rlog(v,`${v.name}: Patienten överlämnad på ${esc(hShort(J.hosp))}, journalen är skriven. <a class="jlink" data-openj="${J.pnr}">Öppna journalen</a>`);v.jr=null}catch(e){console.warn(e)}return r}}
+{const o=toHospital;toHospital=function(v,inc){const r=o.apply(this,arguments);try{if(orgOf(v.type)==='amb'&&inc&&!inc.falsk){const J=mkJournal(v,inc,v.hosp);log(`${v.name}: SBAR skickad till ${v.hosp} – ${J.kon.toLowerCase()} ${J.alder} år, ${J.sym.toLowerCase()}, RETTS ${J.retts.toLowerCase()}.`);intraDirty=true}}catch(e){console.warn(e)}return r}}
+{const o=hospArrive;hospArrive=function(v){const r=o.apply(this,arguments);try{const J=v.jr&&(G.jr||[]).find(j=>j.id===v.jr);if(J)log(`${v.name}: Patienten överlämnad på ${J.hosp}, ambulansjournalen är skriven (${J.namn}, ${J.pnr}).`);v.jr=null}catch(e){console.warn(e)}return r}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-openj]');if(!a)return;e.preventDefault();try{openIntra('journal',a.dataset.openj);pushHist('journal',a.dataset.openj);renderIntra()}catch(_){}});
+
+// ===================== Trafik Göteborg: TMA och bärgare =====================
+VEH.TMA={name:'TMA-bil',speed:15,patrol:true};VEH.BARG={name:'Bärgningsbil',speed:14};
+VSTYLE.TMA={k:'truck',L:8.6,W:2.5,body:'#f2c200',cab:'#f2c200',stripe:'#e8551f',roofBox:1};VSTYLE.BARG={k:'truck',L:9,W:2.5,body:'#f6a41c',cab:'#f6a41c',stripe:'#1d1d1d'};
+TORDER.TMA=900;TORDER.BARG=901;if(!CAT.some(c=>c[0]==='tg'))CAT.push(['tg','Trafik Göteborg',['TMA','BARG']]);
+BLD.tg={name:'Trafik Göteborg',color:'#f2a516',letter:'T',veh:['TMA','BARG']};if(!MODES.SOS.org.includes('tg'))MODES.SOS.org.push('tg');ROLEV.TMA='TMA';ROLEV.BARG='Bärgare';
+const tgAvail=()=>!ALT||String(CFG.key||'').includes('1480');
+const tgOn=()=>!!(G&&G.man&&G.man.tg)&&tgAvail(),bargOn=()=>tgOn()&&!!G.man.barg;
+const tgIn=(x,y)=>{if(!ALT)return inGbg(x,y);try{return komAt(x,y)==='1480'}catch(_){return false}};
+const TGV=[['TMA','4 70-2510'],['TMA','4 70-2520'],['TMA','4 70-2530'],['TMA','4 70-2540'],['BARG','4 70-2550'],['BARG','4 70-2560'],['BARG','4 70-2570'],['BARG','4 70-2580']];
+function tgSync(){if(!G)return;let st=G.stations.find(s=>s.type==='tg');const busy=v=>v.inc||v.status===2||v.status===3||v.status===5;
+  if(tgOn()){if(!st){const [x,y]=proj(57.7183,11.9815),n=nearestNode(x,y);st=addStation('tg',n,'Trafik Göteborg (Gullbergs Strandgata 41)');st.orig=st.name;st.real=true;log('Trafik Göteborg: TMA-bilarna 4 70-2510–2540 är i tjänst och patrullerar motorvägarna i Göteborg.')}
+    for(const [t,cs] of TGV){if(t==='BARG'&&!bargOn())continue;if(!G.vehicles.some(v=>v.name===cs))addVehicle(st,t,cs,t==='TMA'?'TMA-bil':'Bärgningsbil (Vägassistansen)')}
+    if(!bargOn())G.vehicles=G.vehicles.filter(v=>!(v.type==='BARG'&&!busy(v)));sideDirty=true}
+  else if(st){G.vehicles=G.vehicles.filter(v=>!(orgOf(v.type)==='tg'&&!busy(v)));if(!G.vehicles.some(v=>v.st===st.id))G.stations=G.stations.filter(x=>x!==st);sideDirty=true}}
+// TMA-bilarna kör bara på motorvägar och motortrafikleder inom Göteborg och vänder vid kommungränsen
+function tmaPatrol(v){const M=motNodes().filter(n=>tgIn(NX[n],NY[n]));if(!M.length)return;let n=-1;for(let k=0;k<30;k++){const c=M[Math.floor(Math.random()*M.length)],d=Math.hypot(NX[c]-v.x,NY[c]-v.y);if(d>1500&&d<9000&&c!==v.node){n=c;break}}if(n<0)n=M[Math.floor(Math.random()*M.length)];
+  reroute(v,n);const i=v.path.findIndex(p=>!tgIn(p[0],p[1]));if(i>0){let j=i-1;while(j>0&&!(v.path[j][2]>=0))j--;v.path=v.path.slice(0,Math.max(1,j+1))}}
+{const o=patrol;patrol=function(v){if(v&&v.type==='TMA'&&!v.inc){tmaPatrol(v);return}return o.apply(this,arguments)}}
+function onMway(inc){if(inc._mw!==undefined)return inc._mw;let m=false;const n=inc.node;if(n>=0)for(let k=deg[n];k<deg[n+1];k++){const e=ADJ[k];if(ECL[e]<20&&ECL[e]%10===0)m=true}if(!m&&inc.e>=0&&ECL[inc.e]<20&&ECL[inc.e]%10===0)m=true;return inc._mw=m}
+const tgPlace=inc=>tgIn(inc.px,inc.py)&&onMway(inc);
+// egna larm för Trafik Göteborg
+const TGI=[
+  {k:'tmahinder',name:'Föremål på vägbanan',where:'mway',prio:2,req:{TMA:1},dur:20*MIN,w:.35,tg:1,cat:'car',calls:['Det ligger ett däck mitt i vänstra körfältet på motorvägen.','En stege har ramlat av ett släp och ligger i körbanan.','Det ligger grus och bråte i körfältet efter en lastbil.','En madrass ligger mitt i körfältet, bilarna tvärnitar.']},
+  {k:'tmastall',name:'Stillastående fordon i körfält',where:'mway',prio:2,req:{TMA:1},barg:1,dur:30*MIN,w:.45,tg:1,cat:'car',calls:['Min bil har stannat i högra körfältet, jag har varningsblinkers på.','En lastbil står still i körfältet med motorstopp.','Det står en bil utan förare i vänstra körfältet.','Jag har fått punktering och står i körfältet, vågar inte gå ur.']},
+  {k:'tmadjur',name:'Djur på motorvägen',where:'mway',prio:2,req:{TMA:1,POL:1},dur:25*MIN,w:.15,tg:1,cat:'car',calls:['Det springer ett rådjur längs mitträcket.','En hund springer lös på motorvägen.']},
+  {k:'tmaracke',name:'Skadat vägräcke efter påkörning',where:'mway',prio:3,req:{TMA:1},dur:40*MIN,w:.2,tg:1,cat:'car',calls:['Någon har kört in i vägräcket, det sticker ut i körbanan.','Vägräcket är nedkört och ligger delvis i körfältet.']},
+  {k:'tmavagarb',name:'Påkörning av vägarbetsplats',where:'mway',prio:1,req:{TMA:1,AMB:1,POL:1,FIRE:1},dur:45*MIN,pat:1,w:.08,tg:1,cat:'car',calls:['En bil har kört in i vägarbetet på motorvägen, en arbetare är skadad!']}];
+function tgReg(){if(tgReg.d)return;tgReg.d=1;RK.tg=Array.from({length:12},(_,i)=>'Trafik Göteborg '+(i+1));for(const d of TGI)if(!INCK[d.k]){INC.push(d);INCK[d.k]=d;INCCAT[d.k]='car'}}
+{const o=timeW;timeW=function(d){if(d&&d.tg&&!tgOn())return 0;const w=o.apply(this,arguments);return d&&d.tg?w*20:w}}
+{const o=spawn;spawn=function(){const before=new Set(G.incidents.map(i=>i.id));const r=o.apply(this,arguments);for(const inc of [...G.incidents])if(!before.has(inc.id)&&INCK[inc.k].tg&&!tgPlace(inc)){G.incidents=G.incidents.filter(x=>x!==inc);try{MINE.delete(inc.id)}catch(_){}}return r}}
+// trafikolyckor på motorväg i Göteborg kräver TMA (och bärgare om det är valt)
+{const o=reqOf;reqOf=function(inc){const L=o.apply(this,arguments);try{const d=INCK[inc.k];if(tgOn()&&!inc.falsk&&(INCCAT[inc.k]==='car'||d.tg)&&tgPlace(inc)){const nm=d.name,add=(k,n)=>{const r=L.find(x=>x.k===k);if(r)r.n=Math.max(r.n,n);else L.push({k,types:[k],n})};
+  if(!d.req.TMA)add('TMA',/fler|allvarlig|buss|lastbil|tunnel/i.test(nm)?2:1);if(bargOn()&&(d.barg||!d.tg&&!/vilt|mc|motorcykel/i.test(nm)))add('BARG',/fler/i.test(nm)?2:1)}}catch(_){}return L}}
+// TMA tackar nej till larm som inte ligger på motorväg/motortrafikled i Göteborg
+{const o=dispatch;dispatch=function(inc,ids,who){if(inc&&Array.isArray(ids)){const no=ids.map(id=>vById(id)).filter(v=>v&&v.type==='TMA'&&!tgPlace(inc));for(const v of no){const sp=String(v.name).slice(-2);rlog(v,`${sp[0]}-${sp[1]}: Negativt, vi kör bara på motorväg och motortrafikled inom Göteborg. Hänvisa till väghållaren, slut.`)}if(no.length)ids=ids.filter(id=>!no.some(v=>v.id===id))}return o.call(this,inc,ids,who)}}
+// radiospråk: "Trafik Göteborg och 2510, kom" – "1-0 lyssnar på dig, kom"
+{const o=radio;radio=function(v,kind,d){if(v&&orgOf(v.type)==='tg'){const c4=String(v.name).slice(-4),c2=c4.slice(-2),sp=Math.random()<.5?c2[0]+'-'+c2[1]:c2,inc=incById(v.inc);
+    if(kind==='ack'&&inc){const rk=inc.rk&&inc.rk.raps?', '+String(inc.rk.raps).toLowerCase():'',what=INCK[inc.k].name.toLowerCase(),xtra=v.type==='TMA'?RND([', avspärrat av räddning',', ett körfält blockerat','']):', fordonet behöver bärgas';
+      lcSay(RND([`Trafik Göteborg och ${c4}, kom.`,`Trafik Göteborg ${c4}, kom.`]));rlog(v,RND([`${c4} lyssnar på dig, kom.`,`${sp} lyssnar på dig.`,`${sp} lyssnar på dig, kom.`]));
+      lcSay(`Då ska du få styra mot ${what}, ${inc.addr}${xtra}${rk}, kom.`);rlog(v,RND(['Det är uppfattat, jag styr.',`${sp} jag styr, slut kom.`,`Uppfattat, ${sp} styr dit.`]));lcSay('Klart slut.');return}
+    if(kind==='arrive'){rlog(v,v.type==='TMA'?RND([`${sp} på plats, vi ställer upp bakom och skyddar, kom.`,`${sp} framme, skyddar bakåt med pilen uppe.`]):RND([`${sp} framme, vi börjar lasta fordonet.`,`${sp} på plats, bärgar.`]));return}
+    if(kind==='free'||kind==='home'){rlog(v,RND([`${sp} klar på platsen, återgår till patrull, kom.`,`${sp} klara, vi rullar vidare.`]));return}}
+  return o.apply(this,arguments)}}
+// TMA ställer sig längst bak och skyddar (två TMA täcker båda körfälten), bärgaren framför olyckan
+{const o=parkAt;parkAt=function(v,inc){if(inc&&inc.onRoad&&(v.type==='TMA'||v.type==='BARG')){const k=G.vehicles.filter(u=>u!==v&&u.inc===inc.id&&u.type===v.type&&u.status===3&&u.park).length;
+    const p=v.type==='TMA'?posAlong(inc,-115-(k>1?30:0),k%2?-2:1.6):posAlong(inc,38+k*14,2.4);v.park=[p[0],p[1],p[2]];v.slot=null;inc.nAt=(inc.nAt||0)+1;v.exitPts=exitPath(inc);try{dryPark(v,inc)}catch(_){}return}return o.apply(this,arguments)}}
+{const o=vSprite;vSprite=function(v){if(v&&v.type==='TMA')return 't_tma';return o.apply(this,arguments)}}
+// inställningar
+{const o=manHTML;manHTML=function(){let h=o.apply(this,arguments);if(!tgAvail())return h;return h+`<h4 class="isec">Trafik Göteborg</h4><div class="icard"><label class="ivchk"><input type="checkbox" data-man="tg" ${G.man&&G.man.tg?'checked':''}> <span><b>Agera Trafik Göteborg</b> <small class="muted">– larma TMA-bilarna 4 70-2510–2540 till olyckor och hinder på motorvägar och motortrafikleder i Göteborg</small></span></label><label class="ivchk"><input type="checkbox" data-man="barg" ${G.man&&G.man.barg?'checked':''} ${G.man&&G.man.tg?'':'disabled'}> <span><b>Larma bärgare själv</b> <small class="muted">– Vägassistansens bärgare 4 70-2550–2580 larmas separat. Annars sköts bärgning av olika bärgningsföretag automatiskt.</small></span></label></div>`}}
+{const o=setMan;setMan=function(k,on){const r=o.apply(this,arguments);if(k==='tg'||k==='barg'){try{tgSync()}catch(e){console.warn(e)}}return r}}
+{const o=initVis;initVis=function(inc){const r=o.apply(this,arguments);try{for(const q of reqOf(inc))if(q.k==='TMA'||q.k==='BARG')inc.vis[q.k]=q.n}catch(_){}return r}}
+let TGT=0;{const o=step;step=function(dt){tgReg();const r=o.apply(this,arguments);if(G&&G.t>=TGT){TGT=G.t+5;try{tgSync()}catch(e){console.warn(e)}}return r}}
+// nytt pass: fråga direkt om Trafik Göteborg ska vara med
+setTimeout(function tgAsk(){if(!G){setTimeout(tgAsk,600);return}if(!window.LC_FRESH||!tgAvail()||window.__GUEST)return;const d=document.createElement('div');d.className='tgask';
+  d.innerHTML=`<div class="tgbox"><h3>Inställningar för passet</h3><label><input type="checkbox" data-tg="tg" ${G.man&&G.man.tg?'checked':''}> <b>Agera Trafik Göteborg</b><small>TMA-bilar till olyckor och hinder på motorvägarna i Göteborg</small></label><label><input type="checkbox" data-tg="barg" ${G.man&&G.man.barg?'checked':''}> <b>Larma bärgare själv</b><small>Vägassistansens bärgare larmas separat</small></label><label><input type="checkbox" data-tg="call" ${G.man&&G.man.call?'checked':''}> <b>Ta 112-samtal själv</b></label><label><input type="checkbox" data-tg="radio" ${G.man&&G.man.radio?'checked':''}> <b>Svara på radioanrop själv</b></label><button data-tgok>Starta passet</button><p>Du kan ändra detta senare under Inställningar i intranätet.</p></div>`;
+  d.addEventListener('change',e=>{const k=e.target.dataset.tg;if(k)setMan(k,e.target.checked)});d.addEventListener('click',e=>{if(e.target.closest('[data-tgok]'))d.remove()});document.body.appendChild(d)},1800);
 
 {const o=timeW;timeW=function(d){let w=o.apply(this,arguments);if(d&&d.where==='vc'){const h=hourF();if(typeof VCLP==='undefined'||!VCLP.length)return 0;if(isWeekend()||h<8||h>=21)return 0;if(h>=17)w*=.3}return w}}
 // eftersök efter tappad jakt: bilen hittas övergiven en bit bort
