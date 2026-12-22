@@ -4316,10 +4316,11 @@ function drawFerries(z,now){if(z<.08||!G)return;const abs=G.t0+G.t;for(const F o
 function orgSz(v){const o=orgOf(v.type);return o==='fire'?.78:o==='pol'?1.3:1}
 function sprKF(v,key){if(key==='t_tma')return .56;const k=(VSTYLE[v.sty||v.type]||{}).k,m=orgSz(v);return (k==='car'?.56:k==='pickup'?.64:k==='van'?.7:k==='truck'?.72:1)*m}
 // alla personbilar har radiobilens storlek, oavsett organisation och bildens marginaler; bussar, SPT och vårdambulanser är lite större
-const SZVAN=/^(p_t6|c_t6|p_spt|p_sprinter|p_trafb2|c_sprinter|g_buss|f_buss|a_sprinter|a_lva|a_st|a_neo|a_res|g_5820)$/,SZPICK=/amarok/,SZCAR=/xc60|xc70|xc90|v90|v70|passat|bmw|touareg|tiguan|insatsledare|^f_fil|^f_ril$|^g_ril2$|^a_ple$|^a_doc$/;
+const SZVAN=/^(p_t6|c_t6|p_spt|p_sprinter|p_trafb2|c_sprinter|g_buss|f_buss|a_sprinter|a_lva|a_st|a_neo|a_res|g_5820|f_leo)$/,SZPICK=/amarok/,SZCAR=/xc60|xc70|xc90|v90|v70|passat|bmw|touareg|tiguan|insatsledare|^f_fil|^f_ril$|^g_ril2$|^a_ple$|^a_doc$/;
 function sprFW(S){if(S.fw)return S.fw;const im=S.n;if(!im||!im.complete||!im.naturalWidth)return 1;S.fw=1;try{const c=document.createElement('canvas'),w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let a=w,b=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>60){if(i<a)a=i;if(i>b)b=i}if(b>a)S.fw=Math.max(.5,(b-a+1)/w)}catch(_){}return S.fw}
-function szClass(v,key){if(SZVAN.test(key))return orgOf(v.type)==='amb'?1.16:1.2;if(SZPICK.test(key))return 1.08;if(SZCAR.test(key)||(VSTYLE[v.sty||v.type]||{}).k==='car')return 1;return 0}
+function szClass(v,key){if(SZVAN.test(key)||/sprinter/i.test(v.label||''))return orgOf(v.type)==='amb'?1.16:1.2;if(SZPICK.test(key))return 1.08;if(SZCAR.test(key)||(VSTYLE[v.sty||v.type]||{}).k==='car')return 1;return 0}
 function sprW(v,key,len){const cl=Math.max(36,Math.min(88,(v.status===3?vlenS:vlen)({L:4.9},cam.z)*2.3))*.73,S=VIMG[key]||{},k=szClass(v,key);if(k)return cl*k/sprFW(S);
+  if(VEH[v.type].fly&&VSTYLE[v.sty||v.type])len=vlen(VSTYLE[v.sty||v.type],cam.z);
   const W=Math.max(36,Math.min(88,len*2.3))*(key==='a_hkp'||key==='p_hkp'||key==='p_hkp2'?1.25:SPRSC[key]?SPRSC[key]*orgSz(v):sprKF(v,key));
   // ett tungt räddningsfordon är aldrig mindre än en personbil
   return orgOf(v.type)==='fire'&&(VSTYLE[v.sty||v.type]||{}).k==='truck'?Math.max(W,cl*1.08/sprFW(S)):W}
@@ -4751,7 +4752,7 @@ function polOrder(inc,L){if(!inc||!L.length||!incMine(inc)||inc.k==='standby')re
 
 // ===================== Utzoomat: fordonen på platsen samlas prydligt under larmnålen =====================
 const SPRK=new Map(),CLZ=.9;
-function clusterUp(list,z,out,inc){const k=Math.max(.5,Math.min(1,z/CLZ));for(const v of list)SPRK.set(v.id,k);
+function clusterUp(list,z,out,inc){const k=Math.max(.5,Math.min(1,z/CLZ));for(const v of list)SPRK.set(v.id,VEH[v.type].fly?Math.max(.9,k):k);
   const P=list.map(v=>({v,b:spriteBox(v,z)})).filter(p=>p.b).sort((a,c)=>(TORDER[a.v.type]-TORDER[c.v.type])||String(a.v.name).localeCompare(String(c.v.name)));if(!P.length)return;
   const [cx,cy]=inc?toScreen(inc.bx,inc.by):toScreen(P[0].v.x,P[0].v.y),cols=Math.max(1,Math.min(4,Math.ceil(Math.sqrt(P.length*1.3)))),rows=[];
   for(let i=0;i<P.length;i+=cols)rows.push(P.slice(i,i+cols));
