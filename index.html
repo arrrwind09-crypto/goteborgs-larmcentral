@@ -302,6 +302,16 @@ h2 small.rub{display:block;font-size:11.5px;font-weight:600;color:#9fb4ba;letter
 .ishero{display:flex;gap:10px;margin:8px 0 10px;flex-wrap:wrap}.ishero>div{flex:1;min-width:120px;background:rgba(127,150,156,.1);border-radius:10px;padding:8px 12px}.ishero>div.wide{flex:2}.ishero span{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}.ishero b{font-size:18px}.ishero .wide b{font-size:14px}
 .ischips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ischip{border:1px solid rgba(127,150,156,.35);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}.ischip.on{background:#f2a516;color:#10191c;border-color:#f2a516}.ischip b{margin-left:4px}
 .isdbox{margin:6px 0 4px;padding:8px 10px;border-left:3px solid #f2a516;background:rgba(242,165,22,.07);border-radius:4px}.isd{margin:2px 0 6px;line-height:1.5}
+.sbrief{background:#0b2545;color:#fff;padding:14px 16px;margin:8px 0 12px}.sbrief b.t{display:block;font-size:17px;margin-bottom:6px}.sbrief ul{margin:0;padding-left:18px;line-height:1.6;font-size:13.5px}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.scard{background:#fff;border:1px solid #cfd5dc;border-left:5px solid #8a96a0;padding:9px 12px;cursor:pointer;font-size:13px;line-height:1.4}.scard:hover,.srow:hover{background:#f3f7fb}
+.scard .top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#5a6772;margin-bottom:2px}.scard .mean,.srow .mean{color:#1d4468;font-size:12px;margin-top:4px}
+.spro{height:5px;background:#e6ebef;margin-top:7px}.spro i{display:block;height:100%;background:#8a96a0}
+.spro i.orange{background:#e8a23a}.spro i.blue{background:#3b7bd1}.spro i.purple{background:#8a5cc7}.spro i.green{background:#2f9e5b}.spro i.red{background:#d9443f}.spro i.teal{background:#1f9a9a}.spro i.sky{background:#5fb3e6}
+.sgrp{font-weight:700;font-size:12.5px;margin:12px 0 4px;color:#1d4468}
+.srow{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:start;background:#fff;border:1px solid #dfe4e9;border-left:5px solid #8a96a0;border-bottom-width:0;padding:8px 10px;cursor:pointer;font-size:13px;line-height:1.4}.srow:last-child{border-bottom-width:1px}.srow .when b{display:block;font-size:15px}.srow .when small{color:#5a6772}
+.srow .ibtn.on{background:#f2a516;border-color:#f2a516;color:#10191c}
+.scat-orange{border-left-color:#e8a23a}.scat-blue{border-left-color:#3b7bd1}.scat-purple{border-left-color:#8a5cc7}.scat-green{border-left-color:#2f9e5b}.scat-red{border-left-color:#d9443f}.scat-teal{border-left-color:#1f9a9a}.scat-sky{border-left-color:#5fb3e6}
 .tgask{position:fixed;inset:0;background:rgba(5,10,12,.6);display:grid;place-items:center;z-index:9999}.tgbox{background:#132024;border:1px solid #2a4248;border-radius:12px;padding:18px 22px;max-width:420px;color:#dbe6e8;font-size:14px}.tgbox h3{margin:0 0 10px}.tgbox label{display:block;margin:8px 0;cursor:pointer}.tgbox small{display:block;color:#8ea3a9;margin-left:22px}.tgbox button{margin-top:10px;background:#f2a516;color:#10191c;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}.tgbox p{font-size:12px;color:#7f969c;margin:10px 0 0}
 .isbar{border-left:3px solid #2fbf83;padding:4px 0 4px 8px;margin:8px 0;line-height:1.45}.rpt.sbar{border-left-color:#2fbf83}.rpt.sbar b{color:#7fdcae}#jrnote{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;max-width:92%;background:#12241c;border:1px solid #2fbf83;border-radius:8px;padding:8px 10px;color:#e6f4ec;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.4)}#jrnote[hidden]{display:none}#jrnote button{background:#2fbf83;color:#06140d;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;white-space:nowrap}#jrnote .x{background:none;color:#e6f4ec}[data-openjid]{cursor:pointer}.note.sit{line-height:1.45}.note.sit.old{opacity:.78}.note.sit .sitt{opacity:.65;font-size:.85em;margin-left:4px}a.jback{text-decoration:underline}a.jlink{color:#7fdcae;cursor:pointer;text-decoration:underline}
 .ijr{margin-top:14px}.ijr h4{margin:0 0 6px}.ijt th{width:38%;text-align:left;font-weight:600}.ijt small{color:#8a9aa0}.retts{padding:0 6px;border-radius:4px;color:#fff}.retts.Röd{background:#c62f2f}.retts.Orange{background:#e07b1a}.retts.Gul{background:#d8b21c;color:#222}.retts.Grön{background:#2d9a52}
@@ -917,7 +927,7 @@ window.__LCBOOT=function(main,layout){
     }else if(step==='help'){
       h+=`<div class="smcol">${back}<h2 class="pt">Så spelar du</h2><ol class="steps"><li><b>Ett larm kommer in</b>Det hamnar i larmkön med prio, plats och vad inringaren berättar.</li><li><b>Välj enheter</b>Öppna larmet och kryssa i de närmaste fordonen som behövs. Larma skickar dem.</li><li><b>Läs lägesrapporten</b>Första enheten på plats berättar vad som hänt och begär fler om det behövs.</li><li><b>Håll täckningen</b>Tänk på vad som finns kvar om nästa larm kommer i andra änden av området.</li></ol><p class="sub">Börja gärna med en eller två kommuner och larmtakten Lugnt. Under spelet öppnar knappen Guide en rundtur.</p><button class="big" data-go="free">Välj kommuner</button></div>`;
     }else if(step==='news'){
-      h+=`<div class="smcol">${back}<h2 class="pt">Nytt i spelet</h2><ul class="newsl"><li><b>Landvetter</b>Flygplanslarm sker vid gaterna och nås från vägen under dem. Polisen Landvetter har fått IGV och 17 insatsutbildade gränspolisenheter.</li><li><b>Larm på militära anläggningar</b>17 nya larm på F7 Såtenäs, garnisoner, skjutfält och övningsfält i länen.</li><li><b>Lämna över till kollega</b>Tryck Till kollega på ett larm så sköter din kollega det helt. Du kan ta tillbaka det när som helst.</li><li><b>Färjor efter tidtabell</b>Färjorna kör sina linjer och väntar inte in utryckningsfordon.</li><li><b>Tydligare skadeplatser</b>Ambulans, polis och räddningstjänst står var för sig, och befälen samlas på en ledningsplats.</li><li><b>Lugnare öar</b>På öar utan bro kommer bara mindre larm.</li><li><b>Färjor</b>Bilar som åker färja står nu på en gul vägfärja.</li><li><b>Satellitbild runt om</b>Kartan utanför dina kommuner är inte längre grå.</li><li><b>Ny huvudmeny</b>Inställningarna finns redan innan passet startar.</li><li><b>Helikoptern landar där du vill</b>Besättningen säger till om platsen är olämplig.</li><li><b>Fler ambulanser vid behov</b>Ambulansen på plats begär hjälp när det finns fler skadade eller läget blir sämre.</li><li><b>Inga nya larm</b>En larmtakt för dig som vill avsluta det som pågår i lugn och ro.</li><li><b>Volvo Cars Torslanda</b>Larmen sker i rätt del av fabriken.</li></ul></div>`;
+      h+=`<div class="smcol">${back}<h2 class="pt">Nytt i spelet</h2><ul class="newsl"><li><b>Bränder</b>Räddningstjänsten ställer sig i grupper på vägarna runt branden. Stegbil och transportfordon står alltid med en bil som har vatten.</li><li><b>Schemat</b>Nytt upplägg: se vad som pågår, vad det betyder för dig och vad som kommer härnäst. Du kan få en påminnelse innan.</li><li><b>Landvetter</b>Flygplanslarm sker vid gaterna och nås från vägen under dem. Polisen Landvetter har fått IGV och 17 insatsutbildade gränspolisenheter.</li><li><b>Larm på militära anläggningar</b>17 nya larm på F7 Såtenäs, garnisoner, skjutfält och övningsfält i länen.</li><li><b>Lämna över till kollega</b>Tryck Till kollega på ett larm så sköter din kollega det helt. Du kan ta tillbaka det när som helst.</li><li><b>Färjor efter tidtabell</b>Färjorna kör sina linjer och väntar inte in utryckningsfordon.</li><li><b>Tydligare skadeplatser</b>Ambulans, polis och räddningstjänst står var för sig, och befälen samlas på en ledningsplats.</li><li><b>Lugnare öar</b>På öar utan bro kommer bara mindre larm.</li><li><b>Färjor</b>Bilar som åker färja står nu på en gul vägfärja.</li><li><b>Satellitbild runt om</b>Kartan utanför dina kommuner är inte längre grå.</li><li><b>Ny huvudmeny</b>Inställningarna finns redan innan passet startar.</li><li><b>Helikoptern landar där du vill</b>Besättningen säger till om platsen är olämplig.</li><li><b>Fler ambulanser vid behov</b>Ambulansen på plats begär hjälp när det finns fler skadade eller läget blir sämre.</li><li><b>Inga nya larm</b>En larmtakt för dig som vill avsluta det som pågår i lugn och ro.</li><li><b>Volvo Cars Torslanda</b>Larmen sker i rätt del av fabriken.</li></ul></div>`;
     }else{
       const car=step==='career',c=career(),un=unlocked(),room=allowed()-un.length,L=[...sel].map(K).filter(Boolean),ok=L.length>0&&L.every(k=>PLAY[k.id])&&(car?L.length===1:connected(sel));
       h+=`<div class="smcol">${back}<h2 class="pt">${car?'Karriär':'Frispel'}</h2><p class="sub">${car?`Grad <b>${esc(LEVELS[Math.min(c.lvl,LEVELS.length-1)])}</b>, ${un.length} av ${allowed()} kommuner upplåsta. ${un.length?(room>0?'Välj en upplåst kommun eller lås upp en granne.':'Välj en upplåst kommun.'):'Välj din första kommun på kartan.'}`:'Klicka på kartan och välj de kommuner du vill ansvara för. De måste gränsa mot varandra.'}</p>
@@ -3198,7 +3208,7 @@ function schedItems(){const I=[],add=(cat,org,title,detail,from,to,open)=>{if(or
   for(const ex of G.ex||[]){const U=G.vehicles.filter(v=>v.exer===ex.id).map(v=>v.name);add(ex.tk?'trafik':'ovn',ex.org,`${ex.kind}`,`${ex.name}${U.length?' · '+U.join(', '):''}`,ex.start||G.t,ex.until)}
   if(G.exNext&&G.exNext>G.t&&G.exPlan)add('ovn',G.exPlan.org,'Planerad övning: '+G.exPlan.kd[0],exPlanTxt(G.exPlan),G.exNext,G.exNext+2*3600);
   for(const z of G.zones||[]){if(z.until)add('trafik',null,z.name,z.f>=100?'Avstängd för trafik':'Kö och trängsel',z.start||G.t,z.until)}
-  if(G.brNext&&G.brNext>G.t){const h=((G.t0+G.brNext)%86400)/3600;if(h>=6&&h<22)add('trafik',null,'Hisingsbron öppnas (prognos)','Broöppning för fartyg, ca 10–15 min',G.brNext,G.brNext+15*60)}
+  if(G.brNext&&G.brNext>G.t&&BRIDGE&&BRIDGE.length){const h=((G.t0+G.brNext)%86400)/3600;if(h>=6&&h<22)add('trafik',null,'Hisingsbron öppnas (prognos)','Broöppning för fartyg, ca 10–15 min',G.brNext,G.brNext+15*60)}
   for(const z of G.incidents.filter(i=>i.k==='standby'&&i.until))add('bered',null,z.addr,'Brytpunkt',z.created,z.until);
   for(const h of [7,19]){const t=nextAt(h);add('pers','amb',`Skiftbyte ${h===7?'dagpass':'nattpass'}`,'Ambulanserna kan larmas men kommer iväg någon minut senare under överlämningen',t,t+15*60)}
   {const t7=nextAt(7)-86400,t19=nextAt(19);const dag=G.vehicles.filter(v=>DAYV.has(v.orig||v.name)).map(v=>v.name);if(dag.length){const f=hourF()>=7&&hourF()<19?t7:nextAt(7),to=f+12*3600;add('pers','amb','Dagbilar i tjänst',dag.join(', ')+' · bemannade 07–19',f,to)}}
@@ -3210,7 +3220,13 @@ function schedItems(){const I=[],add=(cat,org,title,detail,from,to,open)=>{if(or
 const crewDay=()=>Math.floor((G.t0+G.t-7*3600)/86400);
 const crewInit=p=>p.first.slice(0,2)+p.last[0].toLowerCase();
 const DUBH=new Set(['2 51-7130','2 54-2030','2 54-8030']);
-function crewKind(v){if(orgOf(v.type)!=='fire'||!['FIRE','LADDER','TANK','TRANS','RIL'].includes(v.type)||v.type==='RIL')return null;const d=String(v.orig||v.name).slice(-2);return d==='10'?'sl':d==='30'||d==='40'?'buf':d==='70'?'r70':null}
+function crewOld(v){if(orgOf(v.type)!=='fire'||!['FIRE','LADDER','TANK','TRANS','RIL'].includes(v.type)||v.type==='RIL')return null;const d=String(v.orig||v.name).slice(-2);return d==='10'?'sl':d==='30'||d==='40'?'buf':d==='70'?'r70':null}
+// led = befäl, bm1–bm3 = bara brandmän, sl3 = styrkeledare och två brandmän, ut = bemannas av stationen när den larmas
+function crewKind(v){if(orgOf(v.type)!=='fire')return null;const n=String(v.orig||v.name),l=v.label||'';if(n==='2 51-6370'||/yträddning|sjukvårdsfordon/i.test(l))return 'bm2';const o=crewOld(v);if(o)return o;if(v.res||/reserv/i.test(l)||v.type==='BOAT')return null;
+  if(v.type==='CMD')return /FIP|IVPA/.test(l)?'bm1':'led';
+  return {RIL:'led',DIVE:'bm3',DEPA:'bm2',ROBOT:'bm2',CBRN:'bm2',FBOAT:'bm2',UAS:'bm1',FIRE:'sl3',LADDER:'bm1',TANK:'bm1',TRANS:'ut'}[v.type]||null}
+const ledT=v=>{const l=v.label||'';return /vakthavande räddningschef/i.test(l)?'Vakthavande räddningschef':/räddningschef i beredskap/i.test(l)?'Räddningschef i beredskap':/vakthavande befäl/i.test(l)?'Vakthavande befäl':v.type==='RIL'?'Räddningsinsatsledare':'Insatsledare'};
+const isL=m=>m.role==='SL'||m.role==='LED',mTit=m=>m.role==='LED'?m.t:'Styrkeledare';
 const ROS=new Map();
 function roster(key,n){let r=ROS.get(key);if(r&&r.length>=n)return r;const R=prng(hseed('ros|'+key));r=[];const used=new Set();
   for(let i=0;i<n;i++){const sex=R()<.84?'M':'K',first=RND2(R,sex==='M'?FNM:FNF),last=RND2(R,LNM);let h;do h=1+Math.floor(R()*999);while(used.has(h));used.add(h);r.push({first,last,hel:h,lead:i%5===0})}
@@ -3223,25 +3239,26 @@ const liaHere=()=>{const h=((G.t0+G.t)/3600)%24;return h>=7.5&&h<16.5};
 const CRW=new Map();
 function stCrews(st,d){const key=st.id+':'+d;let M=CRW.get(key);if(M)return M;M=new Map();CRW.set(key,M);if(CRW.size>400)CRW.clear();
   const vs=G.vehicles.filter(v=>v.st===st.id&&crewKind(v)).sort((a,b)=>String(a.orig||a.name).localeCompare(String(b.orig||b.name)));if(!vs.length)return M;
-  const hel=stHel(st),big=vs.length>=5,R=prng(hseed('crew|'+st.id+'|'+d));
+  const hel=stHel(st),big=vs.filter(crewOld).length>=5,R=prng(hseed('crew|'+st.id+'|'+d));
   const ros=roster(st.orig||st.name,Math.max(12,vs.length*(hel?9:6)));const pool=ros.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   const take=lead=>{let i=pool.findIndex(p=>!!p.lead===lead);if(i<0)i=0;return pool.splice(i,1)[0]};
   for(const v of vs){const k=crewKind(v),part=PARTV.has(v.orig||v.name),L=[];
-    if(k==='sl'){const sl=take(true);if(sl)L.push({p:sl,role:'SL'});const n=(part&&R()<.4?4:5)-1;for(let i=0;i<n;i++){const p=take(false);if(p)L.push({p,role:'BM'})}}
-    else{const n=k==='r70'?1:big&&R()<.35?2:1;for(let i=0;i<n;i++){const p=take(false);if(p)L.push({p,role:'BM'})}}
+    if(k==='led'){const r4=roster('befäl|'+(v.orig||v.name),4);L.push({p:r4[(d+hseed(v.orig||v.name))%4],role:'LED',t:ledT(v)})}
+    else if(k==='sl'||k==='sl3'){const sl=take(true);if(sl)L.push({p:sl,role:'SL'});const n=k==='sl3'?2:(part&&R()<.4?4:5)-1;for(let i=0;i<n;i++){const p=take(false);if(p)L.push({p,role:'BM'})}}
+    else{const n=/^bm/.test(k)?+k[2]:k==='r70'||k==='ut'?1:big&&R()<.35?2:1;for(let i=0;i<n;i++){const p=take(false);if(p)L.push({p,role:'BM'})}}
     M.set(v.id,L)}
   // LIA-elever åker med x70, höjdfordon med dubbelhytt och buffert
   const lia=liaOf(st,d);if(lia){const seats=[];for(const v of vs){const k=crewKind(v),c=M.get(v.id).length;const cap=k==='r70'?5:DUBH.has(v.orig||v.name)?5:k==='buf'?2:0;for(let i=c;i<cap;i++)seats.push(v)}
     seats.sort((a,b)=>(crewKind(a)==='r70'?0:DUBH.has(a.orig||a.name)?1:2)-(crewKind(b)==='r70'?0:DUBH.has(b.orig||b.name)?1:2));lia.forEach((p,i)=>{const v=seats[i];if(v)M.get(v.id).push({p,role:'LIA'})})}
   return M}
-function crewOf(v){const k=crewKind(v);if(!k||!G)return null;const st=stById(v.st);if(!st)return null;if(k==='r70'&&atBase(v))return null;const L=stCrews(st,crewDay()).get(v.id)||[];return L.filter(m=>m.role!=='LIA'||liaHere())}
+function crewOf(v){const k=crewKind(v);if(!k||!G)return null;const st=stById(v.st);if(!st)return null;if((k==='r70'||k==='ut')&&atBase(v))return null;const L=stCrews(st,crewDay()).get(v.id)||[];return L.filter(m=>m.role!=='LIA'||liaHere())}
 const aspIGV=v=>v.type==='POL'&&!v.civ&&!isGV(v)&&!/civil|insatsutbildad|kommunpolis|gräns/i.test(v.label||'');
 function aspOf(v,d){if(!aspIGV(v))return null;d=d===undefined?crewDay():d;const R=prng(hseed('asp|'+(v.orig||v.name)+'|'+d));if(R()>.07)return null;
   const late=R()<.45,a1=RND2(R,FNF.concat(FNM))+' '+RND2(R,LNM),a2=RND2(R,FNM.concat(FNF))+' '+RND2(R,LNM),boss=RND2(R,FNM.concat(FNF))+' '+RND2(R,LNM);
   return late?{t:'Bedömning: polisinspektör och två aspiranter',who:[boss+' (polisinspektör)',a1+' (aspirant)',a2+' (aspirant)']}:{t:'Tre poliser, varav en aspirant',who:[boss,RND2(R,FNM)+' '+RND2(R,LNM),a1+' (aspirant)']}}
-function crewHTML(v){const c=crewOf(v);if(c&&c.length){const it=c.map(m=>m.role==='SL'?`<b title="Styrkeledare ${esc(m.p.first+' '+m.p.last)}">${esc(crewInit(m.p))}</b>`:m.role==='LIA'?'<i class="lia" title="LIA-elev">LIA</i>':`<span title="${esc(m.p.first+' '+m.p.last)}">${m.p.hel}</span>`).join('');return `<div class="crew" title="Besättning">${it}</div>`}
+function crewHTML(v){const c=crewOf(v);if(c&&c.length){const it=c.map(m=>isL(m)?`<b title="${mTit(m)} ${esc(m.p.first+' '+m.p.last)}">${esc(crewInit(m.p))}</b>`:m.role==='LIA'?'<i class="lia" title="LIA-elev">LIA</i>':`<span title="${esc(m.p.first+' '+m.p.last)}">${m.p.hel}</span>`).join('');return `<div class="crew" title="Besättning">${it}</div>`}
   const a=aspOf(v);if(a)return `<div class="crew" title="${esc(a.who.join(', '))}"><i class="lia">Aspirant</i><span>${esc(a.t)}</span></div>`;return ''}
-function crewVI(v){const c=crewOf(v);if(c&&c.length)return `<div class="vir"><span>Besättning</span><b>${c.map(m=>m.role==='SL'?esc(crewInit(m.p))+' (styrkeledare)':m.role==='LIA'?'LIA':esc(String(m.p.hel))).join(', ')}</b></div>`;
+function crewVI(v){const c=crewOf(v);if(c&&c.length)return `<div class="vir"><span>Besättning</span><b>${c.map(m=>isL(m)?esc(crewInit(m.p))+' ('+mTit(m).toLowerCase()+')':m.role==='LIA'?'LIA':esc(String(m.p.hel))).join(', ')}</b></div>`;
   const a=aspOf(v);if(a)return `<div class="vir"><span>Besättning</span><b>${esc(a.who.join(', '))}</b></div>`;return ''}
 {const o=schedItems;schedItems=function(){const I=o.apply(this,arguments);try{const d0=crewDay();
   for(const d of [d0,d0+1]){const ds=d*86400+7*3600-G.t0;
@@ -3541,7 +3558,7 @@ function departTick(){for(const v of G.vehicles){if(v.status===4&&v._ps===1&&v._
 const rpR=inc=>{inc._rs=(inc._rs||hseed('rp'+inc.id))+1;return prng(inc._rs)()};
 const rpPick=(inc,a)=>a[Math.floor(rpR(inc)*a.length)];
 const rpStN=v=>{const st=stById(v.st);return st?st.name.replace(/^Ambulans /,'').replace(/ ?(brandstation|ambulansstation|räddningsstation)/i,'').replace(/ \(.*\)$/,'').replace(/s$/,m=>/[^s]s$/.test(st.name.replace(/ ?(brandstation).*/i,''))?'':m):''};
-function fireLvl(v){const k={RIL:'Räddningsledare',CMD:'Insatsledare'}[v.type]||'Styrkeledare';let x='';try{const c=crewOf(v);const sl=c&&c.find(m=>m.role==='SL');if(sl)x=' ('+crewInit(sl.p)+')'}catch(_){}return k+' '+rpStN(v)+x}
+function fireLvl(v){const k={RIL:'Räddningsledare',CMD:ledT(v)}[v.type]||'Styrkeledare';let x='';try{const c=crewOf(v);const sl=c&&c.find(isL);if(sl)x=' ('+crewInit(sl.p)+')'}catch(_){}return k+' '+rpStN(v)+x}
 function rpWho(inc,org){const pr={fire:['RIL','CMD','FIRE','LADDER','TANK','TRANS'],amb:['PLE','DOC','AMB','BED','PIV','LVA']}[org];const L=G.vehicles.filter(v=>v.inc===inc.id&&v.status===3&&orgOf(v.type)===org&&!VEH[v.type].fly);L.sort((a,b)=>{const ia=pr.indexOf(a.type),ib=pr.indexOf(b.type);return (ia<0?99:ia)-(ib<0?99:ib)});return L[0]||null}
 const rpKind=inc=>{const t=rpTxt(inc),c=INCCAT[inc.k];if(c==='tree'&&/träd över|stormfäll|nedfall|träd har fallit|ledning/.test(t))return 'treeroad';if(c==='fire'&&/lägenhet|flerbostad|trapphus|balkong|höghus/.test(t))return 'apt';return c};
 const rpTxt=inc=>(INCK[inc.k].name+' '+(inc.call||'')+' '+(inc.note||'')+' '+(inc.notes||[]).map(n=>n[2]).join(' ')).toLowerCase();
@@ -3903,31 +3920,79 @@ function exDet(ex){const U=G.vehicles.filter(v=>v.exer===ex.id),on=U.filter(v=>v
     I.push({cat:'demo',title:`Demonstration: ${d.theme}`,detail:`${d.place} · ca ${d.n} deltagare · tillstånd beviljat · SPT ${spt}/${d.need}${d.counter?' · motdemonstration':''}`,from:d.from,to:d.to,xy:[d.x,d.y],demo:d.id})}
   I.sort((a,b)=>a.from-b.from)}catch(e){console.warn(e)}return I}}
 function schedDet(i){if(i.ex){const ex=(G.ex||[]).find(e=>e.id===i.ex);if(ex)return exDet(ex)}if(i.demo){const d=(G.demos||[]).find(x=>x.id===i.demo);if(d){const inc=d.inc&&incById(d.inc),U=inc?G.vehicles.filter(v=>v.inc===inc.id):[];return `<div class="isd">Tema: ${esc(d.theme)} · Plats: ${esc(d.place)} · Förväntat antal: ca ${d.n} · Behov: ${d.need} SPT-enhet${d.need>1?'er':''}${d.n>=1000?' och polisinsatschef':''}</div><div class="isd">${U.length?U.map(v=>v.name+' <span class="muted">'+esc(vlabel(v))+'</span>').join('<br>'):'Inga enheter larmade ännu'}</div>`}}return `<div class="isd">${esc(i.detail)}</div>`}
-schedPage=function(){const all=schedItems(),F=UI.sfilt||null,T0=G.t-2*3600,T1=G.t+14*3600,span=T1-T0,pct=t=>Math.max(0,Math.min(100,(t-T0)/span*100));
+SCAT.liv=['På stationen','sky'];
+const skey=i=>i.cat+'|'+i.title+(i.from>G.t?'|'+Math.round(i.from):'');
+// stationsliv: småsaker som händer på stationerna, med resultat efteråt. Påverkar inte larmen.
+const LIV={fire:[
+  [9.5,1,'Förskoleklass på besök','Barnen får prova hjälm och spruta vatten',R=>`${8+Math.floor(R()*14)} barn på besök. Alla ville sitta i släckbilen.`],
+  [13,1.5,'Rökdykartest på rullbandet','Årligt test med full utrustning',R=>R()<.85?'Alla godkända, men trappmaskinen fick skäll.':'En får göra om testet nästa vecka.'],
+  [17.5,1,'Kockduell i stationsköket','Två lag, en timme och en hemlig råvara',R=>`Lag ${R()<.5?'Slang':'Stege'} vann med ${RND2(R,['räkpasta','köttbullar','en vegetarisk lasagne','fiskgryta'])}.`],
+  [15,1,'Innebandy mot polisen','Prestigematch i gymnastiksalen',R=>{const a=3+Math.floor(R()*6),b=3+Math.floor(R()*6);return a===b?`Oavgjort ${a}–${b}. Returmatch utlovas.`:`Räddningstjänsten ${a>b?'vann':'förlorade'} med ${a}–${b}.`}],
+  [10,2,'Brandutbildning för ett företag','Handbrandsläckare och utrymning',R=>`${10+Math.floor(R()*15)} personer kan nu släcka en brinnande papperskorg.`],
+  [8,1.5,'Kontroll av slang och motorsprutor','Veckans genomgång av utrustningen',R=>R()<.7?'Allt fungerar.':'En läckande slang byttes ut.']],
+ amb:[
+  [10,1.5,'HLR-kurs för en skolklass','Hjärt-lungräddning och hjärtstartare',R=>`${18+Math.floor(R()*12)} elever kan nu HLR.`],
+  [13.5,1,'Träning: hjärtstopp i trångt badrum','Övning med docka på stationen',R=>`Första stöten efter ${70+Math.floor(R()*60)} sekunder.`],
+  [15,.75,'Genomgång av läkemedelsväskan','Datum och antal kontrolleras',R=>R()<.6?'Inget saknades.':'Två ampuller hade gått ut och byttes.'],
+  [20,.75,'Fikaduell på nattskiftet','Skiftets bästa kaka utses',R=>`${RND2(R,['Kladdkakan','Kanelbullen','Chokladbollen','Morotskakan'])} vann.`]],
+ pol:[
+  [9,1,'Polisen i klassrummet','Frågestund med årskurs 5',R=>`Vanligaste frågan: ${RND2(R,['Hur fort kör polisbilen?','Får man prova handbojorna?','Har du jagat någon tjuv?'])}`],
+  [11,2,'Kaffe med en polis','Öppet samtal på torget',R=>`${20+Math.floor(R()*50)} personer stannade och pratade, mest om ${RND2(R,['mopeder','trafiken vid skolan','cykelstölder','klotter'])}.`],
+  [14,1.5,'Cykelmärkning','Gratis märkning utanför stationen',R=>`${15+Math.floor(R()*40)} cyklar märktes.${R()<.25?' En visade sig vara stulen.':''}`],
+  [16,1,'Hundträning','Spår och lydnad på stationens gård',R=>R()<.6?'Alla hundar hittade föremålet.':'En hund hittade figurantens smörgås först.']]};
+function livItems(){const L=[],d0=Math.floor((G.t0+G.t)/86400);for(const d of [d0,d0+1])for(const org of mode().org){const T=LIV[org];if(!T)continue;const S=G.stations.filter(s=>s.type===org&&!s.off&&!stOut(s)&&G.vehicles.some(v=>v.st===s.id&&!v.res)&&(org!=='fire'||stHel(s)));if(!S.length)continue;
+  const R=prng(hseed('liv|'+org+'|'+d)),P=T.slice(),n=Math.min(P.length,S.length>6?3:2);for(let k=0;k<n;k++){const [h,len,t,det,res]=P.splice(Math.floor(R()*P.length),1)[0],H=t==='Hundträning'?S.filter(s=>G.vehicles.some(v=>v.st===s.id&&v.type==='DOG')):S,st=H[Math.floor(R()*H.length)];if(!st)continue;const from=d*86400+h*3600+Math.floor(R()*4)*900-G.t0;L.push({cat:'liv',title:t,detail:st.name.replace(/ \(.*\)$/,'')+' · '+det,from,to:from+len*3600,res:res(R),xy:[NX[st.node],NY[st.node]]})}}
+  return L}
+{const o=schedItems;schedItems=function(){const I=o.apply(this,arguments);try{I.push(...livItems());if(mode().org.includes('pol'))for(const v of G.vehicles)if(v.ybc){const f=crewDay()*86400+7*3600-G.t0;I.push({cat:'pers',title:`${v.name} kör civil bil i dag`,detail:vlabel(v)+' · '+stById(v.st).name,from:f,to:f+86400})}I.sort((a,b)=>a.from-b.from)}catch(e){console.warn(e)}return I}}
+// vad en händelse betyder för den som larmar
+function schedMean(i){const t=i.title,d=i.detail||'';if(i.ex||i.cat==='ovn')return 'Fordonen går att larma, men de behöver några minuter för att packa ihop.';
+  if(i.cat==='verk')return /ersätts av|fordonspoolen/.test(d)?'En annan bil ersätter, så stationen är fortfarande bemannad.':'Fordonet går inte att larma förrän det är klart.';
+  if(i.cat==='res')return 'Reservbilen larmas som vanligt.';if(i.cat==='ev')return 'Räkna med fler larm och trängre vägar i området.';
+  if(i.cat==='demo'){const q=(G.demos||[]).find(x=>x.id===i.demo);return `Larmet kommer en halvtimme innan. Håll ${q?q.need:1} SPT-enhet${q&&q.need>1?'er':''} ledig${q&&q.need>1?'a':''}.`}
+  if(i.cat==='trafik')return /bron öppnas/i.test(t)?'Fordon kan bli stående på fel sida av älven.':/Avstängd/.test(d)?'Utryckningen får ta en annan väg.':'Utryckningen tar längre tid här.';
+  if(i.cat==='pers')return /obemannad/.test(t)?'Går inte att larma under tiden.':/person kort/.test(t)?'Går att larma, men med en person mindre.':/Skiftbyte/.test(t)?'Ambulanserna kommer iväg någon minut senare.':/Dagbilar/.test(t)?'De här ambulanserna är obemannade på natten.':/civil/.test(t)?'Larmas som vanligt.':'Påverkar inte larmen.';
+  if(i.cat==='bered')return /i beredskap/.test(t)?'Enheten larmas härifrån i stället för från sin station.':'Enheter kan vara upptagna på platsen.';
+  if(i.cat==='vader')return /Säve/.test(t)?'Polishelikoptern finns nära under tiden.':'Avgör om ambulanshelikoptern får flyga.';return 'Enheterna går att larma hela tiden.'}
+const sIn=t=>{const m=Math.max(0,Math.round((t-G.t)/60));return m<1?'nu':m<60?m+' min':m<600?Math.floor(m/60)+' h'+(m%60>=5?' '+m%60+' min':''):Math.round(m/60)+' h'};
+function sremSet(k){const R=G.srem=G.srem||{};if(R[k]){delete R[k];return}const i=schedItems().find(i=>skey(i)===k);if(!i)return;R[k]={t:Math.max(G.t,i.from-600),f:i.from,n:i.title}}
+function sremTick(){if(!G||!G.srem)return;for(const k in G.srem){const r=G.srem[k];if(G.t<r.t)continue;delete G.srem[k];log(`Larmcentralen: Påminnelse – ${r.n} börjar kl. ${tod(r.f)}.`);flash(`Påminnelse: ${r.n} kl. ${tod(r.f)}`);tone('rakel');intraDirty=true}}
+schedPage=function(){const all=schedItems(),F=UI.sfilt||null,T0=G.t-2*3600,T1=G.t+14*3600,span=T1-T0,pct=t=>Math.max(0,Math.min(100,(t-T0)/span*100)),key=skey;
   const I=F?all.filter(i=>i.cat===F):all;const hrs=[];{let t=Math.ceil((G.t0+T0)/3600)*3600-G.t0;for(;t<=T1;t+=3600)hrs.push(t)}
-  const vis=I.filter(i=>i.to>T0&&i.from<T1),now=I.filter(i=>i.from<=G.t&&i.to>G.t),next=I.filter(i=>i.from>G.t).slice(0,30);
+  const vis=I.filter(i=>i.to>T0&&i.from<T1),now=I.filter(i=>i.from<=G.t&&i.to>G.t),next=I.filter(i=>i.from>G.t),cat=i=>SCAT[i.cat]||['Övrigt','grey'];
   const cnt={};for(const i of all.filter(i=>i.to>G.t&&i.from<T1))cnt[i.cat]=(cnt[i.cat]||0)+1;
   const chips=`<div class="ischips"><button class="ischip${F?'':' on'}" data-sfilt="">Allt <b>${all.filter(i=>i.to>G.t&&i.from<T1).length}</b></button>${Object.entries(SCAT).filter(([k])=>cnt[k]).map(([k,[n,c]])=>`<button class="ischip ${c}${F===k?' on':''}" data-sfilt="${k}">${n} <b>${cnt[k]}</b></button>`).join('')}</div>`;
-  const nxt=all.find(i=>i.from>G.t);const hero=`<div class="ishero"><div><span>Pågår nu</span><b>${all.filter(i=>i.from<=G.t&&i.to>G.t).length}</b></div><div><span>Kommande 14 h</span><b>${all.filter(i=>i.from>G.t&&i.from<T1).length}</b></div><div class="wide"><span>Nästa</span><b>${nxt?tod(nxt.from)+' – '+esc(nxt.title):'Inget planerat'}</b></div></div>`;
-  const key=i=>i.cat+'|'+i.title+'|'+Math.round(i.from);
+  // kort genomgång: det viktigaste först
+  const h=hourF(),aNow=all.filter(i=>i.from<=G.t&&i.to>G.t),off=aNow.filter(i=>/går inte att larma/i.test(schedMean(i))).length,W={demo:6,ev:5,trafik:4,ovn:3,bered:3,pers:1,vader:1,verk:1,res:0,liv:1},soon=all.filter(i=>i.from>G.t&&i.from<G.t+6*3600).sort((a,b)=>(W[b.cat]||0)-(W[a.cat]||0)||a.from-b.from),big=soon.filter(i=>W[i.cat]>=3).slice(0,2),nx=all.find(i=>i.from>G.t),B=[];
+  B.push(off?`${off} fordon går inte att larma just nu.`:'Alla fordon i schemat går att larma.');if(nx)B.push(`Härnäst: ${esc(nx.title)} om ${sIn(nx.from)}.`);
+  for(const i of big)if(i!==nx)B.push(`Håll koll på ${esc(i.title)} kl. ${tod(i.from)}. ${schedMean(i)}`);
+  const brief=`<div class="sbrief"><b class="t">${h<5?'God natt':h<10?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt'}! Klockan är ${tod(G.t)}.</b><ul>${B.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   const gantt=`<div class="igantt"><div class="igrow ighead"><div class="iglab"></div><div class="igtrack">${hrs.map(t=>`<span class="igtick" style="left:${pct(t)}%">${tod(t).slice(0,2)}</span>`).join('')}<span class="ignow" style="left:${pct(G.t)}%"></span></div></div>
     ${vis.map(i=>{const [n,c]=SCAT[i.cat]||['Övrigt','grey'];return `<div class="igrow iclick" data-sdet="${esc(key(i))}"><div class="iglab" title="${esc(i.detail)}"><b>${esc(i.title)}</b><small>${n}</small></div><div class="igtrack">${hrs.map(t=>`<span class="igline" style="left:${pct(t)}%"></span>`).join('')}<span class="ignow" style="left:${pct(G.t)}%"></span><span class="igbar ${c}${i.open?' open':''}" style="left:${pct(i.from)}%;width:${Math.max(.8,pct(i.to)-pct(i.from))}%" title="${tod(i.from)}–${i.open?'tills vidare':tod(i.to)} · ${esc(i.detail)}"></span></div></div>${UI.sdet===key(i)?`<div class="isdbox">${schedDet(i)}${i.xy?`<button class="ibtn sm" data-sxy="${Math.round(i.xy[0])},${Math.round(i.xy[1])}">Visa på kartan</button>`:''}</div>`:''}`}).join('')}</div>`;
-  const row=i=>{const [n,c]=SCAT[i.cat]||['Övrigt','grey'],k=key(i);return `<tr class="iclick" data-sdet="${esc(k)}"><td class="mono">${tod(i.from)}–${i.open?'…':tod(i.to)}</td><td>${badge(n,c==='purple'||c==='teal'||c==='sky'?'blue':c)}</td><td><b>${esc(i.title)}</b><div class="muted">${esc(i.detail)}</div>${UI.sdet===k?`<div class="isdbox">${schedDet(i)}${i.xy?`<button class="ibtn sm" data-sxy="${Math.round(i.xy[0])},${Math.round(i.xy[1])}">Visa på kartan</button>`:''}</div>`:''}</td></tr>`};
-  return `<p class="ihint">Planerat och pågående för ${mode().n}. Klicka på en rad för detaljer – övningar visar fordon och personal, trafikkontroller hur många som stoppats och demonstrationer förväntat antal deltagare.</p>${hero}${chips}
-  <div class="icard">${vis.length?gantt:'<div class="iempty">Inget planerat just nu.</div>'}</div>
-  <h4 class="isec">Pågår nu (${now.length})</h4>${now.length?`<table class="itbl"><tr><th>Tid</th><th>Typ</th><th>Vad</th></tr>${now.map(row).join('')}</table>`:'<div class="iempty">Inget pågår just nu.</div>'}
-  <h4 class="isec">Kommande</h4>${next.length?`<table class="itbl"><tr><th>Tid</th><th>Typ</th><th>Vad</th></tr>${next.map(row).join('')}</table>`:'<div class="iempty">Inget planerat framåt.</div>'}`};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sfilt],[data-sdet],[data-sxy]');if(!t||!G)return;
+  const more=i=>UI.sdet===key(i)?`<div class="isdbox">${schedDet(i)}${i.xy?`<button class="ibtn sm" data-sxy="${Math.round(i.xy[0])},${Math.round(i.xy[1])}">Visa på kartan</button>`:''}</div>`:'';
+  // många av samma sort fälls ihop tills man väljer den sorten
+  const cut=(L,n)=>{if(F)return[L,''];const c={},o=[],x={};for(const i of L){c[i.cat]=(c[i.cat]||0)+1;if(c[i.cat]<=n||UI.sdet===key(i))o.push(i);else x[i.cat]=(x[i.cat]||0)+1}return[o,Object.entries(x).map(([k,m])=>`<button class="ischip" data-sfilt="${k}">+ ${m} till under ${SCAT[k][0]}</button>`).join(' ')]};
+  const [nL,nX]=cut(now,3),[kL,kX]=cut(next.slice(0,80),4);
+  const card=i=>{const [n,c]=cat(i),p=Math.max(2,Math.min(100,(G.t-i.from)/Math.max(1,i.to-i.from)*100));return `<div class="scard scat-${c}" data-sdet="${esc(key(i))}"><div class="top"><span>${n}</span><span>${i.open?'tills vidare':sIn(i.to)+' kvar'}</span></div><b>${esc(i.title)}</b><div class="muted">${esc(i.detail)}</div><div class="mean">${schedMean(i)}</div>${i.open?'':`<div class="spro"><i class="${c}" style="width:${p}%"></i></div>`}${more(i)}</div>`};
+  const day=t=>Math.floor((G.t0+t)/86400),grp=i=>i.from<G.t+3600?'Inom en timme':day(i.from)===day(G.t)?'Senare i dag':day(i.from)===day(G.t)+1?'I morgon':'Längre fram';
+  const rem=G.srem||{},row=i=>{const [n,c]=cat(i),k=key(i);return `<div class="srow scat-${c}" data-sdet="${esc(k)}"><div class="when"><b>${tod(i.from)}</b><small>om ${sIn(i.from)}</small></div><div><b>${esc(i.title)}</b><div class="muted">${n} · ${esc(i.detail)} · till ${i.open?'vidare':tod(i.to)}</div><div class="mean">${schedMean(i)}</div>${more(i)}</div><button class="ibtn sm${rem[k]?' on':''}" data-srem="${esc(k)}" title="Du får en påminnelse 10 minuter innan">${rem[k]?'Påminns':'Påminn mig'}</button></div>`};
+  const G4=['Inom en timme','Senare i dag','I morgon','Längre fram'].map(g=>[g,kL.filter(i=>grp(i)===g)]).filter(x=>x[1].length);
+  const done=all.filter(i=>i.res&&i.to<=G.t&&(!F||i.cat===F));
+  return `${brief}${chips}
+  <h4 class="isec">Pågår nu (${now.length})</h4>${nL.length?`<div class="scards">${nL.map(card).join('')}</div>${nX}`:'<div class="iempty">Inget pågår just nu.</div>'}
+  <h4 class="isec">Härnäst</h4>${G4.map(([g,L])=>`<div class="sgrp">${g}</div><div>${L.map(row).join('')}</div>`).join('')||'<div class="iempty">Inget planerat framåt.</div>'}${kX?`<div style="margin-top:8px">${kX}</div>`:''}
+  ${done.length?`<h4 class="isec">Så gick det i dag</h4><div class="scards">${done.map(i=>`<div class="scard scat-${cat(i)[1]}"><div class="top"><span>${tod(i.from)}</span></div><b>${esc(i.title)}</b><div class="muted">${esc(i.detail.split(' · ')[0])}</div><div class="mean">${esc(i.res)}</div></div>`).join('')}</div>`:''}
+  <h4 class="isec">Tidslinje</h4><button class="ibtn sm" data-sgantt>${UI.sgantt?'Dölj tidslinjen':'Visa tidslinjen, 14 timmar framåt'}</button>${UI.sgantt?`<div class="icard">${vis.length?gantt:'<div class="iempty">Inget planerat just nu.</div>'}</div>`:''}`};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sfilt],[data-sdet],[data-sxy],[data-srem],[data-sgantt]');if(!t||!G)return;
   if(t.dataset.sxy!==undefined){const [x,y]=t.dataset.sxy.split(',').map(Number);cam.x=x;cam.y=y;if(cam.z<.35)cam.z=.5;e.stopPropagation();return}
-  if(t.dataset.sfilt!==undefined){UI.sfilt=t.dataset.sfilt||null;UI.sdet=null}else if(t.dataset.sdet!==undefined){UI.sdet=UI.sdet===t.dataset.sdet?null:t.dataset.sdet}try{renderIntra()}catch(_){}},true);
+  if(t.dataset.srem!==undefined){sremSet(t.dataset.srem);e.stopPropagation()}else if(t.dataset.sgantt!==undefined)UI.sgantt=!UI.sgantt;else if(t.dataset.sfilt!==undefined){UI.sfilt=t.dataset.sfilt||null;UI.sdet=null}else if(t.dataset.sdet!==undefined){UI.sdet=UI.sdet===t.dataset.sdet?null:t.dataset.sdet}try{renderIntra()}catch(_){}},true);
 // klick på en övning eller trafikkontroll på kartan öppnar detaljerna i schemat
-{const o=clickMap;clickMap=function(x,y){try{const ex=(G.ex||[]).find(e=>Math.hypot(e.x-x,e.y-y)<45/Math.max(cam.z,.05));if(ex&&!UI.build&&!UI.move&&!UI.sbPlace){const it=schedItems().find(i=>i.ex===ex.id);if(it){UI.sfilt=null;UI.sdet=it.cat+'|'+it.title+'|'+Math.round(it.from)}openIntra('schema');renderIntra();return}}catch(_){}return o.apply(this,arguments)}}
+{const o=clickMap;clickMap=function(x,y){try{const ex=(G.ex||[]).find(e=>Math.hypot(e.x-x,e.y-y)<45/Math.max(cam.z,.05));if(ex&&!UI.build&&!UI.move&&!UI.sbPlace){const it=schedItems().find(i=>i.ex===ex.id);if(it){UI.sfilt=null;UI.sdet=skey(it)}openIntra('schema');renderIntra();return}}catch(_){}return o.apply(this,arguments)}}
 
 // ===================== Ledning på skadeplatsen: räddningsledare, skadeplatschef, sektorer =====================
 const SEKG=['framsidan','baksidan','vänster gavel','höger gavel','vinden','trapphuset'],SEKU=['rökdykning','vattenförsörjning','utvändig släckning','losstagning','sanering','livräddning'];
 function ledTick(){for(const inc of G.incidents){if(inc.rep||inc.falsk||inc.chase||leadOrg(inc)!=='fire')continue;const on=G.vehicles.filter(v=>v.inc===inc.id&&v.status===3&&orgOf(v.type)==='fire'&&!VEH[v.type].fly),F=on.filter(v=>v.type==='FIRE');
     if(F.length<3||inc.led&&inc.led.n>=F.length)continue;if(!inc.osh)continue;const R=prng(hseed('led|'+inc.id+'|'+F.length)),ril=on.find(v=>v.type==='RIL'),cmd=on.filter(v=>v.type==='CMD');
-    const rl=ril||cmd[0]||F[0],nm=v=>{let x=v.name.replace(/^\d /,'');try{const c=crewOf(v),sl=c&&c.find(m=>m.role==='SL');if(sl)x=crewInit(sl.p)+' ('+x+')'}catch(_){}return x};
+    const rl=ril||cmd[0]||F[0],nm=v=>{let x=v.name.replace(/^\d /,'');try{const c=crewOf(v),sl=c&&c.find(isL);if(sl)x=crewInit(sl.p)+' ('+x+')'}catch(_){}return x};
     const geo=/brand|lägenhet|villa|byggnad|industri|lager|skola/i.test(INCK[inc.k].name+' '+(inc.call||''))&&R()<.7,nS=F.length>=6?3:2,L=[];
     for(let i=0;i<nS;i++){const chef=F[i];L.push({nam:'Sektor '+(i+1)+' – '+(geo?SEKG[i]:SEKU[Math.floor(R()*SEKU.length)]),chef:chef.id})}
     const spc=ril&&cmd[0]?cmd[0]:null,stor=F.length>=8&&cmd[1]?cmd[1]:null;
@@ -4134,6 +4199,50 @@ function uplPlan(inc){if(inc.upl)return inc.upl;const nm=(INCK[inc.k].name+' '+(
   // första släckbilen på en väg ställs snett som skydd bakom olyckan
   if(inc.onRoad&&v.type==='FIRE'&&!inc.skydd){inc.skydd=v.id;v.park=[r.park[0],r.park[1],r.park[2]+.35]}
   inc.nAt=(inc.nAt||0)+1;v.exitPts=exitPath(inc);dryPark(v,inc)}}
+// ===================== Bränder: grupper på vägarna runt om =====================
+const fsOn=inc=>!!inc&&!inc.onRoad&&!inc.chase&&inc.e>=0&&!!INCK[inc.k]&&!/^(lvt|mil_)/.test(inc.k)&&(INCCAT[inc.k]==='fire'||INCCAT[inc.k]==='tree')&&/brand|brinn|rök|eld|lågor|explo|automat/i.test(INCK[inc.k].name+' '+(inc.call||''));
+const fsWild=inc=>INCCAT[inc.k]==='tree';
+const hasW=v=>v.type==='FIRE'||v.type==='TANK'&&(!isLV(v)||/^VATTEN/.test(v.cont||''));
+const fsCar=v=>orgOf(v.type)==='fire'&&!VEH[v.type].fly&&!VEH[v.type].boat&&v.type!=='BOAT';
+const FSM=new WeakMap();
+// vägpunkter åt olika håll runt branden som går att nå från larmadressen; sida 0 är larmadressen
+function fsSides(inc){let F=FSM.get(inc);if(F&&F.n===inc.node&&F.g===EA)return F;const wild=fsWild(inc),mx=wild?1500:650,rm=wild?burnR(inc)+260:90,D=new Map([[inc.node,0]]),P=new Map(),Q=[[0,inc.node]],E=new Set(),S=[inc];
+  while(Q.length){let b=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[b][0])b=i;const [d,n]=Q.splice(b,1)[0];if(d>D.get(n))continue;
+    for(let k=deg[n];k<deg[n+1];k++){const e=ADJ[k],c=ECL[e];if(c%10===0||c>=20)continue;const m=EA[e]===n?EB[e]:EA[e];let l=0,p=[NX[n],NY[n]];for(const q of edgePts(e,n)){l+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}E.add(e);
+      if(d+l<=mx&&(!D.has(m)||d+l<D.get(m))){D.set(m,d+l);P.set(m,[n,e]);Q.push([d+l,m])}}}
+  const C=[];for(const e of E){let p=[NX[EA[e]],NY[EA[e]]];for(const q of edgePts(e,EA[e])){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(l/8));for(let i=0;i<n;i++){const x=p[0]+(q[0]-p[0])*i/n,y=p[1]+(q[1]-p[1])*i/n,d=Math.hypot(x-inc.bx,y-inc.by);if(d<=rm&&d>5)C.push([d,x,y,e])}p=q}}
+  C.sort((a,b)=>a[0]-b[0]);const A=[[Math.atan2(inc.py-inc.by,inc.px-inc.bx),inc.px,inc.py]];
+  for(const [d,x,y,e] of C){if(S.length>3)break;const a=Math.atan2(y-inc.by,x-inc.bx);if(A.some(q=>Math.abs(Math.atan2(Math.sin(a-q[0]),Math.cos(a-q[0])))<.95||Math.hypot(q[1]-x,q[2]-y)<32)||waterAt(x,y))continue;
+    const g=projEdge(e,x,y);if(!D.has(g.node)){const o=EA[e]===g.node?EB[e]:EA[e];if(!D.has(o))continue;g.pp=edgePts(e,o).slice(0,-1).filter(q=>Math.hypot(q[0]-NX[o],q[1]-NY[o])<Math.hypot(g.px-NX[o],g.py-NY[o])).concat([[g.px,g.py]]);g.node=o}
+    A.push([a,x,y]);S.push(g)}
+  F={n:inc.node,g:EA,S,P};FSM.set(inc,F);return F}
+function fsPath(inc,k){const F=fsSides(inc),g=F.S[k];if(!g||!k)return[];const L=[];let n=g.node,u=0;while(n!==inc.node&&u++<400){const p=F.P.get(n);if(!p)return[];L.unshift([p[0],p[1],n]);n=p[0]}
+  const out=exitPath(inc);for(const [a,e,b] of L){const pts=edgePts(e,a);pts.forEach((p,i)=>out.push([p[0],p[1],i===pts.length-1?b:-1,.8,0,-1,e]))}for(const p of g.pp)out.push([p[0],p[1],-1,.6]);return out}
+// första bilen med vatten till larmadressen, nästa till en ledig sida; övriga ansluter till en sida som har vatten
+function fsPick(v,inc){const n=fsSides(inc).S.length;if(n<2||isKem(v)||isLed(v))return 0;const on=G.vehicles.filter(u=>u!==v&&u.inc===inc.id&&u.fsi===inc.id&&(u.status===2||u.status===3)&&!isLed(u)),K=[...Array(n).keys()],at=k=>on.filter(u=>u.fs===k),w=k=>at(k).filter(hasW).length;
+  if(hasW(v)){const dry=K.find(k=>at(k).length&&!w(k));if(dry!==undefined)return dry;const e=K.find(k=>!at(k).length);return e!==undefined?e:K.sort((a,b)=>w(a)-w(b)||at(a).length-at(b).length||a-b)[0]}
+  const W=K.filter(k=>w(k));if(!W.length)return 0;const same=k=>at(k).filter(u=>u.type===v.type).length;return W.sort((a,b)=>same(a)-same(b)||(v.type==='LADDER'?a-b:at(a).length-at(b).length)||a-b)[0]}
+// en rak linje på exakt 200 m är påhittad: där finns ingen väg
+const lnLen=a=>{let l=0;for(let i=1;i<a.length;i++)l+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]);return a.length===2&&Math.abs(l-200)<.05?0:l};
+function fsAny(v,inc,c0){let p=fsSlot(v,inc,inc,c0,-420,420);if(p)return[p,inc];for(const g of fsSides(inc).S.slice(1)){p=fsSlot(v,g,inc,0,-120,120);if(p)return[p,g]}return[null,inc]}
+// ledig plats på vägen; aldrig bortom där vägen tar slut
+function fsSlot(v,g,inc,c0,s0,s1){const Ln=lineOf(g);s1=Math.min(s1,Math.max(0,lnLen(Ln.fw)-1));s0=Math.max(s0,-Math.max(0,lnLen(Ln.bw)-1));if(s0>s1)return null;c0=Math.max(s0,Math.min(s1,c0));const L=VSTYLE[v.sty||v.type].L,O=G.vehicles.filter(u=>u!==v&&u.inc===inc.id&&u.status===3&&u.park&&!VEH[u.type].fly).map(u=>[u.park,VSTYLE[u.sty||u.type].L]);
+  const ok=p=>{const c=Math.cos(p[2]),n=Math.sin(p[2]);return O.every(([q,l])=>{const dx=q[0]-p[0],dy=q[1]-p[1];return Math.abs(dx*c+dy*n)>(L+l)/2+1.3||Math.abs(-dx*n+dy*c)>3.1})};
+  for(let d=0;d<=s1-s0;d+=.5){for(const s of d?[c0+d,c0-d]:[c0])if(s>=s0&&s<=s1){const p=posAlong(g,s,1.9);if(ok(p))return p}
+    if(d>=3)for(const s of d>3?[c0+d-3,c0-d+3]:[c0])if(s>=s0&&s<=s1){const p=posAlong(g,s,-1.9);p[2]+=Math.PI;if(ok(p))return p}}
+  return null}
+{const o=arrive;arrive=function(v){if(v.status===2&&fsCar(v)){const inc=incById(v.inc);if(fsOn(inc)&&!inc.unc&&!inc.dupOf){if(v.fsi!==inc.id){v.fsi=inc.id;v.fs=fsPick(v,inc);v.fsn=0}
+    const g=v.fs>0&&fsSides(inc).S[v.fs];if(g&&v.fsn<2&&Math.hypot(v.x-g.px,v.y-g.py)>20){v.fsn++;const p=fsPath(inc,v.fs);if(p.length){v.path=p;return}v.fs=0}}}return o.apply(this,arguments)}}
+{const o=leaveScene;leaveScene=function(v){v.fsi=null;v.fs=null;return o.apply(this,arguments)}}
+{const o=parkAt;parkAt=function(v,inc){if(!fsOn(inc)||VEH[v.type].fly||VEH[v.type].boat||v.type==='BOAT'){const r=o.apply(this,arguments);
+    // vägen tar slut: ställ bilen på vägen i stället för i terrängen
+    if(inc&&!inc.onRoad&&v.slot&&(v.slot[1]==='a'||v.slot[1]==='b')&&!/^(lvt|mil_)/.test(inc.k)){const s=v.slot[2]+VSTYLE[v.sty||v.type].L/2+.9,Ln=lineOf(inc);if(Math.abs(s)>lnLen(s<0?Ln.bw:Ln.fw)+1||G.vehicles.some(u=>u!==v&&u.inc===inc.id&&u.status===3&&u.park&&Math.hypot(u.park[0]-v.park[0],u.park[1]-v.park[1])<3.5)){const [p,g]=fsAny(v,inc,s);if(p){v.park=p;v.exitPts=exitPath(g);dryPark(v,g)}}}return r}
+  const P=uplPlan(inc),org=orgOf(v.type),z=isKem(v)?'kem':isLed(v)&&uplOn(inc).length>=3?'led':org;let g=inc,p=null;
+  if(z==='fire'&&v.fsi===inc.id&&v.fs>0){g=fsSides(inc).S[v.fs]||inc;if(g!==inc)p=fsSlot(v,g,inc,0,-45,45)}
+  if(!p){g=inc;const [e,d]=P.Z[z]||[0,0],h=VSTYLE[v.sty||v.type].L/2+.9,c0=e+d*h;p=fsSlot(v,g,inc,c0,d<0?-420:d>0?c0:e?e:-9+h,d<0?c0:420);if(!p)[p,g]=fsAny(v,inc,c0);if(z==='fire')v.fs=Math.max(0,fsSides(inc).S.indexOf(g))}
+  if(!p)return o.apply(this,arguments);
+  v.pz=z;v.slot=null;v.park=p;inc.nAt=(inc.nAt||0)+1;v.exitPts=exitPath(g);dryPark(v,g);
+  if(v.fs>0&&g!==inc&&!(inc.fsl=inc.fsl||[]).includes(v.fs)){inc.fsl.push(v.fs);const nm=GR.names[EN[g.e]];log(`${v.name}: Ställer upp ${nm&&nm!==String(inc.addr).replace(/ \d+\w?$/,'')?'på '+nm+', ':''}på en annan sida av branden.`)}}}
 const uplKey=(v,inc)=>{const p=v.pz||orgOf(v.type),l=inc&&inc.upl&&inc.upl.lead;return p==='kem'?0:p===l?1:p==='led'?3:p==='pol'?4:2};
 function drawLed(c,A,z){if(z<.12)return;const M=new Map();for(const v of G.vehicles)if(v.pz==='led'&&v.status===3&&v.inc&&v.park&&(myOrg(v)||MINE.has(v.inc))&&!(v.wait&&G.t<v.wait)){let L=M.get(v.inc);if(!L)M.set(v.inc,L=[]);L.push(v)}
   for(const [id,L] of M){const inc=incById(id);if(!inc||L.length<2&&!inc.led)continue;let a=1e9,b=1e9,d=-1e9,e=-1e9;
@@ -6526,8 +6635,15 @@ function insFix(){if(!G||G._insV===7)return;G._insV=7;{const RL=new Map();for(co
    let n=10,i=0;while(n>0&&GS.some(x=>x.L.length)){const x=GS[i%GS.length];i++;const v=x.L.shift();if(!v)continue;v.insp=1;v.label=(v.label||'Radiobil')+' – insatsutbildade poliser';n--}}}return;const RL=new Map();for(const r of REAL)for(const x of r[5]||[])RL.set(x[1],x[2]);for(const v of G.vehicles){const o=v.orig||v.name;if(o==='3 51-9910'&&v.type==='BED')v.label=PPRL;
   if(INSP[o]&&v.type==='POL'){v.insp=1;if(/insatsutbildade/.test(v.label||'')){delete v.sty;v.civ=false;v.label=RL.get(o)||'Radiobil'}v.label=(v.label||'Radiobil').replace(/ – insatsutbildade poliser$/,'')+' – insatsutbildade poliser'}}}
 // alla gränspoliser är insatsutbildade och kan aktiveras som insatspoliser
+const YBL=/Polisen (Stenungsund|Strömstad|Mellerud|Alingsås|Vara|Skara|Lidköping|Mariestad|Falköping|Falkenberg|Laholm|Hylte|Lysekil|Mark|Ulricehamn)/;
+const YBM=[['CXC60','Volvo XC60'],['CV90CC','Volvo V90 Cross Country'],['CV90','Volvo V90']];
+const ybDay=(v,d)=>{const R=prng(hseed('ybciv|'+(v.orig||v.name)+'|'+d));return R()<.12?YBM[Math.floor(R()*3)]:null};
+let YBK='';function ybTick(){if(!G)return;const k=(G.seed||'')+'|'+G.vehicles.length+'|'+Math.floor(G.t/60);if(k===YBK)return;YBK=k;const d=crewDay();
+  for(const v of G.vehicles){if(v.type==='DOG'&&/-9[78]00$/.test(v.orig||v.name)){if(v.civ||/civil/i.test(v.label||'')){v.civ=false;delete v.sty;v.label='Hundenhet – befäl'}continue}
+    if(v.type!=='YB'||v.ybd===d&&!!v.ybc===!!v.civ)continue;const st=stById(v.st);if(!st||!YBL.test(st.orig||st.name)){v.ybd=d;v.ybc=v.civ?1:0;continue}
+    if(v.ybd!==undefined&&!atBase(v))continue;v.ybd=d;const m=ybDay(v,d);if(m){v.ybc=1;v.civ=true;v.sty=m[0];v.label='Yttre befäl, civil ('+m[1]+')'}else if(v.ybc||v.civ){v.ybc=0;v.civ=false;delete v.sty;v.label='Yttre befäl'}else v.ybc=0}}
 function gvIns(){if(!G||G._gvN===G.vehicles.length)return;G._gvN=G.vehicles.length;for(const v of G.vehicles)if(isGV(v)){v.insp=1;if(!/insatsutbildade/.test(v.label||''))v.label=(v.label||'Gränspolis')+' – insatsutbildade poliser'}}
-{const o=step;step=function(dt){insFix();gvIns();return o.apply(this,arguments)}}
+{const o=step;step=function(dt){insFix();gvIns();const r=o.apply(this,arguments);try{ybTick();sremTick()}catch(e){console.warn(e)}return r}}
 let TKV=null;function tkLocs(){if(TKV)return TKV;TKV=[];if(!ALT){TKV=TKLOC;return TKV}const M=majNodes(),pick=[];
   for(const n of M){if(deg[n+1]-deg[n]<3)continue;if(pick.some(p=>Math.hypot(NX[p]-NX[n],NY[p]-NY[n])<4000))continue;pick.push(n);if(pick.length>=60)break}
   for(const n of pick){const nm=addrOf(n).replace(/ \d+$/,'').replace(/ vid .*$/,''),r0=nm.split(';')[0],road=/^E\d+$/.test(r0)?r0:/^[A-Z]?\d+$|^[A-Z]$/.test(r0)?(/^\d+$/.test(r0)?'väg '+r0:''):r0;TKV.push(['Trafikplats '+districtOf(NX[n],NY[n])+(road?' ('+road+')':''),GR.lat0-NY[n]/GR.ky,NX[n]/GR.kx+GR.lon0])}
