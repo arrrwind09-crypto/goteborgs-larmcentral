@@ -723,6 +723,15 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
 #startmenu .go:disabled{background:#28363b;color:#6d8287;cursor:not-allowed}
 #startmenu .back{background:none;border:0;color:#8ea3a9;cursor:pointer;font:inherit;font-size:13px;padding:0;margin:0 0 12px}
 #startmenu .back:hover{color:#fff}
+#lcload{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;padding:16px;background:rgba(6,12,14,.86)}
+#lcload .lcl{width:min(400px,100%);background:#10191c;border:1px solid #2f4148;border-top:3px solid #f2a516;border-radius:12px;padding:24px;display:grid;justify-items:center;gap:10px;text-align:center;color:#e8eef0}
+#lcload i{width:34px;height:34px;border-radius:50%;border:4px solid #2f4148;border-top-color:#f2a516;animation:lcspin 1s linear infinite}
+@keyframes lcspin{to{transform:rotate(360deg)}}
+#lcload b{font-size:20px}
+#lcload small{color:#a9bbc0;font-size:14px;line-height:1.45}
+#lcload.err i{display:none}#lcload.err .lcl{border-top-color:#e5484d}
+#lcload button{background:#f2a516;color:#10191c;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+#lcload button[hidden]{display:none}
 #startmenu .msg{min-height:18px;color:#f2b134;font-size:13px;margin-top:10px}
 #startmenu .tip{position:fixed;pointer-events:none;background:#0a1113;border:1px solid #2f4148;border-radius:6px;padding:6px 9px;font-size:12.5px;z-index:2001;max-width:260px}
 #startmenu .tip small{display:block;color:#8ea3a9}
@@ -807,7 +816,12 @@ window.__LCBOOT=function(main,layout){
   const allowed=()=>{const c=career();return c.done?49:1+c.lvl};
   const unlocked=()=>ls.get('gbg-career-kom',[]);
   // ---- start av spelet ----
-  const launch=async(city,opts)=>{if(window.__lcLaunched)return;window.__lcLaunched=true;opts=opts||{};const resume=!!opts.resume;{const o2=Object.assign({},opts);delete o2.resume;const prev=ls.get('lc-last',null);if(!window.__GUEST&&opts.start!=='lvt')ls.set('lc-last',{city,opts:o2,at:Date.now(),snap:resume&&prev?prev.snap:null});opts=o2}window.LC_RESUME=resume;window.LC_FRESH=!resume&&(opts.start==='free'||opts.start==='career');try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
+  const loadBox=(txt,err)=>{let d=document.getElementById('lcload');if(txt==null){if(d)d.remove();return}
+    if(!d){d=document.createElement('div');d.id='lcload';d.setAttribute('role','status');d.innerHTML='<div class="lcl"><i></i><b></b><small></small><button hidden>Ladda om sidan</button></div>';document.body.appendChild(d);d.querySelector('button').onclick=()=>location.reload()}
+    if(d.classList.contains('err')&&!err)return;d.classList.toggle('err',!!err);d.querySelector('b').textContent=err?'Det gick inte att starta passet':(window.LC_RESUME?'Fortsätter passet':'Startar passet');d.querySelector('small').textContent=txt;d.querySelector('button').hidden=!err};
+  const paint=()=>new Promise(r=>setTimeout(r,60));
+  const launch=(city,opts)=>{if(window.__lcLaunched)return;return launch0(city,opts).catch(e=>{console.error(e);loadBox('Dina sparade pass ligger kvar. Fel: '+String(e&&e.message||e),true)})};
+  const launch0=async(city,opts)=>{window.__lcLaunched=true;opts=opts||{};const resume=!!opts.resume;{const o2=Object.assign({},opts);delete o2.resume;const prev=ls.get('lc-last',null);if(!window.__GUEST&&opts.start!=='lvt')ls.set('lc-last',{city,opts:o2,at:Date.now(),snap:resume&&prev?prev.snap:null});opts=o2}window.LC_RESUME=resume;loadBox('Hämtar kartan …');await paint();window.LC_FRESH=!resume&&(opts.start==='free'||opts.start==='career');try{document.querySelectorAll('.sm .card,.smw .card,[data-go]').forEach(b=>{b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6'})}catch(_){}
     const msg=el&&el.querySelector('.msg');
     window.LC_VG=VG;window.LC_START=opts.start;window.LC_MODE=opts.mode||null;window.LC_KOM=opts.kom||[];
     if(city==='halmstad'){if(msg)msg.textContent='Laddar kartan över Halmstad kommun …';
@@ -816,26 +830,17 @@ window.__LCBOOT=function(main,layout){
         c.geo=geo;window.LC_CFG=c;document.getElementById('graph').textContent=JSON.stringify(g);document.getElementById('bld').textContent=JSON.stringify(b);document.title=c.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=c.title;
         const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL), hämtat via <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>.';
-      }catch(e){if(msg)msg.textContent='Kunde inte ladda Halmstad ('+e.message+'). Försök igen.';return}}
+      }catch(e){loadBox('Kunde inte ladda kartan ('+e.message+'). Kontrollera nätet och försök igen.',true);if(msg)msg.textContent='Kunde inte ladda Halmstad ('+e.message+'). Försök igen.';return}}
     if(city==='vg'){const ids=opts.kom||[];if(msg)msg.textContent='Laddar kartan över '+ids.map(id=>K(id).n).join(', ')+' …';
       try{const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
-        const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=ks.map(k=>k.vec||{});
-        if(msg)msg.textContent='Sätter ihop vägnätet …';await new Promise(r=>setTimeout(r,30));
-        let extra=[];try{const SI=await get('vg/stationer.json'),sel=new Set(ids),nb=new Set();for(const id of ids)for(const n of (K(id).nb||[]))if(!sel.has(n))nb.add(n);for(const n of nb){const e=SI[n];if(e)extra.push(e)}}catch(_){}
-        const M=vgMerge(ks,vs,extra);window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
-        const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
-        const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL). Satellitbild: Esri, Maxar, Earthstar Geographics.';
-      }catch(e){window.__lcLaunched=false;try{document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=false;b.style.pointerEvents='';b.style.opacity=''})}catch(_){}if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
-    if(city==='vg'){const ids=opts.kom||[];if(msg)msg.textContent='Laddar kartan över '+ids.map(id=>K(id).n).join(', ')+' …';
-      try{const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
-        const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json'))),vs=await Promise.all(ids.map(id=>get('vg/'+id+'/vec.json').catch(()=>({}))));
-        if(msg)msg.textContent='Sätter ihop vägnätet …';await new Promise(r=>setTimeout(r,30));
+        let got=0;const ks=await Promise.all(ids.map(id=>get('vg/'+id+'/k.json').then(k=>{got++;loadBox('Hämtar kartan … '+got+' av '+ids.length+(ids.length>1?' kommuner':' kommun'));return k}))),vs=ks.map(k=>k.vec||{});
+        if(msg)msg.textContent='Sätter ihop vägnätet …';loadBox('Sätter ihop vägnätet …'+(ids.length>15?' Med många kommuner tar det en stund.':''));await paint();
         const M=vgMerge(ks,vs);if(opts.start==='lvt')M.cfg.key=(M.cfg.key||'vg')+'-lvt';window.LC_CFG=M.cfg;window.LC_VEC=M.vec;document.getElementById('graph').textContent=JSON.stringify(M.graph);document.getElementById('bld').textContent=JSON.stringify(M.bld);document.title=M.cfg.title;
         const br=document.querySelector('.brand');if(br&&br.lastChild)br.lastChild.textContent=M.cfg.title;
-        const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL).';
-      }catch(e){window.__lcLaunched=false;try{document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=false;b.style.pointerEvents='';b.style.opacity=''})}catch(_){}if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
+        const at=document.getElementById('attr');if(at)at.innerHTML='Karta: vägar, byggnader, vatten och mark © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsgivare</a> (ODbL). Satellitbild: Esri, Maxar, Earthstar Geographics.';
+      }catch(e){window.__lcLaunched=false;try{document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=false;b.style.pointerEvents='';b.style.opacity=''})}catch(_){}loadBox('Kunde inte ladda kartan ('+e.message+'). Kontrollera nätet och försök igen.',true);if(msg)msg.textContent='Kunde inte ladda kartan ('+e.message+'). Försök igen.';return}}
     try{localStorage.setItem('lc-city',city)}catch(_){}
-    window.LC_CITY=city;if(el)el.remove();main();layout()};
+    window.LC_CITY=city;loadBox(resume?'Läser in larm och enheter …':'Ställer ut enheterna …');await paint();main();layout();if(el)el.remove();await paint();loadBox(null)};
   // ---- vy ----
   function render(){
     const adm=isAdmin();let h='<div class="smw">';
@@ -7072,7 +7077,7 @@ function start(data){
   for(const [name,la,lo,ela,elo] of HOSP){const[x,y]=proj(la,lo);const[ex,ey]=ela?proj(ela,elo):[x,y];HNODE.push({name,node:nearestNode(ex,ey),x,y})}
   if(!ALT){const[x,y]=proj(57.66102,12.01072);MOLN={name:'Mölndals sjukhus',node:nearestAny(x,y),x,y}}
   for(const [name,la,lo] of OTHERH){const[x,y]=proj(la,lo);ONODE.push({name,node:inGbg(x,y)?nearestNode(x,y):nearestAny(x,y),x,y})}
-  let loaded=data&&data.g; if(!valid(loaded)&&!window.LC_FRESH){loaded=null;try{const s=localStorage.getItem(SAVE);if(s){loaded=unpackG(unzip2(s));if(loaded&&loaded.v===8&&loaded.msig!==MAPSIG)migrateMap(loaded)}}catch(e){console.warn('Fortsätt:',e);loaded=null}} if(valid(loaded))G=loaded;else{newGame();CLOUD.freshStart=!window.LC_FRESH;if(window.LC_FRESH){CLOUD.skipLoad=true;setTimeout(()=>{try{save()}catch(_){}},1500)}}
+  let loaded=data&&data.g; if(!valid(loaded)&&!window.LC_FRESH){loaded=null;try{const s=localStorage.getItem(SAVE);if(s){loaded=unpackG(unzip2(s));if(loaded&&loaded.v===8&&loaded.msig!==MAPSIG)migrateMap(loaded);if(loaded&&Array.isArray(loaded.vehicles)&&!valid(loaded)){loaded.vehicles=loaded.vehicles.filter(v=>VEH[v.type]);for(const q of loaded.stations||[])if(!(q.node>=0&&q.node<NN)){const p=loaded.sxy&&loaded.sxy[q.id];q.node=p?nearestAny(...p):0}}if(!valid(loaded))throw new Error('passet är skadat')}}catch(e){console.warn('Fortsätt:',e);loaded=null;try{localStorage.setItem(SAVE+'-kopia',localStorage.getItem(SAVE))}catch(_){}if(window.LC_RESUME)setTimeout(()=>{try{itoast('Det sparade passet gick inte att läsa. Ett nytt pass har startat, och en kopia av det gamla finns kvar.')}catch(_){}},2500)}} if(valid(loaded))G=loaded;else{newGame();CLOUD.freshStart=!window.LC_FRESH;if(window.LC_FRESH){CLOUD.skipLoad=true;setTimeout(()=>{try{save()}catch(_){}},1500)}}
   syncReal();syncRate();
   window.claude?.hot?.snapshot?.(()=>({g:G}));
   resize();setHint();
