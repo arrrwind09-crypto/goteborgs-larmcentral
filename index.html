@@ -6436,14 +6436,14 @@ function draw(now){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0f1a1d';ctx.fillRect(0,0,cw,ch);
   ctx.setTransform(dpr*z,0,0,dpr*z,dpr*(cw/2-cam.x*z),dpr*(ch/2-cam.y*z));
   ctx.imageSmoothingEnabled=true;
-  if(!OUTP){OUTP=new Path2D();OUTP.rect(-20000,-20000,W+40000,H+40000);BORDER=new Path2D();for(const R of GRINGS){OUTP.moveTo(R[0][0],R[0][1]);BORDER.moveTo(R[0][0],R[0][1]);for(const p of R){OUTP.lineTo(p[0],p[1]);BORDER.lineTo(p[0],p[1])}OUTP.closePath();BORDER.closePath()}}
+  if(!OUTP){OUTP=new Path2D();OUTP.rect(-2e6,-2e6,W+4e6,H+4e6);BORDER=new Path2D();for(const R of GRINGS){OUTP.moveTo(R[0][0],R[0][1]);BORDER.moveTo(R[0][0],R[0][1]);for(const p of R){OUTP.lineTo(p[0],p[1]);BORDER.lineTo(p[0],p[1])}OUTP.closePath();BORDER.closePath()}}
   if(photo&&!ALT)drawImagery(z);else if(ALT&&photo&&esriFail<60){const [x0,y0]=toWorld(0,0),[x1,y1]=toWorld(cw,ch);ctx.fillStyle='#1c2624';ctx.fillRect(x0,y0,x1-x0,y1-y0);drawEsri(z)}else drawMap(z);
   ctx.save();if(!ALT){ctx.globalCompositeOperation='saturation';ctx.fillStyle='hsl(0,0%,50%)';ctx.fill(OUTP,'evenodd')}ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle=ALT?'rgba(8,14,17,.42)':'rgba(8,14,17,.62)';ctx.fill(OUTP,'evenodd');if(ALT){ctx.save();ctx.clip(OUTP,'evenodd');for(const [lw,a] of [[2400,.10],[1400,.10],[700,.10]]){ctx.strokeStyle='rgba(8,14,17,'+a+')';ctx.lineWidth=lw;ctx.stroke(BORDER)}ctx.restore()}
+  {const far=ALT?Math.max(0,Math.min(1,(.03-z)/.02)):0;ctx.fillStyle=ALT?'rgba(15,26,29,'+(.42+.58*far).toFixed(3)+')':'rgba(8,14,17,.62)'}ctx.fill(OUTP,'evenodd');if(ALT){ctx.save();ctx.clip(OUTP,'evenodd');for(const [lw,a] of [[2400,.10],[1400,.10],[700,.10]]){ctx.strokeStyle='rgba(8,14,17,'+a+')';ctx.lineWidth=lw;ctx.stroke(BORDER)}ctx.restore()}
   ctx.beginPath();ctx.rect(MAPR[0]+400,MAPR[1]+400,MAPR[2]-MAPR[0]-800,MAPR[3]-MAPR[1]-800);ctx.clip();
   for(const [lw,a] of [[16,.07],[9,.12],[4,.22]]){ctx.strokeStyle='rgba(242,180,60,'+a+')';ctx.lineWidth=lw/z;ctx.stroke(BORDER)}
   ctx.strokeStyle='rgba(255,226,170,.85)';ctx.lineWidth=1.2/z;ctx.setLineDash([8/z,5/z]);ctx.stroke(BORDER);ctx.setLineDash([]);ctx.restore();
-  {ctx.save();const [a0,b0,a1,b1]=MAPR,F=ALT?4200:2600,C='15,26,29';const R=new Path2D();R.rect(a0-90000,b0-90000,a1-a0+180000,b1-b0+180000);R.rect(a0,b0,a1-a0,b1-b0);ctx.fillStyle='rgb('+C+')';ctx.fill(R,'evenodd');
+  if(!(ALT&&z<.03)){ctx.save();const [a0,b0,a1,b1]=MAPR,F=ALT?4200:2600,C='15,26,29';const R=new Path2D();R.rect(a0-90000,b0-90000,a1-a0+180000,b1-b0+180000);R.rect(a0,b0,a1-a0,b1-b0);ctx.fillStyle='rgb('+C+')';ctx.fill(R,'evenodd');
     for(const [x,y,w,hh,gx0,gy0,gx1,gy1] of [[a0,b0,a1-a0,F,0,b0,0,b0+F],[a0,b1-F,a1-a0,F,0,b1,0,b1-F],[a0,b0,F,b1-b0,a0,0,a0+F,0],[a1-F,b0,F,b1-b0,a1,0,a1-F,0]]){const g=ctx.createLinearGradient(gx0,gy0,gx1,gy1);g.addColorStop(0,'rgba('+C+',1)');g.addColorStop(1,'rgba('+C+',0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,hh)}
     ctx.restore()}
   if(UI.inc){ctx.strokeStyle='rgba(150,205,255,.7)';ctx.lineWidth=2/z;ctx.setLineDash([6/z,5/z]);
