@@ -2891,7 +2891,7 @@ function ringContact(i){const [nm,tel,re]=CONTACTS[i];const m=pendingAsks().find
   if(m){answerAsk(m,true);itoast(`${nm} kontaktad – ${m.ask?'':'svar skickat till enheten'}`)}else itoast(`${nm} kontaktad`);intraDirty=true}
 function pageOk(k){if(k==='fordon'||k==='person')return myT('POL');if(k==='journal')return myT('AMB');return true}
 function intraBody(){const P=IPS(),D=db(),n=(G.reqs||[]).length,na=pendingAsks().length;
-  const top=`<div class="itop"><div class="ititle"><b>LC-portalen</b><small>${orgFull()} · ${CITYN}</small></div>
+  const top=`<div class="itop"><div class="ititle"><b>LC-portalen</b><small title="${esc(CITYN)}">${orgFull()} · ${esc(cityShort())}</small></div>
     <div class="iqs"><input id="iqs" placeholder="Snabbsök: personnummer, regnr, namn eller anropssignal" autocomplete="off"><button data-iqs>Sök</button></div><div class="iuser"><b>${esc((authU()||{}).u||'Operatör 4')}</b> · ${mode().n}<br><small>Inloggad med e-tjänstekort ${tod(G.t)}</small></div></div>`;
   const side=`<nav class="iside">${IMENU.map(([g,L])=>`<div class="ig">${g}</div>`+L.filter(([k])=>pageOk(k)).map(([k,t,ic])=>`<a data-ipage="${k}" class="${P.page===k?'on':''}"><i>${ic}</i>${t}${k==='sjukhus'&&prePending().length?`<span class="icnt">${prePending().length}</span>`:''}${k==='req'&&n?`<span class="icnt">${n}</span>`:''}${k==='kontakt'&&na?`<span class="icnt">${na}</span>`:''}</a>`).join('')).join('')}</nav>`;
   const search=(ph,hint)=>`<div class="isearch"><input id="iq" value="${esc(P.q)}" placeholder="${ph}" autocomplete="off"><button data-isearch>Sök</button><button data-ipaste title="Klistra in det du senast kopierade och sök">Klistra in</button></div><div class="ihint">${hint}</div>`;
@@ -3891,6 +3891,15 @@ function drawAmbBoat(z,now){if(z<.08)return;const v=G.vehicles.find(ISAMBB);if(!
 // vattenkanonen: stora räddningsbåten på plats vid en brand nära vattnet kortar insatsen
 function fboatTick(){for(const v of G.vehicles){if(v.type!=='FBOAT'||v.status!==3||!v.inc)continue;const inc=incById(v.inc);if(!inc||inc.fbw||INCCAT[inc.k]!=='fire'&&INCCAT[inc.k]!=='water')continue;inc.fbw=1;if(INCCAT[inc.k]==='fire'){const def=INCK[inc.k],left=(def.dur+(inc.extraDur||0))*(1-(inc.progress||0));inc.extraDur=(inc.extraDur||0)-left*.2;radio(v,'report',{text:'Vi är på plats på vattnet och släcker med vattenkanonen från sjösidan'})}}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(G._donsoF!==2){G._donsoF=2;donsoFix()}fboatTick()}catch(e){console.warn(e)}}return r}}
+
+// kort områdesnamn när många kommuner är valda
+function cityShort(){const n=String(CITYN||'');const L=n.split(/, | och /).filter(Boolean);return L.length>3?L.slice(0,2).join(', ')+' m.fl. ('+L.length+' kommuner)':n}
+// Trafik Göteborg: egen stationsikon (orange skylt med TMA-pil) och på byggnaden vid Gullbergs Strandgata
+{const o=drawStationIcon;drawStationIcon=function(c,x,y,type,sel,sc,st){if(type!=='tg')return o.apply(this,arguments);c.save();c.translate(x,y);if(sc)c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.45)';rr(c,-12,-11,26,25,5);c.fill();
+  c.fillStyle='#f28c1c';rr(c,-13,-13,26,26,5);c.fill();c.strokeStyle='#fff';c.lineWidth=1.6;rr(c,-13,-13,26,26,5);c.stroke();c.fillStyle='#fff';c.beginPath();c.moveTo(-7,-4);c.lineTo(3,-4);c.lineTo(3,-8);c.lineTo(9,0);c.lineTo(3,8);c.lineTo(3,4);c.lineTo(-7,4);c.closePath();c.fill();
+  if(sel){c.strokeStyle='#f2a516';c.lineWidth=2.5;c.beginPath();c.arc(0,0,18,0,7);c.stroke()}c.restore()}}
+// TMA-bilarna är ute och patrullerar från passets start
+{const o=tgSync;tgSync=function(){const r=o.apply(this,arguments);try{if(!STBLD['Trafik Göteborg (Gullbergs Strandgata 41)']){STBLD['Trafik Göteborg (Gullbergs Strandgata 41)']=[57.71852,11.98645];try{STIC.clear()}catch(_){}}for(const v of G.vehicles)if(v.type==='TMA'&&v.status===1&&!v.inc&&!v.path.length&&atBase(v))tmaPatrol(v)}catch(_){}return r}}
 
 {const o=timeW;timeW=function(d){let w=o.apply(this,arguments);if(d&&d.where==='vc'){const h=hourF();if(typeof VCLP==='undefined'||!VCLP.length)return 0;if(isWeekend()||h<8||h>=21)return 0;if(h>=17)w*=.3}return w}}
 // eftersök efter tappad jakt: bilen hittas övergiven en bit bort
@@ -6516,7 +6525,7 @@ const panel=document.getElementById('panel');
 const codeBox=s=>`<span class="code c${s}" title="${STATUS[s]}">${s}</span>`;
 const resTag=v=>v.exer?(exOf(v)&&exOf(v).tk?'<span class="res svc" title="Kan larmas men behöver tid att lämna kontrollen">kontroll</span>':'<span class="res svc" title="Kan larmas men behöver tid att avbryta övningen">övning</span>'):v.lent?`<span class="res post" title="Reservfordon som tillfälligt ersätter ett fordon på verkstad, bemannat av den ordinarie besättningen">ersätter ${(vById(v.lent)||{}).name||''}</span>`:v.svc&&v.svc.out?'<span class="res svc">på verkstad</span>':v.res?'<span class="res" title="Obemannat reservfordon: längre utryckningstid eftersom personal måste flytta över">reserv</span>':v.svc?`<span class="res svc" title="Ordinarie fordon på verkstad (${v.svc.why}), tillbaka ca ${tod(v.svc.until)}. Något längre utryckningstid.">reservfordon</span>`:'';
 function whereTag(v){let h=null;try{h=homeOf(v)}catch(_){}const ex=v.exer&&exOf(v);if(ex)return `<div class="loc ute">Ute – ${ex.tk?'trafikkontroll':'övning'} vid ${esc(ex.name)}</div>`;
-  if(atBase(v)){if(h&&h.id!==v.st)return `<div class="loc bd">Beredskap på ${esc(h.name)}</div>`;return '<div class="loc st">På station</div>'}
+  if(atBase(v)){if(h&&h.id!==v.st)return `<div class="loc bd">Beredskap på ${esc(h.name)}</div>`;return orgOf(v.type)==='pol'?'<div class="loc st">På station</div>':''}
   if(v.status===4)return `<div class="loc ute">Ute – på väg hem${h?' till '+esc(h.name):''}</div>`;
   if(v.status===1&&VEH[v.type].patrol){const t=vTask(v);return `<div class="loc ute">Ute – ${t&&t!=='–'?esc(t.charAt(0).toLowerCase()+t.slice(1)):'patrullerar'}</div>`}
   if(v.stayAt)return '<div class="loc ute">Ute – står kvar efter larm</div>';return '<div class="loc ute">Ute</div>'}
