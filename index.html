@@ -2748,13 +2748,13 @@ function drawChase(ctx,z,now){CONTK=null;for(const inc of G.incidents){if(!chase
 // ---- vägar: avstängningar och köer (zoner påverkar vägvalet och farten) ----
 let roadInit=false;
 // öppen bro: kostnad i vägvalet som motsvarar väntan (ca 14 m/s), så att en omväg bara väljs om den är kortare än väntan
-const brF=(ed,m)=>{let L=0;for(const e of ed)L+=EW[e];return Math.min(500,1+m*60*14/Math.max(40,L))};
+const brF=(ed,m)=>{let L=0,D=0;for(const e of ed)L+=EW[e];const P=ed.map(e=>EA[e]).concat(ed.map(e=>EB[e]));for(let i=0;i<P.length;i+=1+Math.floor(P.length/60))for(const b of P)D=Math.max(D,Math.hypot(NX[P[i]]-NX[b],NY[P[i]]-NY[b]));return Math.min(2000,1+m*60*22/Math.max(40,Math.min(L,D||L)))};
 // kanter där fordonen ska vänta: kant -> tid när bron är nere igen
 function brWait(e){for(const z of G.zones||[])if(z.kind==='bridge'&&G.t<z.until&&z.edges.includes(e))return z;return null}
 function rebuildRoad(doRoute){EMUL.fill(1);for(const z of G.zones||[])for(const e of z.edges)EMUL[e]=Math.max(EMUL[e],z.f);treeCache.clear();roadInit=true;
   if(doRoute)for(const v of G.vehicles){if(!v.path.length||VEH[v.type].fly||v.wait&&G.t<v.wait)continue;const inc=v.inc&&incById(v.inc);
     if(v.status===2&&inc&&!chaseOn(inc))routeInc(v,inc);else{let last=-1;for(let i=v.path.length-1;i>=0;i--)if(v.path[i][2]>=0){last=v.path[i][2];break}if(last>=0&&v.status!==2)reroute(v,last)}}}
-function addZone(z){z.start=G.t;(G.zones=G.zones||[]).push(z);rebuildRoad(z.f>=100);sideDirty=true}
+function addZone(z){z.start=G.t;(G.zones=G.zones||[]).push(z);rebuildRoad(z.f>=100||z.kind==='bridge');sideDirty=true}
 function dropZone(z){G.zones=(G.zones||[]).filter(x=>x!==z);rebuildRoad(false);sideDirty=true}
 const edgeMid=e=>[(NX[EA[e]]+NX[EB[e]])/2,(NY[EA[e]]+NY[EB[e]])/2];
 function edgesNear(x,y,R,f){const out=[];for(let e=0;e<EC;e++){const [mx,my]=edgeMid(e);if(Math.abs(mx-x)<R&&Math.abs(my-y)<R&&Math.hypot(mx-x,my-y)<R&&(!f||f(e)))out.push(e)}return out}
@@ -2774,7 +2774,7 @@ function roadTick(){
     addZone({kind:'block',name:nm+' avstängd',edges:ed,f:1e4,until:G.t+m*60,endMsg:`Trafikverket: ${nm} är öppen igen.`});log(`Trafikverket: ${nm} är avstängd ${RND(['på grund av ett stillastående fordon','efter ett tekniskt fel på ventilationen','för bärgning av ett haveri'])}, i ca ${m} min.`)}
   // vägarbeten
   if(G.rwNext===undefined)G.rwNext=G.t+(1+Math.random()*3)*3600;
-  if(G.t>=G.rwNext){G.rwNext=G.t+(2+Math.random()*4)*3600;for(let k=0;k<30;k++){const e=Math.floor(Math.random()*EC),c=ECL[e]%10,nm=EN[e]>=0&&GR.names[EN[e]];if(!nm||c<1||c>3||ECL[e]>=20)continue;const [mx,my]=edgeMid(e);if(!inGbg(mx,my))continue;
+  if(G.t>=G.rwNext){G.rwNext=G.t+(2+Math.random()*4)*3600;for(let k=0;k<30;k++){const e=Math.floor(Math.random()*EC),c=ECL[e]%10,nm=EN[e]>=0&&GR.names[EN[e]];if(!nm||c<1||c>3||ECL[e]>=20||/taxi|bana\b|runway|platta|apron|färja/i.test(nm)&&!/järnväg/i.test(nm))continue;const [mx,my]=edgeMid(e);if(!inGbg(mx,my))continue;
     const ed=[e];for(let k2=0;k2<EC&&ed.length<4;k2++){const e2=(e+k2*7919)%EC;if(EN[e2]===EN[e]&&e2!==e&&Math.hypot(edgeMid(e2)[0]-mx,edgeMid(e2)[1]-my)<160)ed.push(e2)}
     const hrs=2+Math.random()*4;addZone({kind:'slow',name:'Vägarbete '+nm+' (ett körfält)',edges:ed,f:1.9,until:G.t+hrs*3600,endMsg:`Trafikverket: Vägarbetet på ${nm} är klart, båda körfälten är öppna.`});log(`Trafikverket: Vägarbete på ${nm} i ${districtOf(mx,my)}, ett körfält är avstängt till ca ${tod(G.t+hrs*3600)}, räkna med längre körtid.`);break}}}
 // följdhändelser när ett larm skapas
@@ -2835,7 +2835,7 @@ function askTick(){if(G.t<(G.askT||0))return;G.askT=G.t+60;for(const inc of G.in
   if(G.vehicles.some(v=>v.type==='HKP'))for(const inc of G.incidents){const def=INCK[inc.k];if(inc.rep||inc.ask||inc.heliAsk||def.prio!==1||!(def.req.AMB||INCCAT[inc.k]==='med'))continue;
     const amb=G.vehicles.find(v=>v.inc===inc.id&&v.status===3&&v.type==='AMB'&&myOrg(v));if(!amb||G.vehicles.some(v=>v.inc===inc.id&&v.type==='HKP'))continue;if(reqOf(inc).some(r=>r.k.split('|').includes('HKP')))continue;
     if(ALT&&window.LC_VG&&inc._kom===undefined)inc._kom=komAt(inc.px,inc.py)||'';const out=ALT&&inc._kom!=='1480';if(Math.random()>(out?.05:.015))continue;
-    inc.heliAsk=1;const q=RND(['Vi begär ambulanshelikopter till platsen, patienten är kritisk och det är långt till sjukhus.','Patienten är svårt skadad, kan ni skicka ambulanshelikoptern?','Vi behöver helikopter för snabb transport till traumacentrum, går det att ordna?']);
+    {const J=inc.jd&&inc.jd[amb.id],bad=TRAUMA.has(inc.k)||(inc.grow||0)>0||J&&(J.rls>=3||J.vit&&J.vit.sat<90);if(!bad)continue}inc.heliAsk=1;const q=RND(['Vi begär ambulanshelikopter till platsen, patienten är kritisk och det är långt till sjukhus.','Patienten är svårt skadad, kan ni skicka ambulanshelikoptern?','Vi behöver helikopter för snabb transport till traumacentrum, går det att ordna?']);
     inc.ask={who:amb.name,text:q,kind:'heli',add:{HKP:1},t:G.t};rlog(amb,q);tone('rakel');sideDirty=true}
   for(const inc of G.incidents)if(inc.ask&&!inc.ask.nag&&G.t-inc.ask.t>180){inc.ask.nag=1;inc.extraDur=(inc.extraDur||0)+300;log(`${inc.ask.who}: Väntar fortfarande på svar på anropet, arbetet drar ut på tiden.`);tone('rakel')}}
 for(const k of ['fire','med','pol','car'])if(ASKS[k])for(let i=0;i<2;i++)ASKS[k].unshift(['Kan ni begära Göteborgs Spårvägar hit? Trafiken behöver stoppas och strömmen brytas.','ok',null,n=>/spårvagn/i.test(n)&&!/bråk|resenär/i.test(n),'spar']);
@@ -4979,6 +4979,24 @@ function fdLoc(d,g){try{if(!g||d.where==='lvt')return true;const C=fdC(),x=g.bx,
   for(const v of C.S){if(!matches(v,r)||isAirFire(stById(v.st)))continue;const h=homeOf(v);if(!h||h.off>1800||own&&(h.off||stOut(h)))continue;const e=(h.off||0)*21/1.35,a=Math.hypot(NX[h.node]-x,NY[h.node]-y)+e;if(a<hs)hs=a;if(!free(v))continue;const b=v.status===1&&atBase(v)?a:Math.hypot(v.x-x,v.y-y)+e;if(b<hf)hf=b}
   if(hf>Math.max(FDL[c],hs*1.5))return false}return true}catch(e){return true}}
 setTimeout(()=>{const o=reqOf;reqOf=function(inc){const L=o.apply(this,arguments);try{if(!inc||inc.falsk)return L;let ch=false;for(const r of L){if(!fdMine(r)||r.types.includes('TMA')||r.types.includes('BARG'))continue;const e=fdCount('req',r,1,fdNear);if(r.n>e){let a=0;for(const v of G.vehicles)if(v.inc===inc.id&&matches(v,r))a++;const n=Math.min(r.n,Math.max(e,a));if(n!==r.n){r.n=n;ch=true}}}return ch?L.filter(r=>r.n>0):L}catch(_){return L}}},0);
+// ===================== Möjliga dubbletter larmas inte automatiskt =====================
+function dupSkip(inc){if(G.vehicles.some(v=>v.inc===inc.id))return false;return dupCands(inc).some(o=>(o.created<inc.created||o.created===inc.created&&o.id<inc.id)&&G.vehicles.some(v=>v.inc===o.id))}
+// ===================== Rätt tid på dygnet och rätt säsong, och inte samma larm två gånger i rad =====================
+const TIDW=[
+ [/^(shop|shopthreat|x3hypo2|x3shoplift|x3threat|x3lostchild|x3learner|flee)$/,h=>h>=8&&h<21?1:h>=7&&h<22?.5:0],
+ [/^(robbery|x3robbery2|pol_ranv1)$/,h=>h>=8&&h<23?1:h>=6?.3:.08],
+ [/^(x3dentist|x4testdrive)$/,h=>!isWeekend()&&h>=8&&h<17.5?1:0],
+ [/^(x3sauna)$/,h=>h>=7&&h<21?1:0],
+ [/^(offb)$/,h=>h>=9&&h<20?1:.25],
+ [/^(collapse|heightfall|ffor2|scaffold)$/,h=>h>=6.5&&h<17.5?(isWeekend()?.2:1):0]];
+const SEAS=[[/^(lakedrown|x3swimmer|sjofart|sjofylla|x3drunkboat|x3kayak)$/,m=>m>=4&&m<=8?1:m===3||m===9?.3:.04],[/^(x3mower|x3gascan)$/,m=>m>=3&&m<=9?1:0],[/^x3icerink$/,m=>m===11||m<=2?1:0]];
+const TIDC={};function tidK(k){if(TIDC[k]===undefined){const a=TIDW.find(x=>x[0].test(k)),b=SEAS.find(x=>x[0].test(k));TIDC[k]=a||b?[a&&a[1],b&&b[1]]:null}return TIDC[k]}
+setTimeout(()=>{
+ {const o=timeW;timeW=function(d){let w=o.apply(this,arguments);if(!w||!d||!G||G.forceK)return w;const T=tidK(d.k),h=hourF();if(T){if(T[0])w*=T[0](h);if(T[1])w*=T[1](gameDate().getMonth())}
+   if(d.where==='night'&&h>=17&&h<22)w*=h<20?.2:.7;
+   const r=G.recK&&G.recK[d.k];if(r!==undefined&&G.t-r<7200&&G.t>=r)w*=isBig(d)?.08:.35;return w}}
+ {const o=afterSpawn;afterSpawn=function(inc){try{(G.recK=G.recK||{})[inc.k]=G.t}catch(_){}return o.apply(this,arguments)}}
+},0);
 // ===================== Exportera och importera sparat pass =====================
 function savePack(){G.msig=MAPSIG;return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr()}).slice(0,-1)+',"g":'+packG()+'}'}
 async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
@@ -7892,7 +7910,7 @@ function renderSide(){
   if(fid==='vq'){const e=document.getElementById('vq');if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(_){}}}
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   const ql=document.getElementById('qlist');if(ql){const qs=ql.scrollTop;ql.innerHTML=queueHTML();ql.scrollTop=qs}
-  const openN=G.incidents.filter(i=>!i.kol&&incMine(i)&&Object.keys(missingMine(i)).length).length,qa=document.getElementById('qall');if(qa){qa.disabled=!openN;qa.textContent='Larma alla'+(openN?' ('+openN+')':'')}
+  const openN=G.incidents.filter(i=>!i.kol&&incMine(i)&&Object.keys(missingMine(i)).length&&!dupSkip(i)).length,qa=document.getElementById('qall');if(qa){qa.disabled=!openN;qa.textContent='Larma alla'+(openN?' ('+openN+')':'')}
   document.getElementById('qcount').textContent=G.incidents.length;
   sideDirty=false;
 }
@@ -7948,7 +7966,7 @@ const onPanelClick=e=>{
   else if(d.kolback){kolBack(incById(+d.kolback))}
   else if(d.quick){quickDispatch(incById(+d.quick))}
     else if(d.showinc){showIncMap(incById(+d.showinc))}
-  else if('all' in d){let n=0;for(const inc of G.incidents.filter(i=>!i.kol).sort((a,b)=>a.created-b.created))n+=dispatch(inc,pickFor(inc));if(!n)flash('Inga lediga enheter av rätt typ just nu.')}
+  else if('all' in d){let n=0,dp=0;for(const inc of G.incidents.filter(i=>!i.kol).sort((a,b)=>a.created-b.created)){if(dupSkip(inc)){dp++;continue}n+=dispatch(inc,pickFor(inc))}if(dp)flash(dp+(dp===1?' möjlig dubblett':' möjliga dubbletter')+' hoppades över. Öppna larmet för att slå ihop eller larma ändå.');else if(!n)flash('Inga lediga enheter av rätt typ just nu.')}
   else if(d.add){addNearest(incById(UI.inc),d.add);UI.grp[d.add]=true}
   else if(d.unsel){UI.sel.delete(+d.unsel)}
   else if('clear' in d){UI.sel.clear()}
