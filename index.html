@@ -706,8 +706,8 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
   </section>
 </div>
 
-<script>window.LC_VGH={"1315":"56c9943a2e","1380":"676d4537a8","1381":"6def629490","1382":"b03ea75e17","1383":"1abf168d75","1384":"d49a72ec79","1401":"acaf0182f7","1402":"4d9c4885ec","1407":"babdd7585d","1415":"cae302f883","1419":"3c19a0fafc","1421":"ab0c11eded","1427":"780bf8f7fe","1430":"eb46f9c721","1435":"029f3aecf1","1438":"6b9182fbc8","1439":"89ee7fb5ca","1440":"cb14781a5c","1441":"c2ef0b12d1","1442":"b0c449311c","1443":"889bcf5c87","1444":"a14940e70e","1445":"5d57442bee","1446":"176406cbf6","1447":"516288999b","1452":"4aa970d344","1460":"0ba491c743","1461":"830d4f64f5","1462":"de2d8fec33","1463":"810db1bd44","1465":"51366e8b51","1466":"578534abf8","1470":"dd52400fd7","1471":"ba76fa844c","1472":"09f6f9e18e","1473":"f24c1290f7","1480":"d292e30519","1481":"491bf897bf","1482":"40fbddfc5e","1484":"779d0d16e6","1485":"82de5a01c3","1486":"a1fe1a8604","1487":"322ef24c42","1488":"e6d3eedb77","1489":"220c4df461","1490":"32f4d32db1","1491":"814e3b9448","1492":"109011365e","1493":"30d2c399c0","1494":"5ee96a1ed6","1495":"6855da2d2e","1496":"9924014a86","1497":"c6f75ed737","1498":"66e0f321ec","1499":"7ff9a99989"};window.LCB=[];
-(function(){const V={"bilder.json":"bilder.4f7a7377c8.json","klassisk.json":"klassisk.c0f6277038.json","lager.json":"lager.ef0b0dce08.json"},M={};const get=async n=>{for(let i=0;;i++){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),i?90000:45000);try{const r=await fetch('del/'+V[n],{cache:i?'no-cache':'force-cache',signal:ac.signal});if(!r.ok)throw new Error(n+' '+r.status);return await r.json()}catch(e){if(i>=3)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}finally{clearTimeout(t)}}};
+<script>window.LC_VGH={"1315":"56c9943a2e","1380":"209d5b796b","1381":"9c16e3161a","1382":"b03ea75e17","1383":"839a29444e","1384":"3717023968","1401":"fff064d5c0","1402":"fe3ed60dac","1407":"babdd7585d","1415":"b36ae14c92","1419":"3c19a0fafc","1421":"ab0c11eded","1427":"780bf8f7fe","1430":"eb46f9c721","1435":"e673cdf99e","1438":"6b9182fbc8","1439":"bc2c904de9","1440":"6bbbdcd5bf","1441":"4355f36509","1442":"9779ba89fd","1443":"889bcf5c87","1444":"80f43ddfba","1445":"2eb35b1a6a","1446":"176406cbf6","1447":"516288999b","1452":"0678ed4795","1460":"0ba491c743","1461":"394619f563","1462":"be14a0d195","1463":"a341898474","1465":"4837cdf216","1466":"07eb9a7d6c","1470":"31efd33401","1471":"69c56c109e","1472":"09f6f9e18e","1473":"f24c1290f7","1480":"99848c802d","1481":"5c8bb863b5","1482":"4839dbbb17","1484":"779d0d16e6","1485":"059caa0e5e","1486":"41ee248f24","1487":"78e6cb045d","1488":"d8a5dc8b7c","1489":"9e64e371f9","1490":"a4c3201a6e","1491":"811b5d58b0","1492":"109011365e","1493":"30d2c399c0","1494":"5188f7e62f","1495":"fef2db6933","1496":"9924014a86","1497":"c6f75ed737","1498":"4f4603c2cd","1499":"00181f2657"};window.LCB=[];
+(function(){const V={"bilder.json":"bilder.0e7a3fe1e6.json","klassisk.json":"klassisk.c0f6277038.json","lager.json":"lager.ef0b0dce08.json"},M={};const get=async n=>{for(let i=0;;i++){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),i?90000:45000);try{const r=await fetch('del/'+V[n],{cache:i?'no-cache':'force-cache',signal:ac.signal});if(!r.ok)throw new Error(n+' '+r.status);return await r.json()}catch(e){if(i>=3)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}finally{clearTimeout(t)}}};
 const one=(n,f)=>M[n]||(M[n]=get(n).then(f).catch(e=>{delete M[n];throw e})),set=j=>{for(const k in j)document.getElementById(k).textContent=j[k]};
 window.LC_DEL=c=>Promise.all([one('bilder.json',j=>{window.LCB=j}),one('lager.json',set)].concat(c==='goteborg'?[one('klassisk.json',set)]:[]))})();</script>
 <script type="application/json" id="graph"></script>
@@ -1664,7 +1664,7 @@ function drawBadge(c,t,x,y,ang,lit,on,sel,noArrow){const txt=ABBR[t],w=txt.lengt
   c.fillStyle='rgba(255,255,255,.14)';rr(c,x-w/2,y-h/2,w,h/2,3);c.fill();
   c.fillStyle='#ffffff';c.font='700 10px "IBM Plex Mono", monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+.5);
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;rr(c,x-w/2-5,y-h/2-5,w+10,h+10,7);c.stroke()}}
-const TABS=[['need','Behövs'],['all','Alla'],['brand','Släckbil',['FIRE']],['hojd','Höjd/stege',['LADDER']],['tank','Lastväxlare/tankbil',['TANK']],['trans','Transportfordon/depåbil',['TRANS','DEPA']],['bef','Insatsledare/RIL',['CMD','RIL']],['fip','FIP/IVPA',['FIP']],['spec','Dyk/båt/drönare/robot',['DIVE','BOAT','FBOAT','UAS','ROBOT','CBRN']],['amb','Ambulans',['AMB','ABOAT']],['lva','Lättvård/bedömning/sjuktransport',['LVA','BED','ST']],['lak','Akutläkare',['DOC']],['dim','DIMBIL/helikopter',['DIM','HKP']],['led','PLE/PIV/neonatal',['PLE','PIV','NEO']],['pol','Polis IGV',['POL']],['yb','Yttre befäl',['YB']],['buss','Buss',['BUSS']],['hund','Hundenhet',['DOG']],['pril','Polisens RIL',['PRIL']],['ins','Insatsstyrka',['INS','NIH']],['spt','SPT',['SPT']],['sjo','Sjöpolis',['PBOAT']],['nbs','NBS',['NBS']],['traf','Trafikpolis',['TRAF','TRAFB']],['phkp','Polisflyget',['PHKP']]];
+const TABS=[['need','Behövs'],['all','Alla'],['brand','Släckbil',['FIRE']],['hojd','Höjd/stege',['LADDER']],['tank','Lastväxlare/tankbil',['TANK']],['trans','Transportfordon/depåbil',['TRANS','DEPA']],['bef','Insatsledare/RIL',['CMD','RIL']],['fip','FIP/IVPA',['FIP']],['bv','Bandvagn',['BV']],['spec','Dyk/båt/drönare/robot',['DIVE','BOAT','FBOAT','UAS','ROBOT','CBRN']],['amb','Ambulans',['AMB','ABOAT']],['lva','Lättvård/bedömning/sjuktransport',['LVA','BED','ST']],['lak','Akutläkare',['DOC']],['dim','DIMBIL/helikopter',['DIM','HKP']],['led','PLE/PIV/neonatal',['PLE','PIV','NEO']],['pol','Polis IGV',['POL']],['yb','Yttre befäl',['YB']],['buss','Buss',['BUSS']],['hund','Hundenhet',['DOG']],['pril','Polisens RIL',['PRIL']],['ins','Insatsstyrka',['INS','NIH']],['spt','SPT',['SPT']],['sjo','Sjöpolis',['PBOAT']],['nbs','NBS',['NBS']],['traf','Trafikpolis',['TRAF','TRAFB']],['phkp','Polisflyget',['PHKP']]];
 const esc=s=>String(s).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
 
 // ---------- Riktiga stationer och anropssignaler ----------
@@ -1703,9 +1703,9 @@ const REAL=ALT?CFG.stations.map(s=>[s[0],s[1],s[2],s[3],s[4],s[5].map(v=>[v[0],v
   ['pol','Nationella insatsstyrkan (Arlanda)',57.7772,11.8700,0,[['NIH','1 79-5490','Insatshelikopter, Nationella insatsstyrkan (4 operatörer)']]],
   ['pol','Polisflyget Säve',57.78125,11.86508,0,[['PHKP','1 71-5420','Polishelikopter Bell 429'],['PHKP','1 71-5460','Polishelikopter (Polisflyget Stockholm, tillfälligt på Säve)']]],
   ['pol','Polisen Hisingen',57.73190,11.98574,0,[['YB','1 51-4100','Yttre befäl'],...[4110,4120,4130,4140,4150,4160,4170].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4200','Yttre befäl'],...[4210,4220,4230,4240,4250,4260].map(n=>['POL','1 51-'+n,'IGV (XC60)']),['YB','1 51-4400','Yttre befäl'],...[4410,4420,4430,4440,4450].map(n=>['BUSS','1 51-'+n,'Polisbuss (Caravelle)'])]],
-  ['fire','Kungälvs brandstation',57.88008,11.97311,3,[['FIRE','2 51-7010','Släckbil, heltid (1+1+4)'],['FIRE','2 51-7110','Släckbil, deltid (1+4)'],['LADDER','2 51-7030','Stegbil'],['LADDER','2 51-7130','Hävare'],['TANK','2 51-7040','Lastväxlare'],['TRANS','2 51-7050','Transportfordon'],['TRANS','2 51-7070','Transportfordon'],['CMD','2 51-7080','Insatsledare'],['RIL','2 51-7180','RIL']]],
+  ['fire','Kungälvs brandstation',57.88008,11.97311,3,[['FIRE','2 51-7010','Släckbil, heltid (1+1+4)'],['FIRE','2 51-7110','Släckbil, deltid (1+4)'],['LADDER','2 51-7030','Stegbil'],['LADDER','2 51-7130','Hävare'],['TANK','2 51-7040','Lastväxlare'],['TRANS','2 51-7050','Transportfordon'],['TRANS','2 51-7055','Bandvagn'],['TRANS','2 51-7070','Transportfordon'],['CMD','2 51-7080','Insatsledare'],['RIL','2 51-7180','RIL']]],
   ['fire','Mölndals brandstation',57.6578,12.0210,3,[['FIRE','2 51-1810','Släckbil'],['TANK','2 51-1840','Lastväxlare'],['CMD','2 51-1880','Insatsledare'],['TRANS','2 51-1870','Transportfordon']]],
-  ['fire','Öjersjö brandstation',57.70355,12.15022,3,[['FIRE','2 51-6110','Släckbil'],['TANK','2 51-6140','Lastväxlare'],['ROBOT','2 51-6160','UGV LEO1 brandrobot (Mercedes Sprinter)'],['TRANS','2 51-6170','Transportfordon'],['TRANS','2 51-6360','Depåbil (materiel, mat och uthållighet)'],['TRANS','2 51-6370','Transportfordon (depåenheten, deltid)']]],
+  ['fire','Öjersjö brandstation',57.70355,12.15022,3,[['FIRE','2 51-6110','Släckbil'],['TANK','2 51-6140','Lastväxlare'],['ROBOT','2 51-6160','UGV LEO1 brandrobot (Mercedes Sprinter)'],['TRANS','2 51-6170','Transportfordon'],['TRANS','2 51-6155','Bandvagn'],['TRANS','2 51-6360','Depåbil (materiel, mat och uthållighet)'],['TRANS','2 51-6370','Transportfordon (depåenheten, deltid)']]],
   ['amb','Kungälvs ambulansstation',57.87728,11.94724,3,[['AMB','3 51-9710','Vårdambulans'],['AMB','3 51-9720','Vårdambulans'],['AMB','3 51-9730','Vårdambulans']]],
   ['amb','Kungälvs sjukhus ambulanskansli (Rollsbo)',57.87620,11.93772,3,[['AMB','3 51-9080','Reservambulans',R],['AMB','3 51-9090','Reservambulans',R],['AMB','3 51-5970','Läkarbil (hembesök, två läkare)'],['LVA','3 51-8710','Lättvårdsambulans'],['ST','3 51-7710','Sjuktransport'],['ST','3 51-7720','Sjuktransport']]],
   ['amb','Ambulans Mölndal',57.6610,12.0107,3,[['AMB','3 51-9240','Vårdambulans (XC90)'],['AMB','3 51-9250','Vårdambulans (XC90)']]],
@@ -1728,7 +1728,7 @@ function lvtMig(){const s=G.stations.find(s=>(s.orig||s.name)==='Gränspolisen L
   for(const v of G.vehicles)if(v.st===s.id){if(/^1 58-/.test(v.orig||v.name)){v.label=v.type==='YB'?'Yttre befäl':v.type==='BUSS'?'Polisbuss':'Radiobil';v.secV=0;v.secN=null}if(v.status===1&&!v.path.length&&v.node===old){v.node=n;v.x=NX[n];v.y=NY[n]}}}
 function stMerge(){lvtMig();for(const [a,b] of [['Trafikpolisen Halmstad','Polisen Halmstad'],['Trafikpolisen Skaraborg','Polisen Skara'],['Kommunpolisen Lerum','Polisen Alingsås']]){const A=G.stations.find(s=>(s.orig||s.name)===a),B=G.stations.find(s=>(s.orig||s.name)===b);if(!A)continue;if(!B){for(const v of G.vehicles)if(v.st===A.id){try{leaveScene(v)}catch(_){}}G.vehicles=G.vehicles.filter(v=>v.st!==A.id);G.stations=G.stations.filter(s=>s!==A);continue}for(const v of G.vehicles)if(v.st===A.id){const home=v.status===1&&!v.path.length&&v.node===A.node;v.st=B.id;if(home){v.node=B.node;v.x=NX[B.node];v.y=NY[B.node]}}G.stations=G.stations.filter(s=>s!==A)}
   const L=G.stations.find(s=>/^Lidköpings brandstation/.test(s.orig||s.name));if(L)G.vehicles=G.vehicles.filter(v=>!((v.orig||v.name)==='2 53-8180'&&v.st===L.id&&!v.inc))}
-function syncReal(){try{stMerge()}catch(e){console.warn(e)}fixLbl();if(!G._stRen){G._stRen=1;const RN={"Kållekärrs brandstation (deltid)":"Kållekärrs brandstation (dagtid vardagar, annars deltid)","Ale brandstation (deltid)":"Ale brandstation (heltid)","Lilla Edets brandstation (deltid)":"Lilla Edets brandstation (heltid)","Götene brandstation (deltid)":"Götene brandstation (heltid)","Lindome brandstation (deltid)":"Lindome brandstation (heltid)","Marstrands brandstation (heltid)":"Marstrands brandstation (deltid)","Lysekils brandstation (heltid)":"Lysekils brandstation (deltid)","Skara brandstation (deltid)":"Skara brandstation (heltid)"};for(const st of G.stations){if(RN[st.name])st.name=RN[st.name];if(st.orig&&RN[st.orig])st.orig=RN[st.orig]}}
+function syncReal(){if(!G._varo){G._varo=1;const f=n=>String(n||'').replace(/^2 55-57(10|60|99)$/,'2 55-47$1');for(const v of G.vehicles){if(/^2 55-57/.test(v.name)){const n=f(v.name);for(const i of G.incidents||[])if(i.U&&i.U[v.name]){i.U[n]=i.U[v.name];delete i.U[v.name]}v.name=n}if(v.orig)v.orig=f(v.orig)}if(G.seen)G.seen=G.seen.map(f)}try{stMerge()}catch(e){console.warn(e)}fixLbl();if(!G._stRen){G._stRen=1;const RN={"Kållekärrs brandstation (deltid)":"Kållekärrs brandstation (dagtid vardagar, annars deltid)","Ale brandstation (deltid)":"Ale brandstation (heltid)","Lilla Edets brandstation (deltid)":"Lilla Edets brandstation (heltid)","Götene brandstation (deltid)":"Götene brandstation (heltid)","Lindome brandstation (deltid)":"Lindome brandstation (heltid)","Marstrands brandstation (heltid)":"Marstrands brandstation (deltid)","Lysekils brandstation (heltid)":"Lysekils brandstation (deltid)","Skara brandstation (deltid)":"Skara brandstation (heltid)"};for(const st of G.stations){if(RN[st.name])st.name=RN[st.name];if(st.orig&&RN[st.orig])st.orig=RN[st.orig]}}
   if(!G.seen){G.seen=G.vehicles.map(v=>v.orig||v.name);for(const s of G.stations)if(!s.orig)s.orig=s.name}
   if((G.nbsV||0)<1){const re=/^1 59-71[1-4]0$/;for(const v of G.vehicles){const o=v.orig||v.name;if(re.test(o)&&v.type==='NBS'){const nn=o.replace('1 59-','1 71-');if(v.name===o)v.name=nn;v.orig=nn;G.seen=G.seen.map(x=>x===o?nn:x)}}G.nbsV=1}
   if((G.v52||0)<1){const su=G.stations.find(x=>(x.orig||x.name)==='SU Ambulans & Prehospital sjukvård'),ac=G.stations.find(x=>(x.orig||x.name)==='Ambulans City');
@@ -3288,7 +3288,7 @@ function crewOld(v){if(orgOf(v.type)!=='fire'||!['FIRE','LADDER','TANK','TRANS',
 // led = befäl, bm1–bm3 = bara brandmän, sl3 = styrkeledare och två brandmän, ut = bemannas av stationen när den larmas
 function crewKind(v){if(orgOf(v.type)!=='fire')return null;const n=String(v.orig||v.name),l=v.label||'';if(n==='2 51-6370'||/yträddning|sjukvårdsfordon/i.test(l))return 'bm2';const o=crewOld(v);if(o)return o;if(v.res||/reserv/i.test(l)||v.type==='BOAT')return null;
   if(v.type==='CMD')return /FIP|IVPA/.test(l)?'bm1':'led';
-  return {RIL:'led',DIVE:'bm3',DEPA:'bm2',FIP:'bm1',ROBOT:'bm2',CBRN:'bm2',FBOAT:'bm2',UAS:'bm1',FIRE:'sl3',LADDER:'bm1',TANK:'bm1',TRANS:'ut'}[v.type]||null}
+  return {RIL:'led',DIVE:'bm3',DEPA:'bm2',FIP:'bm1',BV:'bm2',ROBOT:'bm2',CBRN:'bm2',FBOAT:'bm2',UAS:'bm1',FIRE:'sl3',LADDER:'bm1',TANK:'bm1',TRANS:'ut'}[v.type]||null}
 const ledT=v=>{const l=v.label||'';return /vakthavande räddningschef/i.test(l)?'Vakthavande räddningschef':/räddningschef i beredskap/i.test(l)?'Räddningschef i beredskap':/vakthavande befäl/i.test(l)?'Vakthavande befäl':v.type==='RIL'?'Räddningsinsatsledare':'Insatsledare'};
 const isL=m=>m.role==='SL'||m.role==='LED',mTit=m=>m.role==='LED'?m.t:'Styrkeledare';
 const ROS=new Map();
@@ -4078,9 +4078,35 @@ VEH.DEPA={name:'Depåbil',speed:12.5};TORDER.DEPA=50;if(!CAT[0][2].includes('DEP
 function depaFix(){for(const v of G.vehicles)if(v.type==='TRANS'&&/^Depåbil/i.test(v.label||''))v.type='DEPA'}
 {const o=vSprite;vSprite=function(v){if(v&&v.type==='DEPA')return 'f_depa';return o.apply(this,arguments)}}
 VEH.FIP={name:'FIP (förstainsatsperson)',speed:16.5};TORDER.FIP=51;if(!CAT[0][2].includes('FIP'))CAT[0][2].push('FIP');VSTYLE.FIP=VSTYLE.CMD;ROLEV.FIP='FIP';ABBR.FIP='FIP';ABBR.DEPA=ABBR.DEPA||'DEP';CAPN.FIP='FIP';VICON.FIP=VICON.CMD;VICON.DEPA=VICON.DEPA||VICON.TRANS;
-function st7Fix(){let kv=0;for(const v of G.vehicles)if(v.type!=='ST'&&orgOf(v.type)==='amb'&&/^3 5\d-7\d{3}$/.test(v.orig||v.name)){if(v.inc||v.job||v.status!==1&&v.status!==4){kv=1;continue}v.type='ST';v.label='Sjuktransport'+(v.res?', reserv':'')}return !kv}
+function st7Fix(){let kv=0;for(const v of G.vehicles)if(v.type!=='ST'&&orgOf(v.type)==='amb'&&/^3 5[0-46-9]-7\d{3}$/.test(v.orig||v.name)){if(v.inc||v.job||v.status!==1&&v.status!==4){kv=1;continue}v.type='ST';v.label='Sjuktransport'+(v.res?', reserv':'')}return !kv}
 function fipFix(){for(const v of G.vehicles)if(v.type==='CMD'&&/^(FIP|IVPA)/i.test(v.label||''))v.type='FIP'}
 {const o=vSprite;vSprite=function(v){if(v&&v.type==='FIP'){v.type='CMD';try{return o.apply(this,arguments)}finally{v.type='FIP'}}return o.apply(this,arguments)}}
+VEH.BV={name:'Bandvagn',speed:13};TORDER.BV=52;if(!CAT[0][2].includes('BV'))CAT[0][2].push('BV');VSTYLE.BV=VSTYLE.TANK;ROLEV.BV='Bandvagn';ABBR.BV='BV';CAPN.BV='Bandvagnsförare';VICON.BV=VICON.TRANS;
+// ---- bandvagnar: lastväxlaren på samma station kör ut bandvagnen på flaket och är upptagen så länge ----
+const BVK=/skogsbr|gräsbr|markbr|terräng|försvunn|borttapp|snö|jordskred|vilse|rök i skogen/i,bvUse=inc=>BVK.test((INCK[inc.k]||{}).name||'')&&!/demens|terminal|köpcentrum/i.test((INCK[inc.k]||{}).name||'');
+function bvF(inc){return bvUse(inc)&&G.vehicles.some(v=>v.type==='BV'&&v.inc===inc.id&&v.status===3)?1.15:1}
+function bvLoad(v){if(v.lvk)return;const u=G.vehicles.find(u=>u.type==='TANK'&&u.st===v.st&&!u.bvk&&/lastväxlare/i.test(u.label||'')&&free(u)&&u.status===1&&!u.path.length);if(u){v.lvk=u.id;u.bvk=v.id;sideDirty=true}}
+let bvG=null;function bvTick(){if(bvG!==G){bvG=G;for(const v of G.vehicles)if(v.type==='TRANS'&&/^Bandvagn/.test(v.label||''))v.type='BV'}
+  if(!G._lv55){let kv=0;for(const v of G.vehicles)if(v.type==='ST'&&/^3 55-7\d{3}$/.test(v.orig||v.name)){if(v.inc||v.job||v.status!==1&&v.status!==4){kv=1;continue}v.type='LVA';v.label='Lättvårdsambulans'}G._lv55=kv?0:1}
+  for(const v of G.vehicles){if(v.type==='BV'){if(v.lvk&&(!v.inc&&v.status===1&&!v.path.length||!vById(v.lvk))){const u=vById(v.lvk);if(u)u.bvk=null;v.lvk=null;sideDirty=true}
+      if(v.inc&&v.status===3){const inc=incById(v.inc);if(inc&&!inc.bvL){inc.bvL=1;log(v.name+': '+(v.lvk?'Bandvagnen är avlastad från lastväxlaren':'Bandvagnen är avlastad')+(bvUse(inc)?' och hjälper till i terrängen.':'.'),'u')}}}
+    else if(v.bvk){const b=vById(v.bvk);if(!b||b.lvk!==v.id)v.bvk=null}}}
+{const o=dispatch;dispatch=function(inc,ids){const r=o.apply(this,arguments);if(inc)for(const id of ids||[]){const v=vById(id);if(v&&v.type==='BV'&&v.inc===inc.id&&v.status===2)bvLoad(v)}return r}}
+{const o=free;free=function(v){return v.bvk?false:o.apply(this,arguments)}}
+{const o=why;why=function(v){if(v.bvk){const b=vById(v.bvk);if(b)return'Kör bandvagnen '+b.name}return o.apply(this,arguments)}}
+{const o=vSprite;vSprite=function(v){if(!v)return o.apply(this,arguments);if(v.type==='DEPA'&&(v.orig||v.name)==='2 55-1260')return'h_depa';if(v.type==='BV'){const u=v.lvk&&v.status!==3&&vById(v.lvk);return u&&o.call(this,u)||'h_bv'}if(/^3 55-/.test(v.orig||v.name)){if(v.type==='LVA')return'h_lattvardsambulans';if(v.type==='PLE')return'h_acib';if(v.type==='AMB')return /XC90/i.test(v.label)?'h_xc90':/Crafter/i.test(v.label)?'h_crafter':/Chevrolet/i.test(v.label)?'h_chevrolet':o.apply(this,arguments)}return o.apply(this,arguments)}}
+// på plats står lastväxlaren kvar bakom bandvagnen den har släppt av
+function drawBvLv(inc,z,now){for(const v of G.vehicles)if(v.type==='BV'&&v.inc===inc.id&&v.status===3&&v.lvk){const u=vById(v.lvk);if(!u)continue;const h=v.hd||0;drawHost1(inc,z,now,[vSprite(u),u.name,'TANK',0,1],[v.x-Math.cos(h)*13,v.y-Math.sin(h)*13,h])}}
+const GPZ={Majorna:[57.6915,11.922],Vallgraven:[57.7055,11.968],'Västra Frölunda':[57.6525,11.9115],'Linnéstaden':[57.696,11.952],Nordstaden:[57.709,11.969],'Kungsladugård':[57.6805,11.913],Lorensberg:[57.698,11.979],'Högsbo':[57.671,11.937],Haga:[57.6985,11.959],'Gårda':[57.703,11.993],Masthugget:[57.698,11.94],'Örgryte':[57.696,12.01],Guldheden:[57.683,11.974],Tynnered:[57.6455,11.889],Johanneberg:[57.69,11.984],Olskroken:[57.715,12.002],'Järnbrott':[57.6525,11.937],Askim:[57.628,11.945]},
+  GPC=['Majorna','Vallgraven','Västra Frölunda','Linnéstaden','Nordstaden','Kungsladugård','Lorensberg','Högsbo','Haga','Gårda','Masthugget','Örgryte','Guldheden','Tynnered','Johanneberg','Olskroken'],GPM=['Västra Frölunda','Majorna','Högsbo','Askim','Tynnered','Järnbrott'];
+let gpG=null,gpA=null,gpT=0;
+// områdena roterar varannan timme; sex av Mölndals bilar täcker sydvästra Göteborg
+function gpInit(){if(gpG===G)return gpA;gpG=G;gpA=new Map();const near=k=>{const p=proj(GPZ[k][0],GPZ[k][1]),n=nearestNode(p[0],p[1]);return n>=0&&Math.hypot(NX[n]-p[0],NY[n]-p[1])<600};if(!near('Majorna')||!near('Västra Frölunda'))return gpA;
+  const of=re=>new Set(G.stations.filter(s=>re.test(s.orig||s.name)).map(s=>s.id)),car=v=>(v.type==='POL'||v.type==='BUSS')&&!v.sjo&&!v.res&&!isGV(v),srt=(a,b)=>(a.type==='BUSS')-(b.type==='BUSS')||a.id-b.id;
+  const A=of(/^Polisen (Göteborg City|Rättscentrum)/),B=of(/^Polisen Mölndal/);G.vehicles.filter(v=>car(v)&&A.has(v.st)).sort(srt).forEach((v,i)=>gpA.set(v.id,[GPC,i]));G.vehicles.filter(v=>v.type==='POL'&&car(v)&&!v.civ&&B.has(v.st)).sort(srt).slice(0,6).forEach((v,i)=>gpA.set(v.id,[GPM,i]));return gpA}
+function gpZone(v){const a=gpInit().get(v.id);if(!a)return null;const n=a[0][(a[1]+Math.floor(G.t/7200))%a[0].length],p=proj(GPZ[n][0],GPZ[n][1]);v.secN=n;return{n,x:p[0],y:p[1]}}
+function gpTick(){if(G.t<gpT&&gpG===G)return;gpT=G.t+60;for(const [id,a] of gpInit())if(a[0]===GPM){const v=vById(id);if(v&&(!v.cover||v.cover!=='Göteborg sydväst')){v.cover='Göteborg sydväst';v.coverUntil=1e12;v.secV=0}}}
+setTimeout(()=>{const o=sectorOf;sectorOf=function(v){if(v&&(!v.cover||v.cover==='Göteborg sydväst')&&(v.type==='POL'||v.type==='BUSS')){const z=gpZone(v);if(z)return z}return o.apply(this,arguments)}},0);
 function depaTick(){for(const inc of G.incidents){if(inc.rep)continue;if(!tgIn(inc.bx,inc.by)){if(inc.extra&&inc.extra.DEPA){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}continue}if(inc.extra&&inc.extra.DEPA&&!G.vehicles.some(v=>v.type==='DEPA'&&(v.inc===inc.id||!v.inc&&!v.unm))){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}if(inc.falsk||inc.depa||leadOrg(inc)!=='fire'||!eldK(inc.k))continue;const on=G.vehicles.filter(v=>v.inc===inc.id&&orgOf(v.type)==='fire'&&v.status===3);
     if(!inc.rpFA||G.t-inc.rpFA<55*60||on.length<5||(inc.progress||0)>.75)continue;if(!G.vehicles.some(v=>v.type==='DEPA'&&!v.inc&&!v.unm))continue;inc.depa=1;inc.extra.DEPA=(inc.extra.DEPA||0)+1;inc.vis=inc.vis||{};inc.vis.DEPA=1;const w=rpWho(inc,'fire');
     if(w)rpStore(inc,w,fireLvl(w),['Insatsen blir lång, vi begär depåbilen till platsen för mat, dryck och materiel. Ny prognos '+rpP(inc)+' minuter.']);else log('Räddningstjänsten: Begär depåbil till '+inc.addr+'.');beep();sideDirty=true}}
@@ -4116,7 +4142,7 @@ function heliAsk(P,x,y,why){const v=vById(P.ids[0]);const d=document.createEleme
 addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof UI!=='undefined'&&UI.heliPick){UI.heliPick=null;heliCur(false);flash('Besättningen väljer själv en landningsplats.')}});
 function heliTick(dt){for(const v of G.vehicles){if(v.type!=='PHKP'||v.friN||v.status!==3||!v.inc)continue;const inc=incById(v.inc);if(!inc||inc.chase)continue;const t=rpTxt(inc),r=/sök|försvunnen|saknad|rymt|efterlyst|flykt|jakt/.test(t)?650:/skott|skjut|vapen|gisslan|upplopp|demonstr/.test(t)?380:260;
     v.orbA=(v.orbA===undefined?Math.atan2(v.y-inc.by,v.x-inc.bx):v.orbA)+dt*(26/r);const tx=inc.bx+Math.cos(v.orbA)*r,ty=inc.by+Math.sin(v.orbA)*r,k=Math.min(1,dt*.6);v.x+=(tx-v.x)*k;v.y+=(ty-v.y)*k;v.hd=v.orbA+Math.PI/2;v.park=[v.x,v.y,v.hd];v.path=[]}}
-{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}if(!G._fipF){G._fipF=1;fipFix()}if(!G._st7)G._st7=st7Fix()?1:0;ledTick();depaTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
+{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}if(!G._fipF){G._fipF=1;fipFix()}if(!G._st7)G._st7=st7Fix()?1:0;ledTick();depaTick();bvTick();gpTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
 
 // ===================== Larm från en enhet som redan är på plats =====================
 const ASST={aass1:'AMB',aass2:'AMB',aass3:'AMB',dogdrugs:'POL',manhunt:'POL',x4copramrun:'POL',pursuit:'POL'};
@@ -5025,180 +5051,230 @@ D("p_spt2",LCB[53],[LCB[54],LCB[55]],70,38,0,250);
 D("c_buss3",LCB[56],[LCB[57],LCB[58]],70,45,0,250);
 D("m_f7a",LCB[59],[LCB[60],LCB[61]],65,41,0,250);
 D("m_f7b",LCB[62],[LCB[63],LCB[64]],70,40,0,250);
-D("m_mp1",LCB[65],[LCB[66],LCB[67]],70,37,0,250);
-D("m_mp2",LCB[68],[LCB[69],LCB[70]],70,33,0,250);
-D("c_bmw",LCB[71],[LCB[72],LCB[73]],70,46,0,250);
-D("c_sprinter",LCB[74],[LCB[75],LCB[76]],70,46,1,250);
-D("a_sprinter",LCB[77],[LCB[78],LCB[79],LCB[80]],70,46,0,200);
-D("a_lva",LCB[81],[LCB[82],LCB[83]],70,46,0,250);
-D("a_ple",LCB[84],[LCB[85],LCB[86]],70,46,0,250);
-D("a_st",LCB[87],[LCB[88],LCB[89]],70,46,0,250);
-D("a_doc",LCB[90],[LCB[91],LCB[92]],70,46,0,250);
-D("a_neo",LCB[93],[LCB[94],LCB[95]],70,38,0,200);
-D("a_hkp",LCB[96],[],80,51,0,250);
-D("a_xc90",LCB[97],[LCB[98],LCB[99]],70,46,0,250);
-D("f_sl2",LCB[100],[LCB[101],LCB[102]],75,44,0,250);
-D("f_sl3",LCB[103],[LCB[104],LCB[105]],70,46,1,250);
-D("f_steg2",LCB[106],[LCB[107],LCB[108]],39,43,0,250);
-D("f_sl",LCB[109],[LCB[110],LCB[111]],70,46,0,250);
-D("f_steg",LCB[112],[LCB[113],LCB[114]],70,46,1,250);
-D("f_hav",LCB[115],[LCB[116],LCB[117]],70,46,0,250);
-D("f_lv",LCB[118],[LCB[119],LCB[120]],70,46,1,250);
-D("f_lvi",LCB[121],[LCB[122],LCB[123]],70,46,0,250);
-D("f_ril",LCB[124],[LCB[125],LCB[126]],70,46,0,250);
-D("f_dyk",LCB[127],[LCB[128],LCB[129]],70,46,1,250);
-D("f_trans",LCB[130],[LCB[131],LCB[132]],70,46,0,250);
-D("f_leo",LCB[133],[LCB[134],LCB[135]],70,46,0,250);
-D("f_mcb",LCB[136],[LCB[137],LCB[138]],70,46,0,250);
-D("f_depa",LCB[139],[LCB[140],LCB[141]],70,46,1,250);
-D("f_xc90",LCB[142],[LCB[143],LCB[144]],70,46,0,250);
-D("g_f550",LCB[145],[LCB[146],LCB[147]],60,37,0,250);
-D("g_pbat1",LCB[148],[],59,22,1,150);
-D("g_pbat2",LCB[149],[],60,19,0,150);
-D("g_barg",LCB[150],[],60,31,0,150);
-D("g_ambulansbat",LCB[151],[],60,22,1,150);
-D("g_raddningsbat",LCB[152],[],57,20,1,150);
-D("g_5820",LCB[153],[LCB[154],LCB[155]],60,30,0,250);
-D("g_slackbilskovde",LCB[156],[LCB[157],LCB[158]],60,32,1,250);
-D("g_havare3",LCB[159],[LCB[160],LCB[161]],60,37,1,250);
-D("g_havare4",LCB[162],[LCB[163],LCB[164]],60,36,0,250);
-D("g_tankbil",LCB[165],[LCB[166],LCB[167]],56,34,0,250);
-D("g_lastvaxlare2",LCB[168],[LCB[169],LCB[170]],57,29,0,250);
-D("g_transport3",LCB[171],[LCB[172],LCB[173]],60,30,0,250);
-D("g_insatsledaretiguan",LCB[174],[LCB[175],LCB[176]],60,30,0,250);
-D("g_slackbil5",LCB[177],[LCB[178],LCB[179]],60,34,0,250);
-D("g_hojd1",LCB[180],[LCB[181],LCB[182]],60,30,0,250);
-D("g_lastvaxlare3",LCB[183],[LCB[184],LCB[185]],60,36,0,250);
-D("g_buss",LCB[186],[LCB[187],LCB[188]],60,30,1,250);
-D("g_ril2",LCB[189],[LCB[190],LCB[191]],60,29,1,250);
-D("g_fip1",LCB[192],[LCB[193],LCB[194]],60,23,0,250);
-D("g_lastvaxlare",LCB[195],[LCB[196],LCB[197]],60,37,1,250);
-D("g_transport",LCB[198],[LCB[199],LCB[200]],60,25,0,250);
-D("g_hojd2",LCB[201],[LCB[202],LCB[203]],59,34,1,250);
-D("g_hedekasslackbil",LCB[204],[LCB[205],LCB[206]],60,30,0,250);
-D("g_tankbil4",LCB[207],[LCB[208],LCB[209]],60,31,0,250);
-D("g_slackbil4",LCB[210],[LCB[211],LCB[212]],60,33,0,250);
-D("g_slackbil3",LCB[213],[LCB[214],LCB[215]],60,30,0,250);
-D("g_tankbil2",LCB[216],[LCB[217],LCB[218]],60,31,0,250);
-D("g_lastvaxlare5",LCB[219],[LCB[220],LCB[221]],53,32,0,250);
-D("g_lastvaxlare4",LCB[222],[LCB[223],LCB[224]],60,30,0,250);
-D("g_tankbil3",LCB[225],[LCB[226],LCB[227]],60,34,0,250);
-D("g_slackbil6",LCB[228],[LCB[229],LCB[230]],60,29,0,250);
-D("g_slackbil7",LCB[231],[LCB[232],LCB[233]],60,34,0,250);
-D("g_transportfordonborf1",LCB[234],[],64,37,0,150);
-D("g_tankbil7",LCB[235],[LCB[236],LCB[237]],60,33,1,250);
-D("g_kemochrestvardefordon",LCB[238],[LCB[239],LCB[240]],60,35,0,250);
-D("g_stegbil2",LCB[241],[LCB[242],LCB[243]],60,31,0,250);
-D("g_slackbilfyrbodal2",LCB[244],[LCB[245],LCB[246]],60,32,0,250);
-D("g_slackbil8",LCB[247],[LCB[248],LCB[249]],60,32,0,250);
-D("g_tankbil5",LCB[250],[LCB[251],LCB[252]],60,34,0,250);
-D("g_raddningsenhet2",LCB[253],[LCB[254],LCB[255]],60,28,0,250);
-D("g_lastvaxlare6",LCB[256],[LCB[257],LCB[258]],60,32,0,250);
-D("g_slackbil9",LCB[259],[LCB[260],LCB[261]],60,29,0,250);
-D("g_sarfslackbil1",LCB[262],[LCB[263],LCB[264]],60,30,1,250);
-D("g_hojd3",LCB[265],[LCB[266],LCB[267]],58,40,1,250);
-D("g_kem2",LCB[268],[LCB[269],LCB[270]],56,40,0,250);
-D("g_ytraddning",LCB[271],[LCB[272],LCB[273]],60,34,0,250);
-D("g_hojd4",LCB[274],[LCB[275],LCB[275]],60,40,0,250);
-D("g_lastvaxlare8",LCB[276],[],62,38,1,150);
-D("g_dyk",LCB[277],[LCB[278],LCB[279]],60,33,1,250);
-D("g_insatsledarereserv",LCB[280],[LCB[281],LCB[282]],60,28,0,250);
-D("g_insatsledarexc60b",LCB[283],[LCB[284],LCB[285]],60,28,1,250);
-D("g_lastvaxlare7",LCB[286],[LCB[287],LCB[288]],59,30,0,250);
-D("g_hojd5",LCB[289],[LCB[290],LCB[291]],55,40,0,250);
-D("g_slackbilsarf",LCB[292],[LCB[293],LCB[294]],60,31,0,250);
-D("g_hojd8",LCB[295],[LCB[296],LCB[297]],59,34,1,250);
-D("g_lastvaxlare9",LCB[298],[LCB[299],LCB[300]],60,32,1,250);
-D("g_insatsledaremercedes",LCB[301],[LCB[302],LCB[303]],60,33,0,250);
-D("g_hojd6",LCB[304],[LCB[305],LCB[306]],60,33,1,250);
-D("g_transportfordon3",LCB[307],[LCB[308],LCB[309]],60,31,1,250);
-D("g_insatsledarexc60",LCB[310],[LCB[311],LCB[312]],60,33,0,250);
-D("g_insatsledarexc70",LCB[313],[LCB[314],LCB[315]],60,33,0,250);
-D("g_slackbil",LCB[316],[LCB[317],LCB[318]],60,31,0,250);
-D("g_slackbil2",LCB[319],[],60,40,0,150);
-D("g_transport2",LCB[320],[LCB[321],LCB[322]],58,40,0,250);
-D("g_lastvaxlare10",LCB[323],[LCB[324],LCB[325]],59,40,0,250);
-D("g_6370",LCB[326],[LCB[327],LCB[328]],60,27,1,250);
-D("g_slackbil11",LCB[329],[LCB[330],LCB[331]],60,31,1,250);
-D("g_hojd7",LCB[332],[LCB[333],LCB[334]],59,33,1,250);
-D("g_raddningsenhet60",LCB[335],[LCB[336],LCB[337]],60,36,1,250);
-D("g_donso",LCB[338],[],58,33,0,150);
-D("f_kemlv",LCB[339],[LCB[340],LCB[341]],60,37,0,250);
-D("p_trafb2",LCB[342],[LCB[343],LCB[344]],60,35,1,250);
-D("p_hkp2",LCB[345],[],92,51,0,150);
-D("t_tma",LCB[346],[LCB[347],LCB[348]],40,40,0,250);
-D("f_7320",LCB[349],[LCB[350],LCB[351]],60,32,1,250);
-D("f_6370",LCB[352],[LCB[353],LCB[354]],60,27,1,250);
-D("f_trans2",LCB[355],[LCB[356],LCB[357]],60,25,0,250);
+D("h_acib",LCB[65],[LCB[66],LCB[67]],70,39,0,250);
+D("h_bv",LCB[68],[LCB[69],LCB[69]],70,36,0,250);
+D("h_chevrolet",LCB[70],[LCB[71],LCB[72]],70,33,1,250);
+D("h_crafter",LCB[73],[LCB[74],LCB[75]],70,44,0,250);
+D("h_depa",LCB[76],[LCB[77],LCB[78]],70,35,0,250);
+D("h_dyk1",LCB[79],[LCB[80],LCB[81]],68,41,0,250);
+D("h_fip",LCB[82],[LCB[83],LCB[84]],70,40,1,250);
+D("h_fip2",LCB[85],[LCB[86],LCB[87]],70,35,0,250);
+D("h_fip3",LCB[88],[LCB[89],LCB[90]],70,36,1,250);
+D("h_fip4",LCB[91],[LCB[92],LCB[93]],70,33,1,250);
+D("h_fip5",LCB[94],[LCB[95],LCB[96]],70,38,1,250);
+D("h_fip6",LCB[97],[LCB[98],LCB[99]],70,42,0,250);
+D("h_havare",LCB[100],[LCB[101],LCB[102]],70,40,0,250);
+D("h_havare2",LCB[103],[LCB[104],LCB[105]],50,31,1,250);
+D("h_havare3",LCB[106],[LCB[107],LCB[108]],60,45,1,250);
+D("h_insatsledare",LCB[109],[LCB[110],LCB[111]],70,38,0,250);
+D("h_insatsledare2",LCB[112],[LCB[113],LCB[114]],70,35,0,250);
+D("h_insatsledare3",LCB[115],[LCB[116],LCB[117]],70,45,0,250);
+D("h_insatsledare4",LCB[118],[LCB[119],LCB[120]],70,33,0,250);
+D("h_insatsledare5",LCB[121],[LCB[122],LCB[123]],68,45,0,250);
+D("h_lastvaxlare",LCB[124],[LCB[125],LCB[126]],59,45,1,250);
+D("h_lastvaxlare2",LCB[127],[LCB[128],LCB[129]],70,45,1,250);
+D("h_lastvaxlare3",LCB[130],[LCB[131],LCB[132]],69,36,0,250);
+D("h_lastvaxlare4",LCB[133],[LCB[134],LCB[135]],70,41,1,250);
+D("h_lastvaxlare5",LCB[136],[LCB[137],LCB[138]],70,44,1,250);
+D("h_lastvaxlare6",LCB[139],[LCB[140],LCB[141]],70,40,0,250);
+D("h_lastvaxlare7",LCB[142],[LCB[143],LCB[144]],65,45,0,250);
+D("h_lastvaxlare8",LCB[145],[LCB[146],LCB[147]],70,30,0,250);
+D("h_lattvardsambulans",LCB[148],[LCB[149],LCB[150]],70,44,0,250);
+D("h_ril",LCB[151],[LCB[152],LCB[153]],70,34,1,250);
+D("h_slackbil",LCB[154],[LCB[155],LCB[156]],70,36,0,250);
+D("h_slackbil10",LCB[157],[LCB[158],LCB[159]],70,45,1,250);
+D("h_slackbil11",LCB[160],[LCB[161],LCB[162]],70,34,1,250);
+D("h_slackbil12",LCB[163],[LCB[164],LCB[165]],70,42,0,250);
+D("h_slackbil13",LCB[166],[LCB[167],LCB[168]],70,41,1,250);
+D("h_slackbil14",LCB[169],[LCB[170],LCB[171]],70,40,0,250);
+D("h_slackbil2",LCB[172],[LCB[173],LCB[174]],70,44,0,250);
+D("h_slackbil3",LCB[175],[LCB[176],LCB[177]],70,42,0,250);
+D("h_slackbil4",LCB[178],[LCB[179],LCB[180]],70,39,1,250);
+D("h_slackbil5",LCB[181],[LCB[182],LCB[183]],68,42,0,250);
+D("h_slackbil6",LCB[184],[LCB[185],LCB[186]],70,40,0,250);
+D("h_slackbil7",LCB[187],[LCB[188],LCB[189]],59,32,0,250);
+D("h_slackbil8",LCB[190],[LCB[191],LCB[192]],70,39,1,250);
+D("h_slackbil9",LCB[193],[LCB[194],LCB[195]],70,36,0,250);
+D("h_stegbil",LCB[196],[LCB[197],LCB[197]],70,45,0,250);
+D("h_tankbil",LCB[198],[LCB[199],LCB[200]],70,43,0,250);
+D("h_transportfordon",LCB[201],[LCB[202],LCB[203]],70,35,0,250);
+D("h_transportfordon2",LCB[204],[LCB[205],LCB[206]],70,33,0,250);
+D("h_transportfordon3",LCB[207],[LCB[208],LCB[209]],54,36,1,250);
+D("h_xc90",LCB[210],[LCB[211],LCB[212]],65,45,0,250);
+D("m_mp1",LCB[213],[LCB[214],LCB[215]],70,37,0,250);
+D("m_mp2",LCB[216],[LCB[217],LCB[218]],70,33,0,250);
+D("c_bmw",LCB[219],[LCB[220],LCB[221]],70,46,0,250);
+D("c_sprinter",LCB[222],[LCB[223],LCB[224]],70,46,1,250);
+D("a_sprinter",LCB[225],[LCB[226],LCB[227],LCB[228]],70,46,0,200);
+D("a_lva",LCB[229],[LCB[230],LCB[231]],70,46,0,250);
+D("a_ple",LCB[232],[LCB[233],LCB[234]],70,46,0,250);
+D("a_st",LCB[235],[LCB[236],LCB[237]],70,46,0,250);
+D("a_doc",LCB[238],[LCB[239],LCB[240]],70,46,0,250);
+D("a_neo",LCB[241],[LCB[242],LCB[243]],70,38,0,200);
+D("a_hkp",LCB[244],[],80,51,0,250);
+D("a_xc90",LCB[245],[LCB[246],LCB[247]],70,46,0,250);
+D("f_sl2",LCB[248],[LCB[249],LCB[250]],75,44,0,250);
+D("f_sl3",LCB[251],[LCB[252],LCB[253]],70,46,1,250);
+D("f_steg2",LCB[254],[LCB[255],LCB[256]],39,43,0,250);
+D("f_sl",LCB[257],[LCB[258],LCB[259]],70,46,0,250);
+D("f_steg",LCB[260],[LCB[261],LCB[262]],70,46,1,250);
+D("f_hav",LCB[263],[LCB[264],LCB[265]],70,46,0,250);
+D("f_lv",LCB[266],[LCB[267],LCB[268]],70,46,1,250);
+D("f_lvi",LCB[269],[LCB[270],LCB[271]],70,46,0,250);
+D("f_ril",LCB[272],[LCB[273],LCB[274]],70,46,0,250);
+D("f_dyk",LCB[275],[LCB[276],LCB[277]],70,46,1,250);
+D("f_trans",LCB[278],[LCB[279],LCB[280]],70,46,0,250);
+D("f_leo",LCB[281],[LCB[282],LCB[283]],70,46,0,250);
+D("f_mcb",LCB[284],[LCB[285],LCB[286]],70,46,0,250);
+D("f_depa",LCB[287],[LCB[288],LCB[289]],70,46,1,250);
+D("f_xc90",LCB[290],[LCB[291],LCB[292]],70,46,0,250);
+D("g_f550",LCB[293],[LCB[294],LCB[295]],60,37,0,250);
+D("g_pbat1",LCB[296],[],59,22,1,150);
+D("g_pbat2",LCB[297],[],60,19,0,150);
+D("g_barg",LCB[298],[],60,31,0,150);
+D("g_ambulansbat",LCB[299],[],60,22,1,150);
+D("g_raddningsbat",LCB[300],[],57,20,1,150);
+D("g_5820",LCB[301],[LCB[302],LCB[303]],60,30,0,250);
+D("g_slackbilskovde",LCB[304],[LCB[305],LCB[306]],60,32,1,250);
+D("g_havare3",LCB[307],[LCB[308],LCB[309]],60,37,1,250);
+D("g_havare4",LCB[310],[LCB[311],LCB[312]],60,36,0,250);
+D("g_tankbil",LCB[313],[LCB[314],LCB[315]],56,34,0,250);
+D("g_lastvaxlare2",LCB[316],[LCB[317],LCB[318]],57,29,0,250);
+D("g_transport3",LCB[319],[LCB[320],LCB[321]],60,30,0,250);
+D("g_insatsledaretiguan",LCB[322],[LCB[323],LCB[324]],60,30,0,250);
+D("g_slackbil5",LCB[325],[LCB[326],LCB[327]],60,34,0,250);
+D("g_hojd1",LCB[328],[LCB[329],LCB[330]],60,30,0,250);
+D("g_lastvaxlare3",LCB[331],[LCB[332],LCB[333]],60,36,0,250);
+D("g_buss",LCB[334],[LCB[335],LCB[336]],60,30,1,250);
+D("g_ril2",LCB[337],[LCB[338],LCB[339]],60,29,1,250);
+D("g_fip1",LCB[340],[LCB[341],LCB[342]],60,23,0,250);
+D("g_lastvaxlare",LCB[343],[LCB[344],LCB[345]],60,37,1,250);
+D("g_transport",LCB[346],[LCB[347],LCB[348]],60,25,0,250);
+D("g_hojd2",LCB[349],[LCB[350],LCB[351]],59,34,1,250);
+D("g_hedekasslackbil",LCB[352],[LCB[353],LCB[354]],60,30,0,250);
+D("g_tankbil4",LCB[355],[LCB[356],LCB[357]],60,31,0,250);
+D("g_slackbil4",LCB[358],[LCB[359],LCB[360]],60,33,0,250);
+D("g_slackbil3",LCB[361],[LCB[362],LCB[363]],60,30,0,250);
+D("g_tankbil2",LCB[364],[LCB[365],LCB[366]],60,31,0,250);
+D("g_lastvaxlare5",LCB[367],[LCB[368],LCB[369]],53,32,0,250);
+D("g_lastvaxlare4",LCB[370],[LCB[371],LCB[372]],60,30,0,250);
+D("g_tankbil3",LCB[373],[LCB[374],LCB[375]],60,34,0,250);
+D("g_slackbil6",LCB[376],[LCB[377],LCB[378]],60,29,0,250);
+D("g_slackbil7",LCB[379],[LCB[380],LCB[381]],60,34,0,250);
+D("g_transportfordonborf1",LCB[382],[],64,37,0,150);
+D("g_tankbil7",LCB[383],[LCB[384],LCB[385]],60,33,1,250);
+D("g_kemochrestvardefordon",LCB[386],[LCB[387],LCB[388]],60,35,0,250);
+D("g_stegbil2",LCB[389],[LCB[390],LCB[391]],60,31,0,250);
+D("g_slackbilfyrbodal2",LCB[392],[LCB[393],LCB[394]],60,32,0,250);
+D("g_slackbil8",LCB[395],[LCB[396],LCB[397]],60,32,0,250);
+D("g_tankbil5",LCB[398],[LCB[399],LCB[400]],60,34,0,250);
+D("g_raddningsenhet2",LCB[401],[LCB[402],LCB[403]],60,28,0,250);
+D("g_lastvaxlare6",LCB[404],[LCB[405],LCB[406]],60,32,0,250);
+D("g_slackbil9",LCB[407],[LCB[408],LCB[409]],60,29,0,250);
+D("g_sarfslackbil1",LCB[410],[LCB[411],LCB[412]],60,30,1,250);
+D("g_hojd3",LCB[413],[LCB[414],LCB[415]],58,40,1,250);
+D("g_kem2",LCB[416],[LCB[417],LCB[418]],56,40,0,250);
+D("g_ytraddning",LCB[419],[LCB[420],LCB[421]],60,34,0,250);
+D("g_hojd4",LCB[422],[LCB[423],LCB[423]],60,40,0,250);
+D("g_lastvaxlare8",LCB[424],[],62,38,1,150);
+D("g_dyk",LCB[425],[LCB[426],LCB[427]],60,33,1,250);
+D("g_insatsledarereserv",LCB[428],[LCB[429],LCB[430]],60,28,0,250);
+D("g_insatsledarexc60b",LCB[431],[LCB[432],LCB[433]],60,28,1,250);
+D("g_lastvaxlare7",LCB[434],[LCB[435],LCB[436]],59,30,0,250);
+D("g_hojd5",LCB[437],[LCB[438],LCB[439]],55,40,0,250);
+D("g_slackbilsarf",LCB[440],[LCB[441],LCB[442]],60,31,0,250);
+D("g_hojd8",LCB[443],[LCB[444],LCB[445]],59,34,1,250);
+D("g_lastvaxlare9",LCB[446],[LCB[447],LCB[448]],60,32,1,250);
+D("g_insatsledaremercedes",LCB[449],[LCB[450],LCB[451]],60,33,0,250);
+D("g_hojd6",LCB[452],[LCB[453],LCB[454]],60,33,1,250);
+D("g_transportfordon3",LCB[455],[LCB[456],LCB[457]],60,31,1,250);
+D("g_insatsledarexc60",LCB[458],[LCB[459],LCB[460]],60,33,0,250);
+D("g_insatsledarexc70",LCB[461],[LCB[462],LCB[463]],60,33,0,250);
+D("g_slackbil",LCB[464],[LCB[465],LCB[466]],60,31,0,250);
+D("g_slackbil2",LCB[467],[],60,40,0,150);
+D("g_transport2",LCB[468],[LCB[469],LCB[470]],58,40,0,250);
+D("g_lastvaxlare10",LCB[471],[LCB[472],LCB[473]],59,40,0,250);
+D("g_6370",LCB[474],[LCB[475],LCB[476]],60,27,1,250);
+D("g_slackbil11",LCB[477],[LCB[478],LCB[479]],60,31,1,250);
+D("g_hojd7",LCB[480],[LCB[481],LCB[482]],59,33,1,250);
+D("g_raddningsenhet60",LCB[483],[LCB[484],LCB[485]],60,36,1,250);
+D("g_donso",LCB[486],[],58,33,0,150);
+D("f_kemlv",LCB[487],[LCB[488],LCB[489]],60,37,0,250);
+D("p_trafb2",LCB[490],[LCB[491],LCB[492]],60,35,1,250);
+D("p_hkp2",LCB[493],[],92,51,0,150);
+D("t_tma",LCB[494],[LCB[495],LCB[496]],40,40,0,250);
+D("f_7320",LCB[497],[LCB[498],LCB[499]],60,32,1,250);
+D("f_6370",LCB[500],[LCB[501],LCB[502]],60,27,1,250);
+D("f_trans2",LCB[503],[LCB[504],LCB[505]],60,25,0,250);
 // reservambulans
-D("a_res",LCB[358],[LCB[359],LCB[360]],60,40,1,250);
+D("a_res",LCB[506],[LCB[507],LCB[508]],60,40,1,250);
 // IRIS: industriräddningen i Stenungsund
-D("f_iris1",LCB[361],[LCB[362],LCB[363]],60,40,0,250);
-D("f_iris2",LCB[364],[LCB[365],LCB[366]],60,40,1,250);
-D("f_iris3",LCB[367],[LCB[368],LCB[369]],60,40,1,250);
+D("f_iris1",LCB[509],[LCB[510],LCB[511]],60,40,0,250);
+D("f_iris2",LCB[512],[LCB[513],LCB[514]],60,40,1,250);
+D("f_iris3",LCB[515],[LCB[516],LCB[517]],60,40,1,250);
 // Fyrbodal, kem/restvärde och båt på släp
-D("f_lvx",LCB[370],[LCB[371],LCB[372]],60,40,1,250);
-D("f_flv1",LCB[373],[LCB[374],LCB[375]],60,40,1,250);
-D("f_lvor",LCB[376],[LCB[377],LCB[378]],60,40,1,250);
-D("f_rdor",LCB[379],[LCB[380],LCB[381]],60,37,1,250);
-D("f_fsl1",LCB[382],[LCB[383],LCB[384]],60,36,0,225);
-D("f_fsl2",LCB[385],[LCB[386],LCB[387]],60,40,0,250);
-D("f_udsl",LCB[388],[LCB[389],LCB[390]],60,40,0,250);
-D("f_steg2b",LCB[391],[LCB[392],LCB[393]],60,40,0,250);
-D("f_terr",LCB[394],[LCB[395],LCB[396]],90,51,0,200);
-D("f_ftrans",LCB[397],[LCB[398],LCB[399]],60,40,0,250);
-D("f_boatt",LCB[400],[],59,37,0,250);
-D("f_udhav",LCB[401],[LCB[402],LCB[401]],70,47,1,250);
-D("f_v90cc",LCB[403],[LCB[404],LCB[405],LCB[404],LCB[405],LCB[404],LCB[405]],68,41,0,197);
-D("f_kem",LCB[406],[LCB[407],LCB[408]],60,40,0,250);
+D("f_lvx",LCB[518],[LCB[519],LCB[520]],60,40,1,250);
+D("f_flv1",LCB[521],[LCB[522],LCB[523]],60,40,1,250);
+D("f_lvor",LCB[524],[LCB[525],LCB[526]],60,40,1,250);
+D("f_rdor",LCB[527],[LCB[528],LCB[529]],60,37,1,250);
+D("f_fsl1",LCB[530],[LCB[531],LCB[532]],60,36,0,225);
+D("f_fsl2",LCB[533],[LCB[534],LCB[535]],60,40,0,250);
+D("f_udsl",LCB[536],[LCB[537],LCB[538]],60,40,0,250);
+D("f_steg2b",LCB[539],[LCB[540],LCB[541]],60,40,0,250);
+D("f_terr",LCB[542],[LCB[543],LCB[544]],90,51,0,200);
+D("f_ftrans",LCB[545],[LCB[546],LCB[547]],60,40,0,250);
+D("f_boatt",LCB[548],[],59,37,0,250);
+D("f_udhav",LCB[549],[LCB[550],LCB[549]],70,47,1,250);
+D("f_v90cc",LCB[551],[LCB[552],LCB[553],LCB[552],LCB[553],LCB[552],LCB[553]],68,41,0,197);
+D("f_kem",LCB[554],[LCB[555],LCB[556]],60,40,0,250);
 // Fyrbodal 2
-D("f_tsl1",LCB[409],[LCB[410],LCB[411]],60,40,1,250);
-D("f_tsl2",LCB[412],[LCB[413],LCB[414]],60,40,1,250);
-D("f_fhav",LCB[415],[LCB[416],LCB[417]],60,40,1,250);
-D("f_fil1",LCB[418],[LCB[419],LCB[420]],60,40,1,250);
-D("f_ftank1",LCB[421],[LCB[422],LCB[423]],60,40,1,250);
-D("f_flv2240",LCB[424],[LCB[425],LCB[426]],60,40,1,250);
-D("f_fil",LCB[427],[LCB[428],LCB[429]],60,40,1,250);
-D("f_filr",LCB[430],[LCB[431],LCB[432]],60,40,1,250);
-D("f_fsteg",LCB[433],[LCB[434],LCB[435]],60,40,0,250);
-D("f_fsl3",LCB[436],[LCB[437],LCB[438]],60,40,0,250);
-D("f_ftank2",LCB[439],[LCB[440],LCB[441],LCB[440],LCB[442],LCB[440],LCB[441],LCB[443],LCB[441],LCB[443],LCB[441],LCB[443],LCB[442]],78,45,0,120);
+D("f_tsl1",LCB[557],[LCB[558],LCB[559]],60,40,1,250);
+D("f_tsl2",LCB[560],[LCB[561],LCB[562]],60,40,1,250);
+D("f_fhav",LCB[563],[LCB[564],LCB[565]],60,40,1,250);
+D("f_fil1",LCB[566],[LCB[567],LCB[568]],60,40,1,250);
+D("f_ftank1",LCB[569],[LCB[570],LCB[571]],60,40,1,250);
+D("f_flv2240",LCB[572],[LCB[573],LCB[574]],60,40,1,250);
+D("f_fil",LCB[575],[LCB[576],LCB[577]],60,40,1,250);
+D("f_filr",LCB[578],[LCB[579],LCB[580]],60,40,1,250);
+D("f_fsteg",LCB[581],[LCB[582],LCB[583]],60,40,0,250);
+D("f_fsl3",LCB[584],[LCB[585],LCB[586]],60,40,0,250);
+D("f_ftank2",LCB[587],[LCB[588],LCB[589],LCB[588],LCB[590],LCB[588],LCB[589],LCB[591],LCB[589],LCB[591],LCB[589],LCB[591],LCB[590]],78,45,0,120);
 // Fyrbodal, Sotenäs, Mellerud, Bengtsfors m.fl.
-D("f_kudyk",LCB[444],[LCB[445],LCB[446]],60,40,0,250);
-D("f_kusl1",LCB[447],[LCB[448],LCB[449]],60,40,0,250);
-D("a_bv90",LCB[450],[LCB[451],LCB[452],LCB[453],LCB[454],LCB[455],LCB[456],LCB[457]],64,39,0,151);
-D("f_lysteg",LCB[458],[LCB[459],LCB[460]],60,40,1,250);
-D("f_lse2",LCB[461],[LCB[462],LCB[463]],60,40,1,250);
-D("f_lse",LCB[464],[LCB[465],LCB[466]],60,40,0,250);
-D("f_mellv",LCB[467],[LCB[468],LCB[469]],60,40,0,250);
-D("f_hedsl",LCB[470],[LCB[471],LCB[472]],60,40,0,250);
-D("f_lvs2",LCB[473],[LCB[474],LCB[475]],60,40,1,250);
-D("f_lvs1",LCB[476],[LCB[477],LCB[478]],60,40,0,250);
+D("f_kudyk",LCB[592],[LCB[593],LCB[594]],60,40,0,250);
+D("f_kusl1",LCB[595],[LCB[596],LCB[597]],60,40,0,250);
+D("a_bv90",LCB[598],[LCB[599],LCB[600],LCB[601],LCB[602],LCB[603],LCB[604],LCB[605]],64,39,0,151);
+D("f_lysteg",LCB[606],[LCB[607],LCB[608]],60,40,1,250);
+D("f_lse2",LCB[609],[LCB[610],LCB[611]],60,40,1,250);
+D("f_lse",LCB[612],[LCB[613],LCB[614]],60,40,0,250);
+D("f_mellv",LCB[615],[LCB[616],LCB[617]],60,40,0,250);
+D("f_hedsl",LCB[618],[LCB[619],LCB[620]],60,40,0,250);
+D("f_lvs2",LCB[621],[LCB[622],LCB[623]],60,40,1,250);
+D("f_lvs1",LCB[624],[LCB[625],LCB[626]],60,40,0,250);
 // Polisen SPT
-D("p_spt",LCB[479],[LCB[480],LCB[481]],60,40,0,250);
+D("p_spt",LCB[627],[LCB[628],LCB[629]],60,40,0,250);
 // SÄRF släckbil (Bollebygd)
-D("f_sarf1",LCB[482],[LCB[483],LCB[484]],60,40,1,250);
+D("f_sarf1",LCB[630],[LCB[631],LCB[632]],60,40,1,250);
 // Landvetter flygplatsbrandkår
-D("f_lvt102",LCB[485],[LCB[486],LCB[487]],60,40,0,250);
-D("f_lvt104",LCB[488],[LCB[489],LCB[490]],60,40,1,250);
-D("f_lvt117",LCB[491],[LCB[492],LCB[493]],60,40,0,250);
+D("f_lvt102",LCB[633],[LCB[634],LCB[635]],60,40,0,250);
+D("f_lvt104",LCB[636],[LCB[637],LCB[638]],60,40,1,250);
+D("f_lvt117",LCB[639],[LCB[640],LCB[641]],60,40,0,250);
 // BORF insatsledare
-D("f_bil",LCB[494],[LCB[495],LCB[496]],60,40,1,250);
+D("f_bil",LCB[642],[LCB[643],LCB[644]],60,40,1,250);
 // BORF: Kungälv och Ale
-D("f_bhav",LCB[497],[LCB[498],LCB[499]],60,60,0,200);
-D("f_blv1",LCB[500],[LCB[501],LCB[502],LCB[503],LCB[504],LCB[505],LCB[506],LCB[507],LCB[508],LCB[509],LCB[510]],60,40,1,88);
-D("f_blv2",LCB[511],[LCB[512],LCB[513]],60,40,1,250);
-D("f_bsl1",LCB[514],[LCB[515],LCB[516]],60,40,1,250);
-D("f_bsl2",LCB[517],[LCB[518],LCB[519]],60,45,0,300);
-D("f_bsteg",LCB[520],[LCB[521],LCB[522]],60,60,0,200);
-D("f_btank",LCB[523],[LCB[524],LCB[525]],60,40,0,250);
-D("f_btrans",LCB[526],[LCB[527],LCB[528],LCB[529],LCB[528],LCB[530],LCB[528],LCB[531],LCB[532],LCB[533],LCB[528],LCB[534],LCB[532],LCB[535],LCB[528],LCB[536],LCB[537],LCB[538]],70,46,0,114);
+D("f_bhav",LCB[645],[LCB[646],LCB[647]],60,60,0,200);
+D("f_blv1",LCB[648],[LCB[649],LCB[650],LCB[651],LCB[652],LCB[653],LCB[654],LCB[655],LCB[656],LCB[657],LCB[658]],60,40,1,88);
+D("f_blv2",LCB[659],[LCB[660],LCB[661]],60,40,1,250);
+D("f_bsl1",LCB[662],[LCB[663],LCB[664]],60,40,1,250);
+D("f_bsl2",LCB[665],[LCB[666],LCB[667]],60,45,0,300);
+D("f_bsteg",LCB[668],[LCB[669],LCB[670]],60,60,0,200);
+D("f_btank",LCB[671],[LCB[672],LCB[673]],60,40,0,250);
+D("f_btrans",LCB[674],[LCB[675],LCB[676],LCB[677],LCB[676],LCB[678],LCB[676],LCB[679],LCB[680],LCB[681],LCB[676],LCB[682],LCB[680],LCB[683],LCB[676],LCB[684],LCB[685],LCB[686]],70,46,0,114);
 }
 // förbund som har egna fordonsbilder
 const SPRFED=new Set(['RSG','BORF']);
 let REALV=false;try{REALV=localStorage.getItem('gbg-realveh')==='1'}catch(_){}
 // vilken bild varje fordon får (mappnamnen i Fordon/)
-const GIMG={"3 51-5820":"g_5820","2 51-8790":"g_raddningsbat","2 53-2010":"g_slackbilskovde","2 53-2310":"g_slackbilskovde","2 53-7010":"g_slackbilskovde","2 53-5010":"g_slackbilskovde","2 53-4010":"g_slackbilskovde","2 53-2030":"g_havare3","2 52-4030":"g_havare3","2 53-2330":"g_havare3","2 53-7430":"g_havare3","2 53-1530":"g_havare3","2 53-1030":"g_havare4","2 53-3030":"g_havare3","2 53-5830":"g_havare3","2 53-2040":"g_tankbil","2 53-7040":"g_tankbil","2 52-4240":"g_tankbil","2 53-2060":"g_lastvaxlare2","2 53-2070":"g_transport3","2 51-8080":"g_insatsledaretiguan","2 53-1080":"g_insatsledaretiguan","2 53-1180":"g_insatsledaretiguan","2 53-4080":"g_insatsledaretiguan","2 54-7080":"g_insatsledaretiguan","2 54-5080":"g_insatsledaretiguan","2 53-2110":"g_slackbil5","2 53-3110":"g_slackbil5","2 53-2130":"g_hojd1","2 53-2140":"g_lastvaxlare3","2 53-8180":"g_buss","2 53-3770":"g_buss","2 53-8280":"g_ril2","2 53-2360":"g_fip1","2 53-1060":"g_fip1","2 53-1260":"g_fip1","2 52-2060":"g_fip1","2 52-2260":"g_fip1","2 52-3070":"g_fip1","2 52-6460":"g_fip1","2 52-8060":"g_fip1","2 52-4250":"g_fip1","2 53-2340":"g_lastvaxlare","2 52-2340":"g_lastvaxlare","2 52-5040":"g_lastvaxlare","2 52-7140":"g_lastvaxlare","2 53-2370":"g_transport","2 53-7470":"g_transport","2 53-1070":"g_transport","2 53-3070":"g_transport","2 53-4077":"g_transport","2 53-6370":"g_transport","2 53-3470":"g_transport","2 52-2470":"g_transport","2 52-5070":"g_transport","2 52-3370":"g_transport","2 52-3270":"g_transport","2 52-6070":"g_transport","2 52-7070":"g_transport","2 52-4070":"g_transport","2 54-7570":"g_transport","2 54-7070":"g_transport","2 54-5077":"g_transport","2 54-5070":"g_transport","2 53-7030":"g_hojd2","2 53-7440":"g_hedekasslackbil","2 53-6240":"g_tankbil4","2 53-6340":"g_tankbil4","2 52-2510":"g_hedekasslackbil","2 52-5210":"g_hedekasslackbil","2 52-3210":"g_hedekasslackbil","2 53-7410":"g_slackbil4","2 53-1510":"g_slackbil3","2 53-1110":"g_slackbil3","2 53-1210":"g_slackbil3","2 53-3910":"g_slackbil3","2 53-3410":"g_slackbil3","2 53-1540":"g_tankbil2","2 53-1140":"g_lastvaxlare5","2 52-4060":"g_lastvaxlare5","2 53-1040":"g_lastvaxlare4","2 53-3040":"g_tankbil3","2 53-3010":"g_slackbil6","2 53-5810":"g_slackbil7","2 53-6210":"g_slackbil7","2 53-5860":"f_btrans","2 53-5060":"f_btrans","2 53-5070":"f_btrans","2 53-4070":"f_btrans","2 52-1550":"f_btrans","2 52-1470":"f_btrans","2 52-2370":"f_btrans","2 52-7080":"f_btrans","2 54-7560":"f_btrans","2 54-7580":"f_btrans","2 54-7060":"f_btrans","2 53-5840":"g_tankbil7","2 53-5065":"g_kemochrestvardefordon","2 53-5110":"f_sl3","2 54-7010":"f_sl3","2 51-8010":"f_sl3","2 53-4030":"g_stegbil2","2 53-4110":"g_slackbilfyrbodal2","2 53-3710":"g_slackbilfyrbodal2","2 53-3210":"g_slackbilfyrbodal2","2 52-3310":"g_slackbilfyrbodal2","2 52-6410":"g_slackbilfyrbodal2","2 52-7210":"g_slackbilfyrbodal2","2 53-6310":"g_slackbil8","2 52-1510":"g_slackbil8","2 52-1410":"g_slackbil8","2 52-2310":"g_slackbil8","2 52-2110":"g_slackbil8","2 52-2410":"g_slackbil8","2 52-6510":"g_slackbil8","2 54-7510":"g_slackbil8","2 53-3740":"g_tankbil5","2 54-7540":"g_tankbil5","2 53-3220":"g_raddningsenhet2","2 53-3440":"g_lastvaxlare6","2 52-1010":"g_slackbil9","2 54-6510":"g_slackbil9","2 52-1020":"g_slackbil9","2 52-1110":"g_sarfslackbil1","2 52-1610":"g_sarfslackbil1","2 52-2010":"g_sarfslackbil1","2 52-2210":"g_sarfslackbil1","2 52-5010":"g_sarfslackbil1","2 52-3010":"g_sarfslackbil1","2 52-6110":"g_sarfslackbil1","2 52-7010":"g_sarfslackbil1","2 52-1130":"g_hojd3","2 52-1060":"g_kem2","2 52-1150":"g_ytraddning","2 52-1030":"g_hojd4","2 52-2030":"g_hojd4","2 52-1040":"g_lastvaxlare8","2 52-2040":"g_lastvaxlare8","2 52-1360":"g_lastvaxlare","2 52-1160":"g_dyk","2 52-1280":"g_insatsledarereserv","2 52-1080":"g_insatsledarexc60b","2 52-2080":"g_insatsledarexc60b","2 52-7240":"g_lastvaxlare7","2 52-2130":"g_hojd5","2 52-6010":"g_slackbilsarf","2 52-6030":"g_hojd8","2 52-6040":"g_lastvaxlare9","2 52-7040":"g_lastvaxlare9","2 52-6580":"g_insatsledaremercedes","2 52-7030":"g_hojd6","2 52-4430":"g_hojd6","2 52-7270":"g_transportfordon3","2 52-4080":"g_insatsledarexc60","2 52-4180":"g_insatsledarexc70","2 53-6270":"g_insatsledarexc70","2 54-7180":"g_insatsledarexc70","2 52-4010":"g_slackbil","2 52-4020":"g_slackbil2","2 52-7020":"g_slackbil2","2 52-4410":"g_slackbil2","2 52-4210":"g_slackbil2","2 52-4220":"g_slackbil2","2 52-4050":"g_transport2","2 51-2640":"g_lastvaxlare10","2 52-4040":"g_lastvaxlare10","2 52-4440":"g_lastvaxlare10","2 54-7040":"g_lastvaxlare10","2 54-5040":"g_lastvaxlare10","2 54-5050":"g_6370","2 54-5010":"g_slackbil11","2 54-5030":"g_hojd7","2 51-8060":"g_raddningsenhet60","2 53-1020":"g_donso","2 51-8710":"g_donso","2 53-2080":"g_insatsledaretiguan","2 51-8050":"f_trans","2 52-4150":"g_transport2","2 52-4170":"g_transport","2 53-3940":"g_lastvaxlare7","2 53-3970":"f_ftrans","2 53-6010":"g_slackbil3","2 53-6030":"g_hojd6","2 53-6040":"g_tankbil4","2 52-3350":"g_transport","2 52-2050":"f_btrans","2 52-2070":"g_transport","2 53-5080":"g_insatsledaretiguan","2 53-7420":"g_hedekasslackbil","2 52-1070":"g_transport","2 52-1140":"g_lastvaxlare10","2 53-1570":"g_transport","2 53-1010":"g_slackbilskovde","4 70-2550":"g_barg","4 70-2560":"g_barg","4 70-2570":"g_barg","4 70-2580":"g_barg","1 59-3710":"g_pbat1","1 59-3720":"g_pbat2","2 52-1340":"g_lastvaxlare4"};
+const GIMG={"3 51-5820":"g_5820","2 51-8790":"g_raddningsbat","2 53-2010":"g_slackbilskovde","2 53-2310":"g_slackbilskovde","2 53-7010":"g_slackbilskovde","2 53-5010":"g_slackbilskovde","2 53-4010":"g_slackbilskovde","2 53-2030":"g_havare3","2 52-4030":"g_havare3","2 53-2330":"g_havare3","2 53-7430":"g_havare3","2 53-1530":"g_havare3","2 53-1030":"g_havare4","2 53-3030":"g_havare3","2 53-5830":"g_havare3","2 53-2040":"g_tankbil","2 53-7040":"g_tankbil","2 52-4240":"g_tankbil","2 53-2060":"g_lastvaxlare2","2 53-2070":"g_transport3","2 51-8080":"g_insatsledaretiguan","2 53-1080":"g_insatsledaretiguan","2 53-1180":"g_insatsledaretiguan","2 53-4080":"g_insatsledaretiguan","2 54-7080":"g_insatsledaretiguan","2 54-5080":"g_insatsledaretiguan","2 53-2110":"g_slackbil5","2 53-3110":"g_slackbil5","2 53-2130":"g_hojd1","2 53-2140":"g_lastvaxlare3","2 53-8180":"g_buss","2 53-3770":"g_buss","2 53-8280":"g_ril2","2 53-2360":"g_fip1","2 53-1060":"g_fip1","2 53-1260":"g_fip1","2 52-2060":"g_fip1","2 52-2260":"g_fip1","2 52-3070":"g_fip1","2 52-6460":"g_fip1","2 52-8060":"g_fip1","2 52-4250":"g_fip1","2 53-2340":"g_lastvaxlare","2 52-2340":"g_lastvaxlare","2 52-5040":"g_lastvaxlare","2 52-7140":"g_lastvaxlare","2 53-2370":"g_transport","2 53-7470":"g_transport","2 53-1070":"g_transport","2 53-3070":"g_transport","2 53-4077":"g_transport","2 53-6370":"g_transport","2 53-3470":"g_transport","2 52-2470":"g_transport","2 52-5070":"g_transport","2 52-3370":"g_transport","2 52-3270":"g_transport","2 52-6070":"g_transport","2 52-7070":"g_transport","2 52-4070":"g_transport","2 54-7570":"g_transport","2 54-7070":"g_transport","2 54-5077":"g_transport","2 54-5070":"g_transport","2 53-7030":"g_hojd2","2 53-7440":"g_hedekasslackbil","2 53-6240":"g_tankbil4","2 53-6340":"g_tankbil4","2 52-2510":"g_hedekasslackbil","2 52-5210":"g_hedekasslackbil","2 52-3210":"g_hedekasslackbil","2 53-7410":"g_slackbil4","2 53-1510":"g_slackbil3","2 53-1110":"g_slackbil3","2 53-1210":"g_slackbil3","2 53-3910":"g_slackbil3","2 53-3410":"g_slackbil3","2 53-1540":"g_tankbil2","2 53-1140":"g_lastvaxlare5","2 52-4060":"g_lastvaxlare5","2 53-1040":"g_lastvaxlare4","2 53-3040":"g_tankbil3","2 53-3010":"g_slackbil6","2 53-5810":"g_slackbil7","2 53-6210":"g_slackbil7","2 53-5860":"f_btrans","2 53-5060":"f_btrans","2 53-5070":"f_btrans","2 53-4070":"f_btrans","2 52-1550":"f_btrans","2 52-1470":"f_btrans","2 52-2370":"f_btrans","2 52-7080":"f_btrans","2 54-7560":"f_btrans","2 54-7580":"f_btrans","2 54-7060":"f_btrans","2 53-5840":"g_tankbil7","2 53-5065":"g_kemochrestvardefordon","2 53-5110":"f_sl3","2 54-7010":"f_sl3","2 51-8010":"f_sl3","2 53-4030":"g_stegbil2","2 53-4110":"g_slackbilfyrbodal2","2 53-3710":"g_slackbilfyrbodal2","2 53-3210":"g_slackbilfyrbodal2","2 52-3310":"g_slackbilfyrbodal2","2 52-6410":"g_slackbilfyrbodal2","2 52-7210":"g_slackbilfyrbodal2","2 53-6310":"g_slackbil8","2 52-1510":"g_slackbil8","2 52-1410":"g_slackbil8","2 52-2310":"g_slackbil8","2 52-2110":"g_slackbil8","2 52-2410":"g_slackbil8","2 52-6510":"g_slackbil8","2 54-7510":"g_slackbil8","2 53-3740":"g_tankbil5","2 54-7540":"g_tankbil5","2 53-3220":"g_raddningsenhet2","2 53-3440":"g_lastvaxlare6","2 52-1010":"g_slackbil9","2 54-6510":"g_slackbil9","2 52-1020":"g_slackbil9","2 52-1110":"g_sarfslackbil1","2 52-1610":"g_sarfslackbil1","2 52-2010":"g_sarfslackbil1","2 52-2210":"g_sarfslackbil1","2 52-5010":"g_sarfslackbil1","2 52-3010":"g_sarfslackbil1","2 52-6110":"g_sarfslackbil1","2 52-7010":"g_sarfslackbil1","2 52-1130":"g_hojd3","2 52-1060":"g_kem2","2 52-1150":"g_ytraddning","2 52-1030":"g_hojd4","2 52-2030":"g_hojd4","2 52-1040":"g_lastvaxlare8","2 52-2040":"g_lastvaxlare8","2 52-1360":"g_lastvaxlare","2 52-1160":"g_dyk","2 52-1280":"g_insatsledarereserv","2 52-1080":"g_insatsledarexc60b","2 52-2080":"g_insatsledarexc60b","2 52-7240":"g_lastvaxlare7","2 52-2130":"g_hojd5","2 52-6010":"g_slackbilsarf","2 52-6030":"g_hojd8","2 52-6040":"g_lastvaxlare9","2 52-7040":"g_lastvaxlare9","2 52-6580":"g_insatsledaremercedes","2 52-7030":"g_hojd6","2 52-4430":"g_hojd6","2 52-7270":"g_transportfordon3","2 52-4080":"g_insatsledarexc60","2 52-4180":"g_insatsledarexc70","2 53-6270":"g_insatsledarexc70","2 54-7180":"g_insatsledarexc70","2 52-4010":"g_slackbil","2 52-4020":"g_slackbil2","2 52-7020":"g_slackbil2","2 52-4410":"g_slackbil2","2 52-4210":"g_slackbil2","2 52-4220":"g_slackbil2","2 52-4050":"g_transport2","2 51-2640":"g_lastvaxlare10","2 59-5080":"h_ril","2 55-8170":"g_transport","2 55-8260":"f_6370","2 55-3010":"h_slackbil","2 55-4010":"h_slackbil","2 55-4710":"h_slackbil","2 55-3110":"h_slackbil2","2 55-1310":"h_slackbil2","2 55-1510":"h_slackbil2","2 55-8210":"h_slackbil2","2 55-4110":"h_slackbil2","2 55-4210":"h_slackbil2","2 55-3030":"h_havare","2 55-4030":"h_havare","2 55-3040":"h_lastvaxlare","2 55-3140":"h_lastvaxlare","2 55-4140":"h_lastvaxlare","2 55-4040":"h_lastvaxlare","2 55-4340":"h_lastvaxlare","2 55-3060":"h_lastvaxlare2","2 55-3190":"h_transportfordon","2 55-3080":"h_insatsledare","2 55-3180":"h_insatsledare2","2 55-3410":"h_slackbil3","2 55-3440":"h_lastvaxlare3","2 55-3460":"h_fip","2 55-3250":"h_fip","2 55-3360":"h_fip","2 55-1360":"h_fip","2 55-4260":"h_fip","2 55-4660":"h_fip","2 55-4760":"h_fip","2 55-3260":"h_fip2","2 55-1460":"h_fip3","2 55-3210":"h_slackbil4","2 55-3310":"h_slackbil4","2 55-1010":"h_slackbil5","2 55-1020":"h_slackbil6","2 55-1030":"h_stegbil","2 55-1110":"h_slackbil7","2 55-1130":"h_havare2","2 55-1140":"h_lastvaxlare4","2 55-1050":"h_transportfordon2","2 55-1070":"h_transportfordon3","2 55-1080":"h_insatsledare3","2 55-4080":"h_insatsledare3","2 55-1060":"h_dyk1","2 55-1980":"h_insatsledare4","2 55-8080":"h_insatsledare4","2 55-1240":"h_lastvaxlare5","2 55-6040":"h_lastvaxlare5","2 55-1040":"h_lastvaxlare6","2 55-1260":"h_depa","2 55-1410":"h_slackbil8","2 55-8310":"h_slackbil8","2 55-1560":"h_fip4","2 55-6260":"h_fip4","2 55-4650":"h_fip4","2 55-1610":"h_slackbil9","2 55-6010":"h_slackbil9","2 55-1650":"h_fip5","2 55-1660":"h_fip5","2 55-6110":"h_slackbil10","2 55-6080":"h_insatsledare5","2 55-6210":"h_slackbil11","2 55-8010":"h_slackbil12","2 55-8110":"h_slackbil13","2 55-8030":"h_havare3","2 55-8040":"h_tankbil","2 55-8140":"h_lastvaxlare7","2 55-8340":"h_lastvaxlare7","2 55-8240":"h_lastvaxlare8","2 55-8060":"h_fip6","2 55-8070":"h_fip6","2 55-8360":"h_fip6","2 55-4160":"h_fip6","2 55-4310":"h_slackbil14","2 55-4410":"h_slackbil14","2 55-4610":"h_slackbil14","2 52-4040":"g_lastvaxlare10","2 52-4440":"g_lastvaxlare10","2 54-7040":"g_lastvaxlare10","2 54-5040":"g_lastvaxlare10","2 54-5050":"g_6370","2 54-5010":"g_slackbil11","2 54-5030":"g_hojd7","2 51-8060":"g_raddningsenhet60","2 53-1020":"g_donso","2 51-8710":"g_donso","2 53-2080":"g_insatsledaretiguan","2 51-8050":"f_trans","2 52-4150":"g_transport2","2 52-4170":"g_transport","2 53-3940":"g_lastvaxlare7","2 53-3970":"f_ftrans","2 53-6010":"g_slackbil3","2 53-6030":"g_hojd6","2 53-6040":"g_tankbil4","2 52-3350":"g_transport","2 52-2050":"f_btrans","2 52-2070":"g_transport","2 53-5080":"g_insatsledaretiguan","2 53-7420":"g_hedekasslackbil","2 52-1070":"g_transport","2 52-1140":"g_lastvaxlare10","2 53-1570":"g_transport","2 53-1010":"g_slackbilskovde","4 70-2550":"g_barg","4 70-2560":"g_barg","4 70-2570":"g_barg","4 70-2580":"g_barg","1 59-3710":"g_pbat1","1 59-3720":"g_pbat2","2 52-1340":"g_lastvaxlare4"};
 const TRANS2=new Set(['2 51-7070','2 52-2370','2 52-4070','2 54-1075','2 54-1070','2 54-4470','2 54-4570','2 54-6065','2 54-6070','2 54-6570','2 54-7070','2 54-8070','2 54-8270','2 54-8570']);
 // tre SPT-bussar per station med SPT: en svart Sprinter och två blå
 const SPTB={'1 71-9840':'c_sprinter','1 71-9850':'p_spt2','1 71-9860':'p_spt2','1 59-0260':'c_sprinter','1 59-0270':'p_spt2','1 59-0280':'p_spt2','1 59-0320':'c_sprinter','1 59-0330':'p_spt2','1 59-0340':'p_spt2'};
@@ -5248,7 +5324,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
   return null}
 // sned sidovy; spegelvänds så att fronten pekar åt färdriktningen. Blåljus: GIF-rutorna plus ett kraftigt blinkande sken.
 // stora fordon (brandbilar, lastväxlare, stegbilar) har längre ikonlängd – krymps så de passar ihop med bilarna
-const SPRSC={f_lvt104:0.78,f_lvt117:0.85,f_sarf1:0.72,f_kusl1:0.72,f_kudyk:0.62,f_lysteg:0.68,f_lse:0.6,f_lse2:0.6,f_mellv:0.7,f_hedsl:0.72,f_lvs1:0.7,f_lvs2:0.7,f_tsl1:0.72,f_tsl2:0.72,f_fsl3:0.72,f_fhav:0.68,f_fsteg:0.68,f_ftank1:0.72,f_ftank2:0.72,f_flv2240:0.7,f_fil1:0.54,f_filr:0.54,f_lvx:0.7,f_flv1:0.7,f_lvor:0.7,f_fsl1:0.72,f_fsl2:0.72,f_udsl:0.72,f_steg2b:0.68,f_udhav:0.68,f_ftrans:0.62,f_kem:0.62,f_rdor:0.85,f_terr:0.62,f_boatt:0.85,f_iris1:0.7,f_iris2:0.72,f_bsl1:0.72,f_bsl2:0.72,f_btank:0.72,f_blv1:0.7,f_blv2:0.7,f_bhav:0.68,f_bsteg:0.68,f_btrans:0.62,f_sl:0.72,f_sl2:0.72,f_sl3:0.72,f_steg2:0.36,f_steg:0.68,f_hav:0.68,f_lv:0.7,f_lvi:0.7,f_mcb:0.74,f_dyk:0.62,f_trans:0.62,f_leo:0.62,f_depa:0.62,f_fil:0.54,f_7320:0.62,f_6370:0.6,f_trans2:0.6,f_kemlv:0.72};
+const SPRSC={h_bv:.66,f_lvt104:0.78,f_lvt117:0.85,f_sarf1:0.72,f_kusl1:0.72,f_kudyk:0.62,f_lysteg:0.68,f_lse:0.6,f_lse2:0.6,f_mellv:0.7,f_hedsl:0.72,f_lvs1:0.7,f_lvs2:0.7,f_tsl1:0.72,f_tsl2:0.72,f_fsl3:0.72,f_fhav:0.68,f_fsteg:0.68,f_ftank1:0.72,f_ftank2:0.72,f_flv2240:0.7,f_fil1:0.54,f_filr:0.54,f_lvx:0.7,f_flv1:0.7,f_lvor:0.7,f_fsl1:0.72,f_fsl2:0.72,f_udsl:0.72,f_steg2b:0.68,f_udhav:0.68,f_ftrans:0.62,f_kem:0.62,f_rdor:0.85,f_terr:0.62,f_boatt:0.85,f_iris1:0.7,f_iris2:0.72,f_bsl1:0.72,f_bsl2:0.72,f_btank:0.72,f_blv1:0.7,f_blv2:0.7,f_bhav:0.68,f_bsteg:0.68,f_btrans:0.62,f_sl:0.72,f_sl2:0.72,f_sl3:0.72,f_steg2:0.36,f_steg:0.68,f_hav:0.68,f_lv:0.7,f_lvi:0.7,f_mcb:0.74,f_dyk:0.62,f_trans:0.62,f_leo:0.62,f_depa:0.62,f_fil:0.54,f_7320:0.62,f_6370:0.6,f_trans2:0.6,f_kemlv:0.72};
 // ===================== Färjor på kartan =====================
 let FERRL=null,FERRG=null;
 // en linje = alla färjesträckor med samma namn som hänger ihop, från läge till läge
@@ -5297,7 +5373,7 @@ function drawFerries(z,now){if(z<.08||!G)return;try{drawPass(z)}catch(_){}const 
 function orgSz(v){const o=orgOf(v.type);return o==='fire'?.78:o==='pol'?1.3:1}
 function sprKF(v,key){if(key==='t_tma')return .56;const k=(VSTYLE[v.sty||v.type]||{}).k,m=orgSz(v);return (k==='car'?.56:k==='pickup'?.64:k==='van'?.7:k==='truck'?.72:1)*m}
 // alla personbilar har radiobilens storlek, oavsett organisation och bildens marginaler; bussar, SPT och vårdambulanser är lite större
-const SZVAN=/^(p_t6|c_t6|p_spt|p_sprinter|p_trafb2|c_sprinter|g_buss|f_buss|a_sprinter|a_lva|a_st|a_neo|a_res|g_5820|f_leo|g_f550|p_ril|p_spt2|c_buss3)$/,SZPICK=/amarok|^c_lc$|^m_mp2$/,SZCAR=/c_sapo|c_tbox|m_mp1|xc60|xc70|xc90|v90|v70|passat|bmw|touareg|tiguan|insatsledare|^f_fil|^f_ril$|^g_ril2$|^a_ple$|^a_doc$/;
+const SZVAN=/^(p_t6|c_t6|p_spt|p_sprinter|p_trafb2|c_sprinter|g_buss|f_buss|a_sprinter|a_lva|a_st|a_neo|a_res|g_5820|f_leo|g_f550|p_ril|p_spt2|c_buss3|h_(crafter|chevrolet|lattvardsambulans|fip3|transportfordon|transportfordon3|dyk1|insatsledare2|insatsledare3))$/,SZPICK=/^h_(fip|fip2|fip4|fip5|transportfordon2)$|amarok|^c_lc$|^m_mp2$/,SZCAR=/^h_(acib|ril|fip6)$|c_sapo|c_tbox|m_mp1|xc60|xc70|xc90|v90|v70|passat|bmw|touareg|tiguan|insatsledare|^f_fil|^f_ril$|^g_ril2$|^a_ple$|^a_doc$/;
 function sprFW(S){if(S.fw)return S.fw;const im=S.n;if(!im||!im.complete||!im.naturalWidth)return 1;S.fw=1;try{const c=document.createElement('canvas'),w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let a=w,b=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>60){if(i<a)a=i;if(i>b)b=i}if(b>a)S.fw=Math.max(.5,(b-a+1)/w)}catch(_){}return S.fw}
 function szClass(v,key){if(SZVAN.test(key)||/sprinter/i.test(v.label||''))return orgOf(v.type)==='amb'?1.16:1.2;if(SZPICK.test(key))return 1.08;if(SZCAR.test(key)||(VSTYLE[v.sty||v.type]||{}).k==='car')return 1;return 0}
 function sprW(v,key,len){const cl=Math.max(36,Math.min(88,(v.status===3?vlenS:vlen)({L:4.9},cam.z)*2.3))*.73,S=VIMG[key]||{},k=szClass(v,key);if(k)return cl*k/sprFW(S);
@@ -6797,7 +6873,7 @@ const MPK=new Set(['shoot','manhunt','barricade','lspdv','pdvschool','pdvcrowd',
 const mpCars=inc=>G.vehicles.filter(v=>v.inc===inc.id&&v.status===3&&v.type==='POL');
 const mpOn=inc=>!!(inc.mp&&inc.mp.ok);
 // varje bil med MP5 gör polisens arbete 8 % snabbare, högst fyra bilar räknas
-const mpF=inc=>mpOn(inc)?1+.08*Math.min(4,mpCars(inc).length):1;
+const mpF=inc=>(mpOn(inc)?1+.08*Math.min(4,mpCars(inc).length):1)*bvF(inc);
 const mpQ=k=>/pdv/.test(k)||k==='knifecrowd'?'Pågående dödligt våld på platsen.':/chase|op(weapons|convoy)|insstop|x4/.test(k)?'Personerna i fordonet bedöms vara beväpnade.':/hostage|barricade/.test(k)?'Gärningspersonen är beväpnad och har barrikaderat sig.':'Vi har uppgifter om beväpnad gärningsperson.';
 function mpTick(){if(!G||G.t<(G.mpT||0)&&G.mpT-G.t<10)return;G.mpT=G.t+3;
   for(const inc of G.incidents){if(inc.rep||inc.mp||inc.dq||!MPK.has(inc.k))continue;const n=mpCars(inc).length;if(!n){inc.mpA=0;continue}
@@ -7590,7 +7666,7 @@ function draw(now){
     const ring=inc.working?'#2fbf83':c.any?'#f2a516':'#ffffff';
     if(INCCAT[inc.k]==='car'&&z>.18)drawCrash(inc,z);
     if(INCCAT[inc.k]==='tree'&&/brand|glöd|rök/i.test(INCK[inc.k].name)&&z>.05)drawBurn(inc,z,now);
-    if(z>.18)drawHost(inc,z,now);
+    if(z>.18){drawHost(inc,z,now);drawBvLv(inc,z,now)}
     drawUnc(ctx,inc,x,y);drawIncIcon(ctx,x,y,INCCAT[inc.k]||'fire',ring,!c.any&&!inc.rep&&(inc.prio===1||!inc.prio)?(now%2400)/2400:-1,inc.working?inc.progress:-1,UI.inc===inc.id,!inc.seen&&!c.any&&!inc.rep,inc.prio,now);
   }
   const turn=10*Math.max(1,speed)*fdt,ADJ2=new Map();
@@ -7620,7 +7696,7 @@ function draw(now){
     // inzoomat: riktiga fordon i skala; utzoomat: tydliga brickor
     const len=(v.status===3&&!VEH[v.type].fly?vlenS:vlen)(s,z),lo=BOXV?11:len*.35+4;
     {const hk=s.k==='heli';HELIROT=hk&&(v.path.length||v.wait)?now/45:.6;HELISPIN=hk&&!!v.path.length;
-      let SPR=false;if(!BOXV&&REALV&&!(ALT&&orgOf(v.type)==='fire'&&!SPRFED.has(stRtj(stById(v.st)))&&!(v.type==='BOAT'||GIMG[v.orig||v.name]||v.type==='FBOAT'||/terräng/i.test(v.label||'')||/^(FYR|TAN|BENG|SARF)$/.test(stRtj(stById(v.st))||'')||v.type==='TRANS'&&/kem|restvärde/i.test(v.label||'')))){const sk2=vSprite(v);if(sk2)SPR=drawSprite(ctx,v,x,y,sk2,len,lit,now,UI.sel.has(v.id));else if(v.type==='BOAT')SPR=drawBoatReal(ctx,v,x,y,len,lit,now,UI.sel.has(v.id))}
+      let SPR=false;if(!BOXV&&REALV&&!(ALT&&orgOf(v.type)==='fire'&&!SPRFED.has(stRtj(stById(v.st)))&&!(v.type==='BOAT'||v.type==='BV'||GIMG[v.orig||v.name]||v.type==='FBOAT'||/terräng/i.test(v.label||'')||/^(FYR|TAN|BENG|SARF)$/.test(stRtj(stById(v.st))||'')||v.type==='TRANS'&&/kem|restvärde/i.test(v.label||'')))){const sk2=vSprite(v);if(sk2)SPR=drawSprite(ctx,v,x,y,sk2,len,lit,now,UI.sel.has(v.id));else if(v.type==='BOAT')SPR=drawBoatReal(ctx,v,x,y,len,lit,now,UI.sel.has(v.id))}
       if(SPR){}else if(BOXV)drawVBox(ctx,v,x,y,UI.sel.has(v.id),lit&&on);else{
       if(UI.sel.has(v.id)){ctx.strokeStyle='#78c8ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,len*.6+5,0,7);ctx.stroke()}
       ctx.save();ctx.translate(x,y);ctx.rotate(v.hd);CONTK=v.type==='TANK'?(v.cont||'VATTEN'):null;
@@ -8260,7 +8336,7 @@ const HOSTP2=new WeakMap();
 function hostPos2(inc){const a=hostPos(inc),near=p=>Math.hypot(p[0]-a[0],p[1]-a[1])<21||G.vehicles.some(v=>v.inc===inc.id&&v.status===3&&Math.hypot(v.x-p[0],v.y-p[1])<11);let p=HOSTP2.get(inc);if(p&&!near(p))return p;p=null;
   if(isFinite(inc.ux))for(const q of [24,-24,33,-33,42,-42,52,-52]){const c=[a[0]+inc.ux*q,a[1]+inc.uy*q,a[2]];if(!near(c)){p=c;break}}p=p||[a[0]+24,a[1],a[2]];HOSTP2.set(inc,p);return p}
 function drawHost(inc,z,now){const H=hostOf(inc);if(!H||inc.rep)return;drawHost1(inc,z,now,H,hostPos(inc));if(H[3])drawHost1(inc,z,now,[H[3],H[4],H[2]],hostPos2(inc))}
-function drawHost1(inc,z,now,H,p){const [x,y]=toScreen(p[0],p[1]),F=H[2]==='FIRE';if(x<-80||y<-80||x>cw+80||y>ch+80)return;
+function drawHost1(inc,z,now,H,p){const [x,y]=toScreen(p[0],p[1]),F=H[2]==='FIRE'||!!H[4]&&H[2]==='TANK';if(x<-80||y<-80||x>cw+80||y>ch+80)return;
   const len=vlen(VSTYLE[H[2]],z);let ok=false;if(REALV&&H[0])ok=drawSprite(ctx,{type:F?'FIRE':'POL',id:-1,name:'',label:'',status:1,hd:p[2]},x,y,H[0],len,F,now,false);
   if(!ok){ctx.save();ctx.translate(x,y);ctx.rotate(p[2]);drawVeh(ctx,H[2],len,false,false);ctx.restore()}
   if(z>.7){ctx.save();ctx.font='600 10px "IBM Plex Mono", monospace';ctx.textAlign='center';ctx.textBaseline='top';const w=ctx.measureText(H[1]).width,t=y+len*.35+6;ctx.fillStyle='rgba(10,17,19,.8)';ctx.fillRect(x-w/2-3,t,w+6,13);ctx.fillStyle='#d5e0e4';ctx.fillText(H[1],x,t+1);ctx.restore()}}
