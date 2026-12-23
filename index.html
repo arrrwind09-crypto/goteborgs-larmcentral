@@ -2243,7 +2243,7 @@ function spawn(){if(lvtOn()&&!G.forceK){const act=G.incidents.filter(i=>!i.rep&&
   const nBig=G.incidents.filter(i=>!i.rep&&isBig(INCK[i.k])).length,maxBig=(G.rate>=4?4:G.rate>=2?3:2)+(G.incidents.filter(i=>!i.rep).length<=3?1:0);
   const pool=INC.filter(d=>(G.forceK?d.k===G.forceK&&unlocked(d):unlocked(d)&&friGate(d)&&poiOk(d)&&(!isBig(d)||nBig<maxBig))&&((BPOOL[d.where]||[]).length||(POOL[d.where]||POOL.any).length));if(!pool.length)return;
   const sz=d=>Object.values(d.req).reduce((a,n)=>a+n,0),wt=d=>d.w*(isBig(d)?.7:sz(d)>=4?.6:sz(d)<=2?1.5:1)*timeW(d)*capFactor(d);
-  {const P=G.forceK?pool:pool.filter(d=>fdNow(d)&&wt(d)>0);if(!P.length)return;pool.length=0;pool.push(...P)}
+  if(!G.forceK){const P=pool.filter(d=>fdNow(d)&&wt(d)>0);if(!P.length)return;pool.length=0;pool.push(...P)}
   let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0),def=pool[0];
   for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}
   let b0=buildInc(def);if(!G.forceK){let ok=fdLoc(def,b0);for(let q=0;q<5&&!ok;q++){if(q){let r=Math.random()*pool.reduce((a,d)=>a+wt(d),0);for(const d of pool){r-=wt(d);if(r<=0){def=d;break}}}for(let t=0;t<6&&!ok;t++){b0=buildInc(def);ok=fdLoc(def,b0)}}if(!ok)return}
