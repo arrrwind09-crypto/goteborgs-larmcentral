@@ -395,7 +395,7 @@ main{padding:0 12px 12px;background:var(--bg)}
 #panel{padding-block:18px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));gap:14px}
 h2{font-size:24px}h3{margin:12px 0 2px}
 .card{padding:14px;border-radius:9px;gap:8px}
-.vr{padding:9px 10px;gap:10px}
+.vr{padding:9px 10px;gap:10px;grid-template-columns:46px 1fr auto auto}
 .btn{border-radius:6px}.chip{border-radius:5px;padding:3px 8px}
 .call{padding:10px 14px;border-radius:0 6px 6px 0;line-height:1.55}
 .note{border-radius:0 6px 6px 0}
@@ -1664,7 +1664,7 @@ function drawBadge(c,t,x,y,ang,lit,on,sel,noArrow){const txt=ABBR[t],w=txt.lengt
   c.fillStyle='rgba(255,255,255,.14)';rr(c,x-w/2,y-h/2,w,h/2,3);c.fill();
   c.fillStyle='#ffffff';c.font='700 10px "IBM Plex Mono", monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+.5);
   if(sel){c.strokeStyle='#78c8ff';c.lineWidth=2;rr(c,x-w/2-5,y-h/2-5,w+10,h+10,7);c.stroke()}}
-const TABS=[['need','Behövs'],['all','Alla'],['brand','Släckbil',['FIRE']],['hojd','Höjd/stege',['LADDER']],['tank','Lastväxlare/tankbil',['TANK']],['trans','Transportfordon/depåbil',['TRANS','DEPA']],['bef','Insatsledare/RIL',['CMD','RIL']],['spec','Dyk/båt/drönare/robot',['DIVE','BOAT','FBOAT','UAS','ROBOT','CBRN']],['amb','Ambulans',['AMB','ABOAT']],['lva','Lättvård/bedömning/sjuktransport',['LVA','BED','ST']],['lak','Akutläkare',['DOC']],['dim','DIMBIL/helikopter',['DIM','HKP']],['led','PLE/PIV/neonatal',['PLE','PIV','NEO']],['pol','Polis IGV',['POL']],['yb','Yttre befäl',['YB']],['buss','Buss',['BUSS']],['hund','Hundenhet',['DOG']],['pril','Polisens RIL',['PRIL']],['ins','Insatsstyrka',['INS','NIH']],['spt','SPT',['SPT']],['sjo','Sjöpolis',['PBOAT']],['nbs','NBS',['NBS']],['traf','Trafikpolis',['TRAF','TRAFB']],['phkp','Polisflyget',['PHKP']]];
+const TABS=[['need','Behövs'],['all','Alla'],['brand','Släckbil',['FIRE']],['hojd','Höjd/stege',['LADDER']],['tank','Lastväxlare/tankbil',['TANK']],['trans','Transportfordon/depåbil',['TRANS','DEPA']],['bef','Insatsledare/RIL',['CMD','RIL']],['fip','FIP/IVPA',['FIP']],['spec','Dyk/båt/drönare/robot',['DIVE','BOAT','FBOAT','UAS','ROBOT','CBRN']],['amb','Ambulans',['AMB','ABOAT']],['lva','Lättvård/bedömning/sjuktransport',['LVA','BED','ST']],['lak','Akutläkare',['DOC']],['dim','DIMBIL/helikopter',['DIM','HKP']],['led','PLE/PIV/neonatal',['PLE','PIV','NEO']],['pol','Polis IGV',['POL']],['yb','Yttre befäl',['YB']],['buss','Buss',['BUSS']],['hund','Hundenhet',['DOG']],['pril','Polisens RIL',['PRIL']],['ins','Insatsstyrka',['INS','NIH']],['spt','SPT',['SPT']],['sjo','Sjöpolis',['PBOAT']],['nbs','NBS',['NBS']],['traf','Trafikpolis',['TRAF','TRAFB']],['phkp','Polisflyget',['PHKP']]];
 const esc=s=>String(s).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
 
 // ---------- Riktiga stationer och anropssignaler ----------
@@ -2234,12 +2234,13 @@ function dispatch(inc,ids,who){
   if(sent.length&&!who)tone(inc.prio===1?'p1':'p2');
   if(!who)UI.sel.clear();sideDirty=true;return sent.length;
 }
+const korF=(v,p)=>HEAVYT.has(v.type)||AMBT.has(v.type)?1.17:p===1?1.28:p===2?1.42:1.15;
 function etaInc(v,inc){const d=VEH[v.type];if(d.fly){const h=d.heli&&inc.land>=0&&!inc.roadClosed,tx=h?SPX[inc.land]:inc.bx,ty=h?SPY[inc.land]:inc.by;return Math.hypot(tx-v.x,ty-v.y)/d.speed}
   // utan blåljus (prio 2–3) kör fordonen långsammare, rusning och väglag påverkar, reservbilar är något långsammare
   const p=inc.prio||inc.trueP||1,vv={type:v.type,sty:v.sty,name:v.name,orig:v.orig,status:2,prio:p},mod=trafficF({type:v.type,status:2,prio:p})*(p===1?1.25:p===2?1.12:1)*(v.res||v.svc?.94:1)*carF(vv)*(p<=2&&isCarV(vv)?(p===1&&docV(vv)?1.25:1.08):1);
-  ETA_EMG=p===1&&!VEH[v.type].fly;try{return eta(v,inc.node)/mod+(v.wait&&G.t<v.wait?v.wait-G.t:0)+(v.inc===inc.id?fWait(v):0)}finally{ETA_EMG=null}}
+  ETA_EMG=p===1&&!VEH[v.type].fly;try{return eta(v,inc.node)*korF(v,p)/mod+(v.wait&&G.t<v.wait?v.wait-G.t:0)+(v.inc===inc.id?fWait(v):0)}finally{ETA_EMG=null}}
 // tid tills fordonet är framme (utryckning + körning). Auto-val undviker obemannade reserver om andra finns.
-const timeTo=(v,inc)=>v.type==='ABOAT'?(abAmb()?timeTo(abAmb(),inc):Infinity):etaInc(v,inc)+(atBase(v)?turnout(v):0)+(exOf(v)&&v.status===1&&!v.path.length?exDelay(v):0);
+const timeTo=(v,inc)=>v.type==='ABOAT'?(abAmb()?timeTo(abAmb(),inc):Infinity):etaInc(v,inc)+(atBase(v)?turnout(v)*1.05:0)+(exOf(v)&&v.status===1&&!v.path.length?exDelay(v):0);
 const rank=(v,inc)=>timeTo(v,inc)+(v.res&&!v.lent?1e5:0);
 function addKey(inc,k){const rq={k,types:ktypes(k)};const av=G.vehicles.filter(v=>matches(v,rq)&&canSend(v,inc)&&!UI.sel.has(v.id)&&v.inc!==inc.id).map(v=>[v,rank(v,inc)]).filter(a=>isFinite(a[1])).sort((a,b)=>a[1]-b[1]);
   if(av.length)UI.sel.add(av[0][0].id);else if(k.startsWith('C:')){const w=contWhere(k);flash(`Ingen ledig lastväxlare har ${CAPN[k]}.${w.length?' Finns på '+w.join(', ')+' – byt container i listan nedan.':''}`)}else flash('Ingen ledig enhet av den typen kan larmas.');sideDirty=true}
@@ -3285,7 +3286,7 @@ function crewOld(v){if(orgOf(v.type)!=='fire'||!['FIRE','LADDER','TANK','TRANS',
 // led = befäl, bm1–bm3 = bara brandmän, sl3 = styrkeledare och två brandmän, ut = bemannas av stationen när den larmas
 function crewKind(v){if(orgOf(v.type)!=='fire')return null;const n=String(v.orig||v.name),l=v.label||'';if(n==='2 51-6370'||/yträddning|sjukvårdsfordon/i.test(l))return 'bm2';const o=crewOld(v);if(o)return o;if(v.res||/reserv/i.test(l)||v.type==='BOAT')return null;
   if(v.type==='CMD')return /FIP|IVPA/.test(l)?'bm1':'led';
-  return {RIL:'led',DIVE:'bm3',DEPA:'bm2',ROBOT:'bm2',CBRN:'bm2',FBOAT:'bm2',UAS:'bm1',FIRE:'sl3',LADDER:'bm1',TANK:'bm1',TRANS:'ut'}[v.type]||null}
+  return {RIL:'led',DIVE:'bm3',DEPA:'bm2',FIP:'bm1',ROBOT:'bm2',CBRN:'bm2',FBOAT:'bm2',UAS:'bm1',FIRE:'sl3',LADDER:'bm1',TANK:'bm1',TRANS:'ut'}[v.type]||null}
 const ledT=v=>{const l=v.label||'';return /vakthavande räddningschef/i.test(l)?'Vakthavande räddningschef':/räddningschef i beredskap/i.test(l)?'Räddningschef i beredskap':/vakthavande befäl/i.test(l)?'Vakthavande befäl':v.type==='RIL'?'Räddningsinsatsledare':'Insatsledare'};
 const isL=m=>m.role==='SL'||m.role==='LED',mTit=m=>m.role==='LED'?m.t:'Styrkeledare';
 const ROS=new Map();
@@ -4074,6 +4075,9 @@ function ledHTML(inc){const L=inc.led;if(!L)return '';const nm=id=>{const v=vByI
 VEH.DEPA={name:'Depåbil',speed:12.5};TORDER.DEPA=50;if(!CAT[0][2].includes('DEPA'))CAT[0][2].push('DEPA');VSTYLE.DEPA=VSTYLE.TRANS;ROLEV.DEPA='Depå';
 function depaFix(){for(const v of G.vehicles)if(v.type==='TRANS'&&/^Depåbil/i.test(v.label||''))v.type='DEPA'}
 {const o=vSprite;vSprite=function(v){if(v&&v.type==='DEPA')return 'f_depa';return o.apply(this,arguments)}}
+VEH.FIP={name:'FIP (förstainsatsperson)',speed:16.5};TORDER.FIP=51;if(!CAT[0][2].includes('FIP'))CAT[0][2].push('FIP');VSTYLE.FIP=VSTYLE.CMD;ROLEV.FIP='FIP';ABBR.FIP='FIP';ABBR.DEPA=ABBR.DEPA||'DEP';CAPN.FIP='FIP';VICON.FIP=VICON.CMD;VICON.DEPA=VICON.DEPA||VICON.TRANS;
+function fipFix(){for(const v of G.vehicles)if(v.type==='CMD'&&/^(FIP|IVPA)/i.test(v.label||''))v.type='FIP'}
+{const o=vSprite;vSprite=function(v){if(v&&v.type==='FIP'){v.type='CMD';try{return o.apply(this,arguments)}finally{v.type='FIP'}}return o.apply(this,arguments)}}
 function depaTick(){for(const inc of G.incidents){if(inc.rep)continue;if(!tgIn(inc.bx,inc.by)){if(inc.extra&&inc.extra.DEPA){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}continue}if(inc.extra&&inc.extra.DEPA&&!G.vehicles.some(v=>v.type==='DEPA'&&(v.inc===inc.id||!v.inc&&!v.unm))){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}if(inc.falsk||inc.depa||leadOrg(inc)!=='fire'||!eldK(inc.k))continue;const on=G.vehicles.filter(v=>v.inc===inc.id&&orgOf(v.type)==='fire'&&v.status===3);
     if(!inc.rpFA||G.t-inc.rpFA<55*60||on.length<5||(inc.progress||0)>.75)continue;if(!G.vehicles.some(v=>v.type==='DEPA'&&!v.inc&&!v.unm))continue;inc.depa=1;inc.extra.DEPA=(inc.extra.DEPA||0)+1;inc.vis=inc.vis||{};inc.vis.DEPA=1;const w=rpWho(inc,'fire');
     if(w)rpStore(inc,w,fireLvl(w),['Insatsen blir lång, vi begär depåbilen till platsen för mat, dryck och materiel. Ny prognos '+rpP(inc)+' minuter.']);else log('Räddningstjänsten: Begär depåbil till '+inc.addr+'.');beep();sideDirty=true}}
@@ -4109,7 +4113,7 @@ function heliAsk(P,x,y,why){const v=vById(P.ids[0]);const d=document.createEleme
 addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof UI!=='undefined'&&UI.heliPick){UI.heliPick=null;heliCur(false);flash('Besättningen väljer själv en landningsplats.')}});
 function heliTick(dt){for(const v of G.vehicles){if(v.type!=='PHKP'||v.friN||v.status!==3||!v.inc)continue;const inc=incById(v.inc);if(!inc||inc.chase)continue;const t=rpTxt(inc),r=/sök|försvunnen|saknad|rymt|efterlyst|flykt|jakt/.test(t)?650:/skott|skjut|vapen|gisslan|upplopp|demonstr/.test(t)?380:260;
     v.orbA=(v.orbA===undefined?Math.atan2(v.y-inc.by,v.x-inc.bx):v.orbA)+dt*(26/r);const tx=inc.bx+Math.cos(v.orbA)*r,ty=inc.by+Math.sin(v.orbA)*r,k=Math.min(1,dt*.6);v.x+=(tx-v.x)*k;v.y+=(ty-v.y)*k;v.hd=v.orbA+Math.PI/2;v.park=[v.x,v.y,v.hd];v.path=[]}}
-{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}ledTick();depaTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
+{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}if(!G._fipF){G._fipF=1;fipFix()}ledTick();depaTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
 
 // ===================== Larm från en enhet som redan är på plats =====================
 const ASST={aass1:'AMB',aass2:'AMB',aass3:'AMB',dogdrugs:'POL',manhunt:'POL',x4copramrun:'POL',pursuit:'POL'};
@@ -5368,7 +5372,7 @@ function drawBoatSide(c,x,y,W,hull,trailer,lit,now,water,tilt){const H=W*.42,lw=
     if(water){c.save();hp();c.clip();c.fillStyle='rgba(18,55,80,.6)';c.fillRect(-W*.55,H*.05,W*1.2,H*.3);c.restore()}}
   c.restore()}
 // ---- dragbil för räddningsbåten ----
-const towCands=b=>G.vehicles.filter(u=>u.st===b.st&&u!==b&&!VEH[u.type].fly&&['FIRE','TANK','TRANS','CMD','RIL','DIVE','LADDER'].includes(u.type));
+const towCands=b=>G.vehicles.filter(u=>u.st===b.st&&u!==b&&!VEH[u.type].fly&&['FIRE','TANK','TRANS','CMD','FIP','RIL','DIVE','LADDER'].includes(u.type));
 function towDefault(b){const st=stById(b.st),rt=st?stRtj(st):null,L=towCands(b).filter(u=>free(u)&&!unmanned(u));
   if(rt==='FYR'){const f=L.find(u=>u.type==='FIRE'&&/släckbil/i.test(u.label||''))||L.find(u=>u.type==='FIRE');if(f)return f}
   return L.find(u=>u.type==='TRANS')||L.find(u=>u.type==='FIRE')||null}
@@ -5549,7 +5553,7 @@ const IFOOT=()=>`<div class="ifoot">LC-portalen 4.2 · Systemägare: Ledningscen
 
 // ===================== Fart: personbilar och akutläkare =====================
 // personbilar kör fortare på prio 1 och 2; akutläkarbilar (DOC/DIMBIL) kör mycket fort även i innerstaden
-const CAR_T=new Set(['DOC','DIM','PLE','CMD','RIL','YB','POL','TRAF','PRIL','DOG']);
+const CAR_T=new Set(['FIP','DOC','DIM','PLE','CMD','RIL','YB','POL','TRAF','PRIL','DOG']);
 const isCarV=v=>CAR_T.has(v.type)&&v.sty!=='TRAFV'&&!(v.type==='YB'&&/[0-9]400$/.test(v.orig||v.name||''));
 const docV=v=>v.type==='DOC'||v.type==='DIM';
 function carF(v){if(v.status!==2||!isCarV(v))return 1;return v.prio===1?(docV(v)?1.42:1.16):v.prio===2?1.16:1}
@@ -7687,7 +7691,7 @@ function renderInc(){
   const rkey=inc.id+'|'+UI.vtab+'|'+q;if(UI.rkey!==rkey){UI.rkey=rkey;UI.rmax=60}const shown=rows.filter((v,i)=>i<UI.rmax||UI.sel.has(v.id)),rest=rows.length-shown.length;
   const trs=shown.map(v=>{const ok=cs(v),w=why(v,inc);
     return `<tr class="${ok?'':'dis'} ${UI.sel.has(v.id)?'sel':''} ${needT.has(v.type)?'need':''}" data-row="${v.id}"><td><input type="checkbox" id="cb${v.id}" data-sel="${v.id}" ${UI.sel.has(v.id)?'checked':''} ${ok?'':'disabled'} aria-label="Välj ${v.name}"></td><td>${codeBox(v.status)}</td><td class="fn">${viconV(v)}<b>[${v.name}]</b> ${vlabel(v)}${resTag(v)}${ok?whereTag(v):''}${isLV(v)&&atBase(v)&&stById(v.st).cont?'<div>'+contSel(v,stById(v.st))+'</div>':''}${v.type==='BOAT'&&atBase(v)?'<div>'+towSel(v)+'</div>':''}${w?`<div class="why">${w}</div>`:ok?'':`<div class="why">${statusText(v)}</div>`}</td><td class="eta">${ok?mmss(ev.get(v.id)):''}</td><td class="stn">${stById(v.st).name}</td></tr>`}).join('');
-  const mineRows=mine.map(v=>`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}<small>${vlabel(v)} · ${inChase(v,inc)?'I jakten, i kapp med fordonet':fWait(v)?'Väntar på färjan, avgång '+tod(v.ferryDep):STATUS[v.status]}${v.status===2&&!inChase(v,inc)?' · ca '+mmss(etaInc(v,inc)+(v.wait?Math.max(0,v.wait-G.t):0))+' kvar':''}</small>${crewHTML(v)}</span><button class="btn sm" data-home="${v.id}">Hemåt</button>${codeBox(v.status)}</div>`).join('');
+  const mineRows=mine.map(v=>`<div class="vr"><span>${viconV(v)}</span><span class="nm">${v.name}<small>${vlabel(v)} · ${inChase(v,inc)?'I jakten, i kapp med fordonet':fWait(v)?'Väntar på färjan, avgång '+tod(v.ferryDep):STATUS[v.status]}${v.status===2&&!inChase(v,inc)?' · ca '+mmss(etaInc(v,inc))+' kvar':''}</small>${crewHTML(v)}</span><button class="btn sm" data-home="${v.id}">Hemåt</button>${codeBox(v.status)}</div>`).join('');
   const nxt=nextOpen(inc.id);
   return `<button class="back" data-back>← Alla larm <span class="kbd">Esc</span></button>
   <div><h2><span class="prio p${inc.prio}">${inc.prio?'Prio '+inc.prio:'Ej prioriterat'}</span>${esc(rubT(inc))}<small class="rub">${def.name}</small>${inc.skarp?'<span class="skarp">SKARPT LARM</span>':''}</h2>${inc.skarp?`<div class="note skarpn"><b>Skarpt larm:</b> ${esc(inc.skarp)}</div>`:''}${PSYK.has(inc.k)&&G.vehicles.some(v=>/^PPR/.test(v.label||''))?'<div class="note"><b>Psykiatriskt larm:</b> PPR-bilen (bedömningsbil med psykiatrisk resurs) är bäst lämpad – den kan ofta ta hand om patienten utan ambulans.</div>':''}<div class="muted">${inc.addr}, ${inc.dist} · inkom för ${mmss(G.t-inc.created)} sedan${inc.resp!==undefined?' · första enhet framme efter '+mmss(inc.resp):''}${inc.pat&&!inc.falsk?' · '+inc.pat+' patient'+(inc.pat>1?'er':'')+' till sjukhus':''}</div>${rkLine(inc)}${ledHTML(inc)}</div>
