@@ -2224,7 +2224,7 @@ function dispatch(inc,ids,who){
   for(const id of ids){const v=vById(id);if(!v||!canSend(v,inc))continue;
     // utryckningstid när fordonet står på stationen (personalen ska klä sig och sätta sig i bilen)
     const atStation=v.status===1&&!v.path.length&&v.node===homeOf(v).node;
-    v.wait=atStation?G.t+(turnout(v)-homeOff(v))*(0.8+Math.random()*0.5)+homeOff(v):0;if(atStation)missedAck(v);if(v.exer){if(!v.path.length&&v.status!==2)leaveEx(v);else v.exer=null}v.inneT=0;
+    v.wait=atStation?G.t+turnW(v):0;if(atStation)v.tr=0;if(atStation)missedAck(v);if(v.exer){if(!v.path.length&&v.status!==2)leaveEx(v);else v.exer=null}v.inneT=0;
     if(v.status===3&&isStandby(incById(v.inc))){leaveScene(v);v.wait=G.t+20}v.inc=inc.id;v.cvy=null;v.cvH=null;v.park=null;v.status=2;v.prio=inc.prio;inc.U=inc.U||{};if(!inc.U[v.name])inc.U[v.name]={t:v.type,d:G.t,civ:!!v.civ,cont:v.type==='TANK'?(v.cont||'VATTEN'):null};if(v.type==='DIM'&&!G.wx.fly)inc.wxNo=1;routeInc(v,inc);sent.push(v.name);if(v.type==='CMD'&&v.wait&&ids.some(id=>{const u=vById(id);return u&&u!==v&&['FIRE','LADDER'].includes(u.type)&&u.st===v.st}))v.wait+=45+Math.random()*45;if(!v.path.length){v.status=3;firstArrival(inc,v)}}
   // räddningstjänst: släckbilen rullar alltid först från stationen, därefter höjdfordon (x30), lastväxlare (x40) och övriga
   {const S={};for(const nm of sent){const v=G.vehicles.find(u=>u.name===nm);if(!v||orgOf(v.type)!=='fire'||!(v.wait>G.t))continue;(S[v.st]=S[v.st]||[]).push(v)}
@@ -2234,13 +2234,14 @@ function dispatch(inc,ids,who){
   if(sent.length&&!who)tone(inc.prio===1?'p1':'p2');
   if(!who)UI.sel.clear();sideDirty=true;return sent.length;
 }
+const turnW=v=>{if(!v.tr)v.tr=.8+Math.random()*.5;return (turnout(v)-homeOff(v))*v.tr+homeOff(v)};
 const korF=(v,p)=>HEAVYT.has(v.type)||AMBT.has(v.type)?1.17:p===1?1.28:p===2?1.42:1.15;
 function etaInc(v,inc){const d=VEH[v.type];if(d.fly){const h=d.heli&&inc.land>=0&&!inc.roadClosed,tx=h?SPX[inc.land]:inc.bx,ty=h?SPY[inc.land]:inc.by;return Math.hypot(tx-v.x,ty-v.y)/d.speed}
   // utan blåljus (prio 2–3) kör fordonen långsammare, rusning och väglag påverkar, reservbilar är något långsammare
   const p=inc.prio||inc.trueP||1,vv={type:v.type,sty:v.sty,name:v.name,orig:v.orig,status:2,prio:p},mod=trafficF({type:v.type,status:2,prio:p})*(p===1?1.25:p===2?1.12:1)*(v.res||v.svc?.94:1)*carF(vv)*(p<=2&&isCarV(vv)?(p===1&&docV(vv)?1.25:1.08):1);
   ETA_EMG=p===1&&!VEH[v.type].fly;try{return eta(v,inc.node)*korF(v,p)/mod+(v.wait&&G.t<v.wait?v.wait-G.t:0)+(v.inc===inc.id?fWait(v):0)}finally{ETA_EMG=null}}
 // tid tills fordonet är framme (utryckning + körning). Auto-val undviker obemannade reserver om andra finns.
-const timeTo=(v,inc)=>v.type==='ABOAT'?(abAmb()?timeTo(abAmb(),inc):Infinity):etaInc(v,inc)+(atBase(v)?turnout(v)*1.05:0)+(exOf(v)&&v.status===1&&!v.path.length?exDelay(v):0);
+const timeTo=(v,inc)=>v.type==='ABOAT'?(abAmb()?timeTo(abAmb(),inc):Infinity):etaInc(v,inc)+(atBase(v)?turnW(v):0)+(exOf(v)&&v.status===1&&!v.path.length?exDelay(v):0);
 const rank=(v,inc)=>timeTo(v,inc)+(v.res&&!v.lent?1e5:0);
 function addKey(inc,k){const rq={k,types:ktypes(k)};const av=G.vehicles.filter(v=>matches(v,rq)&&canSend(v,inc)&&!UI.sel.has(v.id)&&v.inc!==inc.id).map(v=>[v,rank(v,inc)]).filter(a=>isFinite(a[1])).sort((a,b)=>a[1]-b[1]);
   if(av.length)UI.sel.add(av[0][0].id);else if(k.startsWith('C:')){const w=contWhere(k);flash(`Ingen ledig lastväxlare har ${CAPN[k]}.${w.length?' Finns på '+w.join(', ')+' – byt container i listan nedan.':''}`)}else flash('Ingen ledig enhet av den typen kan larmas.');sideDirty=true}
@@ -2803,6 +2804,7 @@ function askTick(){if(G.t<(G.askT||0))return;G.askT=G.t+60;for(const inc of G.in
     inc.heliAsk=1;const q=RND(['Vi begär ambulanshelikopter till platsen, patienten är kritisk och det är långt till sjukhus.','Patienten är svårt skadad, kan ni skicka ambulanshelikoptern?','Vi behöver helikopter för snabb transport till traumacentrum, går det att ordna?']);
     inc.ask={who:amb.name,text:q,kind:'heli',add:{HKP:1},t:G.t};rlog(amb,q);tone('rakel');sideDirty=true}
   for(const inc of G.incidents)if(inc.ask&&!inc.ask.nag&&G.t-inc.ask.t>180){inc.ask.nag=1;inc.extraDur=(inc.extraDur||0)+300;log(`${inc.ask.who}: Väntar fortfarande på svar på anropet, arbetet drar ut på tiden.`);tone('rakel')}}
+for(const k of ['fire','med','pol','car'])if(ASKS[k])for(let i=0;i<2;i++)ASKS[k].unshift(['Kan ni begära Göteborgs Spårvägar hit? Trafiken behöver stoppas och strömmen brytas.','ok',null,n=>/spårvagn/i.test(n)&&!/bråk|resenär/i.test(n),'spar']);
 function answerAsk(inc,yes){const a=inc&&inc.ask;if(!a)return;if(yes&&a.ext)try{extAsk(inc,a.ext)}catch(_){}
   if(a.kind==='heli'){if(yes){inc.extra=inc.extra||{};if(!inc.vis)initVis(inc);inc.extra.HKP=(inc.extra.HKP||0)+1;inc.vis.HKP=(inc.vis.HKP||0)+1;lcSay(`Uppfattat från ${lcForName(a.who)}, ambulanshelikoptern larmas till er, klart slut.`)}
     else{inc.extraDur=(inc.extraDur||0)+240;lcSay(`Uppfattat från ${lcForName(a.who)}, helikoptern kan inte komma, ni får transportera patienten själva, klart slut.`)}delete inc.ask;sideDirty=true;return}
@@ -4076,6 +4078,7 @@ VEH.DEPA={name:'Depåbil',speed:12.5};TORDER.DEPA=50;if(!CAT[0][2].includes('DEP
 function depaFix(){for(const v of G.vehicles)if(v.type==='TRANS'&&/^Depåbil/i.test(v.label||''))v.type='DEPA'}
 {const o=vSprite;vSprite=function(v){if(v&&v.type==='DEPA')return 'f_depa';return o.apply(this,arguments)}}
 VEH.FIP={name:'FIP (förstainsatsperson)',speed:16.5};TORDER.FIP=51;if(!CAT[0][2].includes('FIP'))CAT[0][2].push('FIP');VSTYLE.FIP=VSTYLE.CMD;ROLEV.FIP='FIP';ABBR.FIP='FIP';ABBR.DEPA=ABBR.DEPA||'DEP';CAPN.FIP='FIP';VICON.FIP=VICON.CMD;VICON.DEPA=VICON.DEPA||VICON.TRANS;
+function st7Fix(){let kv=0;for(const v of G.vehicles)if(v.type!=='ST'&&orgOf(v.type)==='amb'&&/^3 5\d-7\d{3}$/.test(v.orig||v.name)){if(v.inc||v.job||v.status!==1&&v.status!==4){kv=1;continue}v.type='ST';v.label='Sjuktransport'+(v.res?', reserv':'')}return !kv}
 function fipFix(){for(const v of G.vehicles)if(v.type==='CMD'&&/^(FIP|IVPA)/i.test(v.label||''))v.type='FIP'}
 {const o=vSprite;vSprite=function(v){if(v&&v.type==='FIP'){v.type='CMD';try{return o.apply(this,arguments)}finally{v.type='FIP'}}return o.apply(this,arguments)}}
 function depaTick(){for(const inc of G.incidents){if(inc.rep)continue;if(!tgIn(inc.bx,inc.by)){if(inc.extra&&inc.extra.DEPA){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}continue}if(inc.extra&&inc.extra.DEPA&&!G.vehicles.some(v=>v.type==='DEPA'&&(v.inc===inc.id||!v.inc&&!v.unm))){delete inc.extra.DEPA;if(inc.vis)delete inc.vis.DEPA;sideDirty=true}if(inc.falsk||inc.depa||leadOrg(inc)!=='fire'||!eldK(inc.k))continue;const on=G.vehicles.filter(v=>v.inc===inc.id&&orgOf(v.type)==='fire'&&v.status===3);
@@ -4113,7 +4116,7 @@ function heliAsk(P,x,y,why){const v=vById(P.ids[0]);const d=document.createEleme
 addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof UI!=='undefined'&&UI.heliPick){UI.heliPick=null;heliCur(false);flash('Besättningen väljer själv en landningsplats.')}});
 function heliTick(dt){for(const v of G.vehicles){if(v.type!=='PHKP'||v.friN||v.status!==3||!v.inc)continue;const inc=incById(v.inc);if(!inc||inc.chase)continue;const t=rpTxt(inc),r=/sök|försvunnen|saknad|rymt|efterlyst|flykt|jakt/.test(t)?650:/skott|skjut|vapen|gisslan|upplopp|demonstr/.test(t)?380:260;
     v.orbA=(v.orbA===undefined?Math.atan2(v.y-inc.by,v.x-inc.bx):v.orbA)+dt*(26/r);const tx=inc.bx+Math.cos(v.orbA)*r,ty=inc.by+Math.sin(v.orbA)*r,k=Math.min(1,dt*.6);v.x+=(tx-v.x)*k;v.y+=(ty-v.y)*k;v.hd=v.orbA+Math.PI/2;v.park=[v.x,v.y,v.hd];v.path=[]}}
-{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}if(!G._fipF){G._fipF=1;fipFix()}ledTick();depaTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
+{let last=null;const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{if(!G._depaF){G._depaF=1;depaFix()}if(!G._fipF){G._fipF=1;fipFix()}if(!G._st7)G._st7=st7Fix()?1:0;ledTick();depaTick();heliTick(dt)}catch(e){console.warn(e)}}return r}}
 
 // ===================== Larm från en enhet som redan är på plats =====================
 const ASST={aass1:'AMB',aass2:'AMB',aass3:'AMB',dogdrugs:'POL',manhunt:'POL',x4copramrun:'POL',pursuit:'POL'};
@@ -7132,6 +7135,7 @@ const EXT={
   kbv:{n:'Kustbevakningen',org:'Kustbevakningen',u:['kustbevakningsfartyg','kustbevakningsfartyg'],eta:[20,40],kw:/olja|utsläpp|fartyg|färja|båt|sjö|hav|grund|båtförare|tjuvfiske|vattenskoter/i,cs:['KBV 310','KBV 312'],max:2},
   vag:{n:'Vägassistans/bärgning',org:'Vägassistansen',u:['bärgningsbil','bärgningsbilar'],eta:[15,35],kw:/bil|trafik|krock|volt|dike|olycka|buss|lastbil|släp|motorväg|kollision|motorcykel|halka|älg|vildsvin|last|rattfull|järnvägsövergång|övningsbil|smitning/i,cs:['Bärgning 1','Bärgning 2','Bärgning 3'],max:3},
   trv:{n:'Trafikverket',org:'Trafikverket',u:['TMA-bil','TMA-bilar'],eta:[15,30],kw:/motorväg|väg|trafik|last|diesel|skred|träd|älg|kor|hästar|släpvagn|halka|färdriktning|dike|volt|krock|olycka|buss/i,cs:['Vägtrafikledning'],max:2},
+  spar:{n:'Göteborgs Spårvägar',org:'Göteborgs Spårvägar',u:['utryckningsbil','utryckningsbilar'],eta:[8,18],kw:/spårvagn|spårväg/i,cs:['Spårvägens utryckning 1','Spårvägens utryckning 2'],max:2},
   el:{n:'Elnätsbolag',org:'Elnätsbolaget',u:['elmontör','elmontörer'],eta:[25,50],kw:/ström|solcell|ledning|transformator|kabel|koppar|träd|el(?!d)|hiss/i,cs:['Elnät jour'],max:2},
   va:{n:'Kommunens VA-jour',org:'VA-jouren',u:['VA-jour','VA-jourer'],eta:[20,40],kw:/vattenläcka|läcka|översvämm|brunn|dagvatten|källare|spolar/i,cs:['VA-jour'],max:1},
   gas:{n:'Gasbolagets jour',org:'Gasjouren',u:['gastekniker','gastekniker'],eta:[20,40],kw:/gas|gasol/i,cs:['Gasjour'],max:1},
@@ -7140,21 +7144,26 @@ const EXT={
   vilt:{n:'Viltolycksjour/veterinär',org:'Viltjouren',u:['eftersöksjägare','eftersöksjägare'],eta:[20,45],kw:/älg|vildsvin|djur|hund|häst|ko(?![a-zåäö])|kor |svan|orm|tjur|hjort/i,cs:['Viltjour'],max:1},
   posom:{n:'POSOM/jourhavande präst',org:'POSOM',u:['stödperson','stödpersoner'],eta:[30,60],kw:/död|hjärtstopp|rasat|masskad|explosion|hotell|skolbuss|läktare|trängsel|många|instängda|genom isen|bussolycka/i,cs:['POSOM'],max:3},
   soc:{n:'Socialjouren',org:'Socialjouren',u:['socialsekreterare','socialsekreterare'],eta:[25,50],kw:/barn|ungdom|tonår|rymling|behandlingshem|våld|hot|kris|självmord|skada sig|fest|ex-partner|kontaktförbud|demens|äldre/i,cs:['Socialjour'],max:2}};
-const EXTORD=['sar','ssrs','kbv','vag','trv','el','va','gas','sanering','jagare'];
+const EXTORD=['sar','ssrs','kbv','vag','trv','spar','el','va','gas','sanering','jagare'];
+// spårvägen finns bara där det finns spår. Den kommer till spårvagnslarm och till olyckor, bränder och hinder intill spåret
+const sparOn=()=>!!(POOL.tram&&POOL.tram.length);
+const sparNear=inc=>sparOn()&&POOL.tram.some(n=>Math.hypot(NX[n]-inc.bx,NY[n]-inc.by)<130);
+const sparFit=(inc,txt)=>EXT.spar.kw.test(txt)||sparNear(inc)&&/olycka|krock|påkörd|kör(t|de) (på|ihop)|brand|brinner|rök|träd|ledning|läck|hinder|översvämn|gas/i.test(txt);
+function sparTxt(inc){const n=INCK[inc.k].name;return /urspår/i.test(n)?'Vagnen lyfts tillbaka på spåret med bärgningsbil. Ersättningsbussar är insatta.':/rök|brand/i.test(n)?'Strömmen i kontaktledningen är bruten och jordad, det är säkert att arbeta vid vagnen.':/blocker|felpark|hinder|träd/i.test(n)?'Trafiken leds om tills spåret är fritt.':/bråk|resenär/i.test(n)?'Trafikledare tar hand om resenärerna och vagnen.':'Spårvagnstrafiken är stoppad och strömmen kan brytas vid behov. Resenärerna hänvisas till ersättningsbussar.'}
 function extHTML(inc){if(!inc||isStandby(inc))return'';const E=inc.ext||{};
-  const rows=EXTORD.filter(k=>E[k]).map(k=>{const e=E[k],D=EXT[k];const st=e.st==='ask'?'bedömer…':e.st==='no'?'skickar inget':e.st==='on'?`${e.n} ${D.u[e.n>1?1:0]} på plats`:`${e.n} ${D.u[e.n>1?1:0]}, framme ca ${tod(e.at)}`;return `<li><b>${esc(D.n)}</b> – ${st}${e.why?` <small class="muted">(${esc(e.why)})</small>`:''}</li>`}).join('');
-  const op=UI.extOpen||rows;return `<div class="extbox"><button class="btn sm exth" data-extopen>${op?'▾':'▸'} Begär andra organisationer</button>${op?'':'</div>'}${!op?'':`<div class="row extbtns">${EXTORD.map(k=>`<button class="btn sm${E[k]?' on':''}" data-ext="${k}"${E[k]?' disabled':''}>${esc(EXT[k].n)}</button>`).join('')}</div>${rows?`<ul class="extl">${rows}</ul>`:'<div class="muted">Klicka i vad som behövs – organisationen bedömer själv hur mycket som skickas.</div>'}</div>`}`}
+  const OL=EXTORD.filter(k=>k!=='spar'||E.spar||sparOn());const rows=OL.filter(k=>E[k]).map(k=>{const e=E[k],D=EXT[k];const st=e.st==='ask'?'bedömer…':e.st==='no'?'skickar inget':e.st==='on'?`${e.n} ${D.u[e.n>1?1:0]} på plats`:`${e.n} ${D.u[e.n>1?1:0]}, framme ca ${tod(e.at)}`;return `<li><b>${esc(D.n)}</b> – ${st}${e.why?` <small class="muted">(${esc(e.why)})</small>`:''}</li>`}).join('');
+  const op=UI.extOpen||rows;return `<div class="extbox"><button class="btn sm exth" data-extopen>${op?'▾':'▸'} Begär andra organisationer</button>${op?'':'</div>'}${!op?'':`<div class="row extbtns">${OL.map(k=>`<button class="btn sm${E[k]?' on':''}" data-ext="${k}"${E[k]?' disabled':''}>${esc(EXT[k].n)}</button>`).join('')}</div>${rows?`<ul class="extl">${rows}</ul>`:'<div class="muted">Klicka i vad som behövs – organisationen bedömer själv hur mycket som skickas.</div>'}</div>`}`}
 function extAsk(inc,k){if(!inc||!EXT[k])return;inc.ext=inc.ext||{};if(inc.ext[k])return;inc.ext[k]={st:'ask',t:G.t,dec:G.t+10+Math.random()*15};log(`Larmcentralen: Begär ${EXT[k].n} till ${INCK[inc.k].name}, ${inc.addr}.`);sideDirty=true}
 function extSize(inc){const def=INCK[inc.k],n=Object.values(reqOf(inc).reduce((a,r)=>(a[r.k]=r.n,a),{})).reduce((a,b)=>a+b,0)+(inc.pat||0);return n>=8||isBig(def)?3:n>=5?2:1}
 let extT=0;function orgTick(){if(!G||G.t<extT)return;extT=G.t+3;
   for(const inc of G.incidents){if(!inc.ext||inc.rep)continue;const def=INCK[inc.k],txt=def.name+' '+(inc.call||'')+' '+(inc.note||'');
     for(const [k,e] of Object.entries(inc.ext)){const D=EXT[k];
-      if(e.st==='ask'&&G.t>=e.dec){const fit=D.kw.test(txt)&&(!D.maybe||Math.random()<D.maybe);
+      if(e.st==='ask'&&G.t>=e.dec){const fit=(k==='spar'?sparFit(inc,txt):D.kw.test(txt))&&(!D.maybe||Math.random()<D.maybe);
         if(!fit){e.st='no';e.why='ingen uppgift för oss enligt uppgifterna';G.extBad=(G.extBad||0)+1;log(`${D.org}: Vi har tittat på ${def.name.toLowerCase()} på ${inc.addr} och ser ingen uppgift för oss just nu. Hör av er om läget ändras.`)}
         else{e.n=Math.max(1,Math.min(D.max,extSize(inc)-(Math.random()<.4?1:0)));const m=D.eta[0]+Math.random()*(D.eta[1]-D.eta[0]);e.at=G.t+m*60;e.st='go';e.cs=D.cs.slice(0,e.n);G.extOk=(G.extOk||0)+1;
           log(`${D.org}: Uppfattat, vi skickar ${e.n} ${D.u[e.n>1?1:0]}${e.cs.length&&D.cs.length>1?' ('+e.cs.join(', ')+')':''} till ${inc.addr}. Beräknat framme om ${Math.round(m)} min.`)}
         sideDirty=true}
-      else if(e.st==='go'&&G.t>=e.at){e.st='on';if(k==='jagare'){log(/gasol|gasflask|acetylen|gastub/i.test(txt)?'Jägaren: Har skjutit hål på gasflaskorna från säkert avstånd. Gasen brinner ut kontrollerat, explosionsrisken är borta.':'Jägaren: Har lokaliserat och avlivat det skadade djuret. Eftersöket är klart.');const tot=def.dur+(inc.extraDur||0),left=tot*(1-(inc.progress||0)),cut=Math.min(.25,.3-(inc.extCut||0));if(cut>0){inc.extCut=(inc.extCut||0)+cut;inc.extraDur=(inc.extraDur||0)-left*cut}sideDirty=true;continue}log(`${D.org}: ${e.n>1?'Våra enheter':'Vi'} är på plats vid ${inc.addr} och samverkar med enheterna på plats.`);
+      else if(e.st==='go'&&G.t>=e.at){e.st='on';if(k==='jagare'){log(/gasol|gasflask|acetylen|gastub/i.test(txt)?'Jägaren: Har skjutit hål på gasflaskorna från säkert avstånd. Gasen brinner ut kontrollerat, explosionsrisken är borta.':'Jägaren: Har lokaliserat och avlivat det skadade djuret. Eftersöket är klart.');const tot=def.dur+(inc.extraDur||0),left=tot*(1-(inc.progress||0)),cut=Math.min(.25,.3-(inc.extCut||0));if(cut>0){inc.extCut=(inc.extCut||0)+cut;inc.extraDur=(inc.extraDur||0)-left*cut}sideDirty=true;continue}log(`${D.org}: ${e.n>1?'Våra enheter':'Vi'} är på plats vid ${inc.addr} och samverkar med enheterna på plats.${k==='spar'?' '+sparTxt(inc):''}`);
         // hjälpen gör nytta: återstående arbete går fortare
         const tot=def.dur+(inc.extraDur||0),left=tot*(1-(inc.progress||0));const cut=Math.min(.12*e.n,.3-(inc.extCut||0));if(cut>0){inc.extCut=(inc.extCut||0)+cut;inc.extraDur=(inc.extraDur||0)-left*cut}sideDirty=true}}}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);if(G&&!G.shiftOff){try{orgTick()}catch(e){console.warn(e)}}return r}}
