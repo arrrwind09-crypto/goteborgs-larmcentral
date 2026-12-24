@@ -2115,7 +2115,7 @@ function arrive(v){
   else if(v.status===7){v.status=8;v.hand=G.t+(15+Math.random()*20)*60;sideDirty=true}
 }
 function applyEsc(inc,e,who){
-  inc.note=e.text;if(e.falsk)inc.falsk=true;(inc.notes=inc.notes||[]).push([G.t,who,e.text]);
+  e=escFit(inc,e);inc.note=e.text;if(e.falsk)inc.falsk=true;(inc.notes=inc.notes||[]).push([G.t,who,e.text]);
   if(e.add){inc.extra=inc.extra||{};if(!inc.vis)initVis(inc);for(const [k,n] of Object.entries(e.add)){inc.extra[k]=(inc.extra[k]||0)+n;inc.vis[k]=(inc.vis[k]||0)+n}}
   if(e.pat)inc.pat=(inc.pat||0)+e.pat;
   if(e.dur)inc.extraDur=(inc.extraDur||0)+e.dur;
@@ -6199,6 +6199,24 @@ let ghG=null;function ghFix(){if(ghG===G)return;ghG=G;for(const v of G.vehicles)
 const LVBORT=/^3 51-8(160|3[1-4]0)$/;let lvbG=null,lvbT=-1e9;
 function lvBort(){if(lvbG===G&&G.t-lvbT<30&&G.t>=lvbT)return;lvbG=G;lvbT=G.t;const L=G.vehicles.filter(v=>v.type==='LVA'&&LVBORT.test(v.orig||v.name)&&!v.inc&&!v.job&&!v.hosp&&(v.status===1||v.status===4));if(!L.length)return;const S=new Set(L);G.vehicles=G.vehicles.filter(v=>!S.has(v));sideDirty=true;if(typeof intraDirty!=='undefined')intraDirty=true}
 {const o=step;step=function(){if(G&&G.vehicles)try{lvBort()}catch(e){console.warn(e)}return o.apply(this,arguments)}}
+// ===================== Rapporten och behoven stämmer överens =====================
+const RACK=' Det som redan är larmat räcker.',SAMEP=/^(Patienten|Personen|Barnet|Bebisen) /;
+const ESCASK=/[.!]?\s*(Vi behöver|Begär|behöver vi)[^.!]*[.!]?\s*$/i;
+function escLack(inc){const c=counts(inc);let n=0;for(const r of reqOf(inc))n+=Math.max(0,r.n-(c.asg[r.k]||0));return n}
+function escFit(inc,e){if(!inc||!e||!e.text)return e;try{
+  e=Object.assign({},e);const on=k=>G.vehicles.filter(v=>v.inc===inc.id&&ktypes(k).includes(v.type)).length;
+  // samma patient har blivit sämre: det är ingen ny patient, och en ambulans som redan är larmad täcker behovet
+  const same=SAMEP.test(e.text)&&INCCAT[inc.k]==='med'&&e.pat>0;if(same)e.pat=Math.max(0,1-(inc.pat||0));
+  if(!e.add)return e;const add=Object.assign({},e.add);if(!Object.keys(add).length)return e;const cov=Object.entries(add).every(([k,n])=>on(k)>=n);
+  if(same&&add.AMB){add.AMB-=on('AMB');if(!(add.AMB>0))delete add.AMB}
+  const x0=inc.extra,l0=escLack(inc);inc.extra=Object.assign({},x0||{});for(const k in add)inc.extra[k]=(inc.extra[k]||0)+add[k];let l1;try{l1=escLack(inc)}finally{if(x0)inc.extra=x0;else delete inc.extra}
+  e.add=Object.keys(add).length?add:null;
+  if(cov&&l1<=l0){const t=e.text.replace(ESCASK,'.');e.text=l1===0?t+RACK:t}
+}catch(x){console.warn(x)}return e}
+// larm i sparade pass där rapporten redan sa emot behovet
+let rckG=null;function rckFix(){if(rckG===G)return;rckG=G;for(const inc of G.incidents){if(inc.rep||!INCK[inc.k]||!inc.extra||!(inc.extra.AMB>0)||!(inc.notes||[]).some(n=>n&&/redan är larmat räcker/.test(n[2]||'')&&SAMEP.test(n[2])))continue;
+    if(escLack(inc)>0&&G.vehicles.some(v=>v.inc===inc.id&&v.type==='AMB')){inc.extra.AMB--;if(inc.vis&&inc.vis.AMB>0)inc.vis.AMB--;inc.pat=Math.min(inc.pat||0,1);sideDirty=true}}}
+{const o=step;step=function(){if(G&&G.incidents)try{rckFix()}catch(e){console.warn(e)}return o.apply(this,arguments)}}
 // ===================== Exportera och importera sparat pass =====================
 function savePack(){G.msig=MAPSIG;return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr()}).slice(0,-1)+',"g":'+packG()+'}'}
 async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
@@ -8544,7 +8562,7 @@ function fixWhere(){if(fixWhere.done||!G)return;fixWhere.done=1;let kinds;try{ki
     leaveScene(d);d.inc=null;d.status=5;d.tprio=1;d.prio=1;d.hosp=v.hosp;d.why='följer med ambulansen';d.docEsc=1;d.writing=null;reroute(d,H.node);log(d.name+': Följer med '+v.name+' till '+v.hosp+(crit?', patienten är kritisk.':'.'));if(!d.path.length)arrive(d);break}}}catch(e){console.warn(e)}return r}}
 {const o=hospArrive;hospArrive=function(v){if(v.docEsc){v.docEsc=0;v.status=6;v.prio=2;v.hand1=G.t+(6+Math.random()*8)*60;v.hand=v.hand1;log(v.name+': Framme '+v.hosp+', följer med in och överlämnar till akutteamet.');sideDirty=true;return}return o.apply(this,arguments)}}
 // begäran om mer resurser när det som redan är larmat räcker: säg det i stället för att be om mer
-{const o=applyEsc;applyEsc=function(inc,e,who){if(inc&&e&&e.add&&e.text&&who!=='__dq'){try{const R={};for(const r of reqOf(inc))R[r.k]=r.n;const A=k=>G.vehicles.filter(v=>v.inc===inc.id&&ktypes(k).includes(v.type)).length;if(Object.entries(e.add).every(([k,n])=>A(k)>=(R[k]||0)+n))e=Object.assign({},e,{text:e.text.replace(/[.!]?\s*(Vi behöver|Begär|behöver vi)[^.!]*[.!]?\s*$/i,'.')+' Det som redan är larmat räcker.'})}catch(_){}}return o.call(this,inc,e,who)}}
+
 // hisslarm bara i tät flerbostadsbebyggelse (flervåningshus med hiss), inte i villor eller små hus
 let APTDENSE=null;function aptDense(){if(APTDENSE)return APTDENSE;const L=BPOOL.apt||[],cell=90,grid=new Map();for(const b of L){const k=Math.floor(BD[b*5]/cell)+'_'+Math.floor(BD[b*5+1]/cell);(grid.get(k)||grid.set(k,[]).get(k)).push(b)}
   APTDENSE=L.filter(b=>{const x=BD[b*5],y=BD[b*5+1],cx=Math.floor(x/cell),cy=Math.floor(y/cell);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of grid.get((cx+i)+'_'+(cy+j))||[])if(o!==b&&Math.hypot(BD[o*5]-x,BD[o*5+1]-y)<90)n++;return n>=8});return APTDENSE}
