@@ -684,7 +684,7 @@ body.guest #intraBtn,body.guest #gameBtn,body.guest #areaBtn,body.guest #shiftBt
     <button class="intrabtn" id="schBtn" title="Vad som pågår och vad som kommer härnäst">Schema</button>
     <button class="intrabtn" id="intraBtn" title="Öppna intranätet: fordons-, person- och patientregister">Intranät <span class="n" id="ireq" hidden></span></button>
     <button class="guidebtn" id="coChip" hidden></button>
-    <button class="guidebtn" id="menuBtn" aria-expanded="false" aria-controls="hmenu" title="Larmtakt, karta, spelläge och mer">☰ Meny</button>
+    <button class="guidebtn" id="playModesBtn" aria-haspopup="dialog" title="Öppna alla spellägen">Spellägen</button>     <button class="guidebtn" id="menuBtn" aria-expanded="false" aria-controls="hmenu" title="Larmtakt, karta, spelläge och mer">☰ Meny</button>
     <button id="snd" hidden>Ljud av</button>
     <div id="hmenu" hidden>
       <div class="brand"><i></i>Göteborgs Larmcentral</div>
@@ -1123,7 +1123,7 @@ window.LCNET=(()=>{
       try{const r=await join(c,{n,tok:S.code===c?S.tok:'',v:window.LC_COV,vanta:x=>say('Väntar på att '+(x||'din vän')+' släpper in dig …')});if(cut){r.w.close();try{r.w.peer.destroy()}catch(_){}return}
         if(!/^(vg|goteborg)$/.test(r.m.city))throw new Error('Området kan inte spelas tillsammans.');window.LC_JOIN={w:r.w,code:c,n,tok:r.m.tok,hn:r.m.n};try{sessionStorage.setItem('lc-cj',JSON.stringify({code:c,tok:r.m.tok}))}catch(_){}m.hidden=true;m.innerHTML='';launch(r.m.city,{start:r.m.lvt?'lvt':'free',mode:'SOS',kom:(r.m.kom||[]).map(String).filter(k=>/^\d{4}$/.test(k))})}
       catch(e){busy=false;const b=q('#coG');if(b)b.disabled=false;say(e.message)}};q('#coG').onclick=go;m.onkeyup=e=>{if(e.key==='Enter')go();else if(e.key==='Escape')q('#coX')&&q('#coX').click()};q(pre?'#coN':'#coK').focus()}
-  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=293;
+  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=294;
 </script>
 <script>
 const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
@@ -6333,7 +6333,7 @@ function nikReportHTML(){const s=nikStats();if(!s)return '';return '<div class="
 function nikFinish(){if(!nikOn())return;G.game.mode='done';const sum=gameSummary();G.game.sum=sum;shiftEnd('07:00');gameUI(false,sum);nikRender()}
 {const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);try{const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmbox');
   if(!b)return r;if(sum&&G.game&&G.game.nik&&!b.querySelector('.nik-result')){const a=b.querySelector('.shact');if(a)a.insertAdjacentHTML('beforebegin','<section class="nik-result">'+nikReportHTML()+'</section>')}
-  else if(!sum&&show!==false&&b.querySelector('[data-gm=go]')&&!b.querySelector('#nikStartBtn')){const a=b.querySelector('.shact'),v=document.createElement('button');v.id='nikStartBtn';v.className='shb';v.textContent='Starta NIK Väst · 2 timmar';v.addEventListener('click',()=>nikStart());if(a)a.insertBefore(v,a.firstChild)}
+  else if(!sum&&show!==false&&b.querySelector('[data-gm=go]')&&!b.querySelector('#nikStartBtn')){const a=b.querySelector('.gmmodes'),v=document.createElement('button');v.id='nikStartBtn';v.className='gmmode';v.innerHTML='<b>NIK Väst</b><small>Ledningspass med spelapp, lägesrapporter och beslut. 2 timmar.</small>';v.addEventListener('click',()=>nikStart());if(a)a.appendChild(v)}
   }catch(e){console.warn(e)}return r}}
 function nikMapOff(){if(!NIU.map)return;if(NIU.mark&&NIU.mark.parentNode){NIU.mark.parentNode.insertBefore(NIU.map,NIU.mark);NIU.mark.remove()}NIU.map=null;NIU.mark=null;try{resize()}catch(_){}}
 function nikMapOn(){if(NIU.map)return;const m=document.getElementById('mapwrap'),h=document.getElementById('nikMapHost');if(!m||!h||!m.parentNode)return;
@@ -6374,6 +6374,19 @@ function nikRender(){const on=nikOn();let d=document.getElementById('nikDesk');i
 setInterval(()=>{try{nikRender()}catch(e){console.warn(e)}},600);
 {const s=document.createElement('style');s.textContent='#nikDesk[hidden]{display:none!important}#nikDesk{position:fixed;inset:0;z-index:19000;background:#101b22;color:#e5edf1;display:flex;flex-direction:column;font:15px system-ui}#nikDesk header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#1a303c}#nikDesk h2,#nikDesk h3{margin:4px 0}#nikClock{margin-left:auto}#nikDesk nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid #38505d}#nikDesk button{background:#243d49;color:#e7f1f5;border:1px solid #496572;border-radius:7px;padding:8px 12px;cursor:pointer}#nikDesk button[aria-current]{background:#356578}#nikDesk main{display:block;overflow:auto;padding:16px 20px;flex:1;min-height:0}#nikDesk article{border:1px solid #36505e;border-radius:9px;padding:14px;margin:10px 0;max-width:760px;background:#192a34}#nikDesk article small{display:block;color:#a8bec9;margin:6px 0}#nikDesk article button{margin:5px 6px 0 0}#nikDesk select{padding:7px;margin:8px}#nikMapHost{position:relative;height:70vh;min-height:300px}#nikMapHost #mapwrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}#nikMapHost #mapwrap>:not(canvas):not(.zoom):not(.attrbtn):not(.attr){display:none!important}@media(max-width:650px){#nikDesk header{flex-wrap:wrap;padding:8px}#nikClock{margin-left:0}#nikDesk nav,#nikDesk main{padding:8px}}';document.head.appendChild(s)}
 
+{const b=document.getElementById('playModesBtn');if(b)b.addEventListener('click',()=>{hmOpen(false);gameUI(true)})}
+// Arbetsrollerna går också att välja direkt innan ett vanligt pass startas.
+{const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);if(show!==true||sum)return r;
+  const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmmodes');if(!b||!b.parentNode)return r;
+  let box=m.querySelector('#playRoles');if(!box){box=document.createElement('section');box.id='playRoles';b.parentNode.insertBefore(box,b.nextSibling);
+    box.addEventListener('click',e=>{const t=e.target.closest('[data-play-role]');if(!t)return;m.dataset.role=t.dataset.playRole;
+      box.querySelectorAll('[data-play-role]').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t?'true':'false')})})}
+  const roles=[['SOS','SOS Alarm'],['LARM','Larmoperatör'],['LC','Räddningstjänst'],['SVLC','Sjukvård'],['RLC','Polis']];
+  const cur=roles.some(x=>x[0]===G.mode)?G.mode:'SOS';m.dataset.role=cur;
+  box.innerHTML='<p class="shl">Arbetsroll för pass och frispel</p><div class="playroles">'+roles.map(([k,n])=>'<button class="shp'+(k===cur?' on':'')+'" data-play-role="'+k+'" aria-pressed="'+(k===cur)+'">'+n+'</button>').join('')+'</div>';return r}}
+{const o=gameStart;gameStart=function(){const m=document.getElementById('gameModal'),role=m&&!m.hidden&&m.dataset.role;
+  const r=o.apply(this,arguments);if(role&&['SOS','LARM','LC','SVLC','RLC'].includes(role))setMode(role);return r}}
+{const s=document.createElement('style');s.textContent='#playModesBtn{border-color:var(--accent);white-space:nowrap}#gameModal #nikStartBtn{border-color:var(--accent)}#playRoles .playroles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}';document.head.appendChild(s)}
 // ===================== Exportera och importera sparat pass =====================
 function savePack(){G.msig=MAPSIG;return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr()}).slice(0,-1)+',"g":'+packG()+'}'}
 async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
