@@ -1123,7 +1123,7 @@ window.LCNET=(()=>{
       try{const r=await join(c,{n,tok:S.code===c?S.tok:'',v:window.LC_COV,vanta:x=>say('Väntar på att '+(x||'din vän')+' släpper in dig …')});if(cut){r.w.close();try{r.w.peer.destroy()}catch(_){}return}
         if(!/^(vg|goteborg)$/.test(r.m.city))throw new Error('Området kan inte spelas tillsammans.');window.LC_JOIN={w:r.w,code:c,n,tok:r.m.tok,hn:r.m.n};try{sessionStorage.setItem('lc-cj',JSON.stringify({code:c,tok:r.m.tok}))}catch(_){}m.hidden=true;m.innerHTML='';launch(r.m.city,{start:r.m.lvt?'lvt':'free',mode:'SOS',kom:(r.m.kom||[]).map(String).filter(k=>/^\d{4}$/.test(k))})}
       catch(e){busy=false;const b=q('#coG');if(b)b.disabled=false;say(e.message)}};q('#coG').onclick=go;m.onkeyup=e=>{if(e.key==='Enter')go();else if(e.key==='Escape')q('#coX')&&q('#coX').click()};q(pre?'#coN':'#coK').focus()}
-  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=294;
+  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=295;
 </script>
 <script>
 const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
@@ -3302,11 +3302,11 @@ const isStandby=inc=>inc&&inc.k==='standby';
 const MODES={SOS:{n:'SOS Alarm',l:'Alla tre ledningscentralerna',org:['fire','amb','pol']},LC:{n:'LC',l:'Ledningscentralen – räddningstjänsten',org:['fire']},RLC:{n:'RLC',l:'Regionala ledningscentralen – polisen',org:['pol']},SVLC:{n:'SVLC',l:'Sjukvårdens ledningscentral',org:['amb']}};
 const ORGNAME={fire:'LC',amb:'SVLC',pol:'RLC'};
 const mode=()=>coMode()||MODES[G.mode]||MODES.SOS;
-const myT=t=>mode().org.includes(orgOf(t));
+const myT=t=>window.__nikDrawing?orgOf(t)==='pol':mode().org.includes(orgOf(t));
 const myOrg=v=>myT(v.type);
 const mineR=r=>r.types.some(myT);
 const ownerName=r=>ORGNAME[orgOf(r.types[0])]||'';
-function incMine(inc){if(!inc)return false;if(coView()){if(inc.coO)return inc.coO===coMe();if(!coSplit()||inc.k==='standby')return true;const R=reqOf(inc);if(!R.length)return coMe()==='h'}else if(G.mode==='SOS'||!G.mode)return true;if(inc.k==='standby')return true;return reqOf(inc).some(mineR)||G.vehicles.some(v=>v.inc===inc.id&&myOrg(v))}
+function incMine(inc){if(!inc)return false;if(window.__nikDrawing)return nikPolice(inc);if(coView()){if(inc.coO)return inc.coO===coMe();if(!coSplit()||inc.k==='standby')return true;const R=reqOf(inc);if(!R.length)return coMe()==='h'}else if(G.mode==='SOS'||!G.mode)return true;if(inc.k==='standby')return true;return reqOf(inc).some(mineR)||G.vehicles.some(v=>v.inc===inc.id&&myOrg(v))}
 function missingMine(inc){const m=missing(inc);if((G.mode==='SOS'||!G.mode)&&!coMode(inc))return m;const o={};for(const r of reqOf(inc))if(m[r.k]&&mineR(r))o[r.k]=m[r.k];return o}
 let MINE=new Set();
 function setMode(k){if(!MODES[k])return;G.mode=k;UI.cov=null;UI.sel.clear();if(UI.inc&&!incMine(incById(UI.inc)))UI.inc=null;log(`Larmcentralen: Arbetsläge ${MODES[k].n} – ${MODES[k].l}. ${k==='SOS'?'Du larmar alla enheter.':k==='LARM'?'Du tar emot 112-samtalen och skickar dem vidare. Ledningscentralerna larmar sina enheter.':'Du larmar bara '+{fire:'räddningstjänsten',amb:'ambulanssjukvården',pol:'polisen'}[MODES[k].org[0]]+'. Övriga ledningscentraler sköter sina enheter.'}`);sideDirty=true;intraDirty=true}
@@ -6291,88 +6291,97 @@ function opQuickUI(){if(!opOn())return;const d=document.getElementById('opdesk')
 {const o=opTick;opTick=function(){const r=o.apply(this,arguments);try{opQuickUI()}catch(e){console.warn(e)}return r}}
 {const s=document.createElement('style');s.textContent='.ophelp278{padding:10px;margin:6px 0 12px;border:1px solid #557080;border-radius:8px;background:rgba(70,110,135,.13)}.ophelp278 p{margin:5px 0;font-size:.92em}.ophelp278 small{opacity:.85}.ophelp278 button:disabled{opacity:.5;cursor:default}';document.head.appendChild(s)}
 
-// ===================== NIK Väst – fiktivt ledningspass =====================
-MODES.NIK={n:'NIK Väst',l:'Fiktivt ledningspass med egen spelapp',org:[]};
+// ===================== NIK Väst – ledningsvy =====================
+MODES.NIK={n:'NIK Väst',l:'Ledningspass',org:[]};
 {const o=setMode;setMode=function(k){if(k!=='NIK')return o.apply(this,arguments);
-  G.mode=k;UI.cov=null;UI.sel.clear();UI.inc=null;sideDirty=true;intraDirty=true;
-  log('Larmcentralen: NIK Väst – ledningspass startat.');}}
-const NIU={tab:'cases',id:null,req:null,cap:3,html:'',map:null,mark:null};
+  G.mode=k;UI.cov=null;UI.sel.clear();UI.inc=null;sideDirty=true;intraDirty=true;log('Larmcentralen: NIK Väst – ledningspass startat.')}}
+const NIU={tab:'overview',id:null,html:'',map:null,mark:null};
 const nikOn=()=>!!(G&&G.mode==='NIK'&&G.nik&&!G.nik.finished&&!G.shiftOff);
-function nikEvent(text,id){const n=G.nik;if(!n)return;n.log.unshift({t:G.t,text,id});if(n.log.length>400)n.log.length=400}
-function nikNew(){return {start:G.t,finished:false,next:1,total:12,used:0,cases:{},requests:[],log:[],tick:0}}
-function nikStart(){if(!G)return;gameStart({mode:'pass',len:2,start:hhmm(G.t0+G.t),diff:'normal',wx:'slump',call:false,radio:false,date:'idag'});
-  G.nik=nikNew();G.game.nik=true;setMode('NIK');NIU.tab='cases';NIU.id=null;NIU.req=null;NIU.cap=3;nikTick();nikRender()}
+function nikNorm(){const n=G.nik;if(!n)return null;n.cases=n.cases||{};n.requests=n.requests||[];n.log=n.log||[];n.next=n.next||1;
+  if(!n.uiV){for(const x of n.log)if(typeof x.text==='string')x.text=x.text.replace(/Spelstöd godkänt.*$/i,'Begäran godkänd').replace(/spelstöd/gi,'stöd').replace(/Kapacitet åter tillgänglig/gi,'Stödärendet avslutat');n.uiV=1}return n}
+function nikEvent(text,id){const n=nikNorm();if(!n)return;n.log.unshift({t:G.t,text,id});if(n.log.length>600)n.log.length=600}
+function nikStart(){if(!G)return;const t=hhmm(Math.ceil((G.t0+G.t)/60)*60);
+  if(!G.shiftOff)shiftEnd(t);if(G.shiftOff){G.shiftOff.next=t;shiftStart(t)}
+  G.game={mode:'free',nik:true,start:G.t,done0:G.done||0,pr0:{...(G.st&&G.st.pr||{})},resp:[]};
+  G.calls=[];G.rq=[];G.man=Object.assign({},G.man,{call:false,radio:false});G.nik={start:G.t,finished:false,next:1,cases:{},requests:[],log:[],tick:0};
+  G.rate=1;G.bigMode=0;setMode('NIK');NIU.tab='overview';NIU.id=null;NIU.html='';
+  gameUI(false);nikTick();nikRender()}
 function nikPolice(i){return !!(i&&!i.falsk&&!isStandby(i)&&(INCCAT[i.k]==='pol'||reqOf(i).some(r=>r.types.includes('POL'))))}
-function nikRequest(id,source){const n=G.nik,c=n&&n.cases[id];if(!c||c.closed||n.requests.some(q=>q.id===id&&(q.state==='pending'||q.state==='approved')))return null;
-  const q={key:n.next++,id,source,t:G.t,state:'pending',cap:0};c.asked=true;n.requests.push(q);nikEvent('Ny begäran om spelstöd · '+source,id);return q}
-function nikDecide(key,yes,cap){const n=G.nik,q=n&&n.requests.find(x=>x.key===key);if(!nikOn()||!q||q.state!=='pending')return false;
-  cap=Math.floor(+cap||0);if(yes&&(cap<3||cap>6||cap>n.total-n.used))return false;
-  q.state=yes?'approved':'declined';q.tDone=G.t;q.cap=yes?cap:0;
-  if(yes){n.used+=cap;q.release=G.t+180+Math.random()*180;q.next=G.t+45}
-  nikEvent(yes?'Spelstöd godkänt · '+cap+' kapacitetspoäng':'Begäran avslagen',q.id);return true}
-function nikTick(){if(!nikOn())return;const n=G.nik;if(G.t<n.tick)return;n.tick=G.t+10;
+function nikRequest(id,source){const n=nikNorm(),c=n&&n.cases[id];if(!c||c.closed||n.requests.some(q=>q.id===id&&(q.state==='pending'||q.state==='approved')))return null;
+  const q={key:n.next++,id,source,t:G.t,state:'pending'};c.asked=true;n.requests.push(q);nikEvent('Begäran mottagen · '+source,id);return q}
+function nikDecide(key,yes){const n=nikNorm(),q=n&&n.requests.find(x=>x.key===key);if(!nikOn()||!q||q.state!=='pending')return false;
+  q.state=yes?'approved':'declined';q.tDone=G.t;if(yes){q.release=G.t+180+Math.random()*180;q.next=G.t+45}
+  nikEvent(yes?'Begäran godkänd':'Begäran avslagen',q.id);return true}
+function nikTick(){if(!nikOn())return;const n=nikNorm();if(G.t<n.tick)return;n.tick=G.t+10;
   const live=new Set();for(const i of G.incidents){if(!nikPolice(i))continue;live.add(String(i.id));let c=n.cases[i.id];
-    if(!c){c=n.cases[i.id]={id:i.id,name:INCK[i.k].name,addr:i.addr||'',p:i.trueP||i.prio||3,t:G.t,closed:!!i.rep,ask:G.t+60+Math.random()*120,askRoll:Math.random()<.28,asked:false};nikEvent('Nytt polisärende i flödet',i.id)}
-    const p=i.trueP||i.prio||3;if(c.p!==p){c.p=p;c.updated=G.t;nikEvent('Prioriteten i ärendet har uppdaterats',i.id)}if(i.rep&&!c.closed){c.closed=true;c.updated=G.t;nikEvent('Ärendet avslutat',i.id)}
+    if(!c){c=n.cases[i.id]={id:i.id,name:INCK[i.k].name,addr:i.addr||'',p:i.trueP||i.prio||3,t:G.t,closed:!!i.rep,ask:G.t+60+Math.random()*120,askRoll:Math.random()<.28,asked:false};nikEvent('Nytt polisärende',i.id)}
+    const p=i.trueP||i.prio||3;if(c.p!==p){c.p=p;c.updated=G.t;nikEvent('Prioriteten uppdaterad',i.id)}
+    if(i.rep&&!c.closed){c.closed=true;c.updated=G.t;nikEvent('Ärendet avslutat',i.id)}
     if(c.updateAt&&G.t>=c.updateAt){delete c.updateAt;if(!c.closed){c.updated=G.t;nikEvent('Insatsledaren: Återkoppling mottagen. Ärendet är fortsatt öppet.',i.id)}}
-    if(!c.closed&&!c.asked&&c.p<=2&&c.askRoll&&G.t>=c.ask){c.asked=true;nikRequest(i.id,'RLC')}}
-  for(const c of Object.values(n.cases))if(!live.has(String(c.id))&&!c.closed){c.closed=true;nikEvent('Ärendet avslutat',c.id)}
+    if(!c.closed&&!c.asked&&c.p<=2&&c.askRoll&&G.t>=c.ask)nikRequest(i.id,'RLC')}
+  for(const c of Object.values(n.cases))if(!live.has(String(c.id))&&!c.closed){c.closed=true;c.updated=G.t;nikEvent('Ärendet avslutat',c.id)}
   for(const q of n.requests){if(q.state==='pending'&&n.cases[q.id]&&n.cases[q.id].closed){q.state='expired';nikEvent('Begäran stängd när ärendet avslutades',q.id)}
-    if(q.state!=='approved')continue;if(G.t>=q.release){q.state='done';n.used=Math.max(0,n.used-q.cap);nikEvent('Kapacitet åter tillgänglig',q.id)}
-    else if(G.t>=q.next){q.next=G.t+45+Math.random()*30;q.updates=(q.updates||0)+1;
-      const msg=['Lägesbilden är uppdaterad. Ärendet är fortsatt öppet.','Ny återkoppling är registrerad i ärendet.','Ingen ändring av ärendets status sedan förra rapporten.'];
-      nikEvent('Insatsledaren: '+msg[(q.updates-1)%msg.length],q.id)}}}
+    if(q.state!=='approved')continue;if(G.t>=q.release){q.state='done';nikEvent('Stödärendet avslutat',q.id)}
+    else if(G.t>=q.next){q.next=G.t+45+Math.random()*30;nikEvent('Insatsledaren: Lägesbilden är uppdaterad. Ärendet är fortsatt öppet.',q.id)}}}
 {const o=step;step=function(){const r=o.apply(this,arguments);if(nikOn())nikTick();return r}}
-{const o=shiftEnd;shiftEnd=function(){const n=nikOn()?G.nik:null;if(n){n.finished=true;n.end=G.t;for(const q of n.requests)if(q.state==='pending')q.state='openAtEnd'}
+// Använd samma kartlager för polisens vanliga fordons- och ärendeikoner.
+{const o=draw;draw=function(){if(!nikOn())return o.apply(this,arguments);window.__nikDrawing=true;
+  try{return o.apply(this,arguments)}finally{window.__nikDrawing=false}}}
+{const o=drawEx;drawEx=function(){if(window.__nikDrawing)return;return o.apply(this,arguments)}}
+{const o=shiftEnd;shiftEnd=function(){const n=nikOn()?nikNorm():null;if(n){n.finished=true;n.end=G.t;for(const q of n.requests)if(q.state==='pending')q.state='openAtEnd'}
   const r=o.apply(this,arguments);if(n)setMode('SOS');return r}}
-function nikStats(){const n=G.nik;if(!n)return null;const q=n.requests;return {cases:Object.keys(n.cases).length,
+function nikStats(){const n=nikNorm();if(!n)return null;const q=n.requests;return {cases:Object.keys(n.cases).length,
   approved:q.filter(x=>x.state==='approved'||x.state==='done').length,declined:q.filter(x=>x.state==='declined').length,
   pending:q.filter(x=>x.state==='pending'||x.state==='openAtEnd').length,expired:q.filter(x=>x.state==='expired').length,
   manual:Object.values(n.cases).filter(c=>c.reviewed).length}}
-function nikReportHTML(){const s=nikStats();if(!s)return '';return '<div class="srep"><h3>NIK Väst · passrapport</h3><table class="srt"><tr><th>Ärenden i flödet</th><td>'+s.cases+'</td></tr><tr><th>Godkända begäranden</th><td>'+s.approved+'</td></tr><tr><th>Avslagna begäranden</th><td>'+s.declined+'</td></tr><tr><th>Öppna vid passets slut</th><td>'+s.pending+'</td></tr><tr><th>Stängda med avslutat ärende</th><td>'+s.expired+'</td></tr><tr><th>Egna bedömningar utan stöd</th><td>'+s.manual+'</td></tr></table></div>'}
+function nikReportHTML(){const s=nikStats();if(!s)return '';return '<div class="srep"><h3>NIK Väst · passrapport</h3><table class="srt"><tr><th>Ärenden i flödet</th><td>'+s.cases+'</td></tr><tr><th>Godkända begäranden</th><td>'+s.approved+'</td></tr><tr><th>Avslagna begäranden</th><td>'+s.declined+'</td></tr><tr><th>Öppna vid passets slut</th><td>'+s.pending+'</td></tr><tr><th>Stängda med avslutat ärende</th><td>'+s.expired+'</td></tr></table></div>'}
 function nikFinish(){if(!nikOn())return;G.game.mode='done';const sum=gameSummary();G.game.sum=sum;shiftEnd('07:00');gameUI(false,sum);nikRender()}
-{const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);try{const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmbox');
-  if(!b)return r;if(sum&&G.game&&G.game.nik&&!b.querySelector('.nik-result')){const a=b.querySelector('.shact');if(a)a.insertAdjacentHTML('beforebegin','<section class="nik-result">'+nikReportHTML()+'</section>')}
-  else if(!sum&&show!==false&&b.querySelector('[data-gm=go]')&&!b.querySelector('#nikStartBtn')){const a=b.querySelector('.gmmodes'),v=document.createElement('button');v.id='nikStartBtn';v.className='gmmode';v.innerHTML='<b>NIK Väst</b><small>Ledningspass med spelapp, lägesrapporter och beslut. 2 timmar.</small>';v.addEventListener('click',()=>nikStart());if(a)a.appendChild(v)}
+{const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);try{const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmbox');if(!b)return r;
+  if(sum&&G.game&&G.game.nik&&!b.querySelector('.nik-result')){const a=b.querySelector('.shact');if(a)a.insertAdjacentHTML('beforebegin','<section class="nik-result">'+nikReportHTML()+'</section>')}
+  else if(!sum&&show!==false&&b.querySelector('[data-gm=go]')&&!b.querySelector('#nikStartBtn')){const a=b.querySelector('.gmmodes'),v=document.createElement('button');v.id='nikStartBtn';v.className='gmmode';v.innerHTML='<b>NIK Väst</b><small>Ledningspass utan tidsgräns.</small>';v.addEventListener('click',()=>nikStart());if(a)a.appendChild(v)}
   }catch(e){console.warn(e)}return r}}
 function nikMapOff(){if(!NIU.map)return;if(NIU.mark&&NIU.mark.parentNode){NIU.mark.parentNode.insertBefore(NIU.map,NIU.mark);NIU.mark.remove()}NIU.map=null;NIU.mark=null;try{resize()}catch(_){}}
-function nikMapOn(){if(NIU.map)return;const m=document.getElementById('mapwrap'),h=document.getElementById('nikMapHost');if(!m||!h||!m.parentNode)return;
+function nikMapOn(){if(NIU.map)return;const m=document.getElementById('mapwrap'),h=document.getElementById('nikMapHost');if(!m||!h||!m.parentNode||typeof document.createComment!=='function')return;
   NIU.mark=document.createComment('kartans plats');m.parentNode.insertBefore(NIU.mark,m);NIU.map=m;h.appendChild(m);try{resize()}catch(_){}}
 function nikBuild(){let d=document.getElementById('nikDesk');if(d)return d;d=document.createElement('section');d.id='nikDesk';d.hidden=true;
-  d.innerHTML='<header><div><small>LC-portalen · Ledning</small><h2>NIK Väst</h2></div><div id="nikClock"></div><button data-nik="end">Avsluta pass</button></header><nav id="nikNav"></nav><main id="nikBody"></main>';
+  d.innerHTML='<header><div class="nikBrand"><small>LC-portalen</small><h2>NIK Väst</h2></div><div id="nikClock"></div><div class="nikSpeed" aria-label="Tidshastighet"><button data-nik="speed" data-v="0">II</button><button data-nik="speed" data-v="1">1×</button><button data-nik="speed" data-v="3">3×</button><button data-nik="speed" data-v="10">10×</button></div><button data-nik="end">Avsluta pass</button></header>'+
+    '<nav id="nikNav"></nav><div class="nikWorkspace"><section class="nikPanel"><h3 id="nikTitle"></h3><div id="nikList"></div></section><section id="nikMapPane"><div class="nikMapHead">Kartöversikt</div><div id="nikMapHost"></div></section></div>';
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-nik]');if(!b)return;const a=b.dataset.nik,id=+b.dataset.id;
-    if(a==='tab'){NIU.tab=b.dataset.tab;NIU.html='';if(NIU.tab!=='map')nikMapOff()}
-    else if(a==='case'){NIU.id=id;NIU.tab='detail';NIU.html=''}
-    else if(a==='request'){NIU.req=id;NIU.cap=3;NIU.tab='decision';NIU.html=''}
-    else if(a==='none'){const c=G.nik.cases[id];if(c&&!c.reviewed){c.reviewed=true;nikEvent('Bedömning noterad utan spelstöd',id)}NIU.html=''}
-    else if(a==='update'){const c=G.nik.cases[id];if(c&&!c.closed&&!c.updateAt){c.updateAt=G.t+20+Math.random()*30;nikEvent('Lägesuppdatering efterfrågad',id)}NIU.html=''}
-    else if(a==='open'){const q=nikRequest(id,'Egen bedömning');if(q){NIU.req=q.key;NIU.cap=3;NIU.tab='decision'}NIU.html=''}
-    else if(a==='yes'||a==='no'){if(nikDecide(id,a==='yes',NIU.cap)){NIU.tab='requests';NIU.html=''}}
-    else if(a==='end'){nikFinish();return}nikRender()});
-  d.addEventListener('change',e=>{if(e.target.id==='nikCap'){NIU.cap=+e.target.value;NIU.html='';nikRender()}});return d}
+    if(a==='speed'){const s=document.querySelector('#speed [data-sp="'+b.dataset.v+'"]');if(s)s.click();return}
+    if(a==='tab'){NIU.tab=b.dataset.tab;NIU.id=null}
+    else if(a==='case'){NIU.tab='overview';NIU.id=id}
+    else if(a==='none'){const c=G.nik.cases[id];if(c&&!c.reviewed){c.reviewed=true;nikEvent('Bedömning noterad utan stöd',id)}}
+    else if(a==='open')nikRequest(id,'Egen bedömning');
+    else if(a==='update'){const c=G.nik.cases[id];if(c&&!c.closed&&!c.updateAt){c.updateAt=G.t+20+Math.random()*30;nikEvent('Lägesuppdatering efterfrågad',id)}}
+    else if(a==='yes'||a==='no')nikDecide(id,a==='yes');
+    else if(a==='end'){if(confirm('Avsluta passet och lämna över pågående ärenden?'))nikFinish();return}
+    NIU.html='';nikRender()});return d}
 function nikBtn(a,id,t){return '<button data-nik="'+a+'" data-id="'+id+'">'+esc(t)+'</button>'}
-function nikCaseCard(c){return '<article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small>'+nikBtn('case',c.id,'Granska ärende')+'</article>'}
-function nikBody(){const n=G.nik,C=Object.values(n.cases).sort((a,b)=>b.t-a.t),Q=n.requests,labels={pending:'Väntar',approved:'Godkänt',declined:'Avslaget',done:'Avslutat',expired:'Stängt',openAtEnd:'Öppet vid passlut'};
-  if(NIU.tab==='cases')return '<h3>Polislarm</h3>'+(C.map(nikCaseCard).join('')||'<p>Inga polisärenden ännu.</p>');
-  if(NIU.tab==='detail'){const c=n.cases[NIU.id];if(!c)return '<p>Ärendet finns inte kvar.</p>';const q=Q.find(x=>x.id===c.id&&(x.state==='pending'||x.state==='approved')),L=n.log.filter(x=>x.id===c.id).slice(0,5);
-    return '<h3>Ärendebild</h3><article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small><small>Senast uppdaterat '+hhmm(G.t0+(c.updated||c.t))+'</small>'+(c.closed?'':c.updateAt?'<small>Väntar på återkoppling.</small>':nikBtn('update',c.id,'Be om lägesuppdatering'))+'</article><article><b>Egen bedömning</b><p>'+(c.reviewed?'Bedömning utan stöd är noterad.':'Notera din bedömning eller öppna ett fiktivt stödärende.')+'</p>'+(c.reviewed?'':nikBtn('none',c.id,'Inget spelstöd just nu'))+(q?(q.state==='pending'?nikBtn('request',q.key,'Visa begäran'):'<small>Spelstöd är godkänt.</small>'):!c.closed?nikBtn('open',c.id,'Öppna stödärende'):'')+'</article><article><b>Senaste händelser</b>'+L.map(x=>'<small>'+hhmm(G.t0+x.t)+' · '+esc(x.text)+'</small>').join('')+'</article>'}
-  if(NIU.tab==='requests')return '<h3>Begäranden</h3>'+(Q.slice().reverse().map(q=>'<article><b>'+esc(q.source)+' · '+labels[q.state]+'</b><small>'+esc((n.cases[q.id]||{}).name||'Ärende')+' · '+hhmm(G.t0+q.t)+'</small>'+(q.state==='pending'?nikBtn('request',q.key,'Bedöm begäran'):'')+'</article>').join('')||'<p>Inga begäranden ännu.</p>');
-  if(NIU.tab==='decision'){const q=Q.find(x=>x.key===NIU.req),c=q&&n.cases[q.id];if(!q||!c||q.state!=='pending')return '<p>Begäran är inte längre öppen.</p>';
-    return '<h3>Bedöm begäran</h3>'+nikCaseCard(c)+'<article><p>Begäran från '+esc(q.source)+'. Tillgänglig kapacitet '+(n.total-n.used)+' poäng.</p><label>Fiktiv kapacitet <select id="nikCap">'+[3,4,5,6].map(k=>'<option value="'+k+'" '+(k===NIU.cap?'selected':'')+' '+(k>n.total-n.used?'disabled':'')+'>'+k+' poäng</option>').join('')+'</select></label><p>'+((n.total-n.used)<NIU.cap?'Otillräcklig ledig kapacitet.':'')+'</p>'+nikBtn('yes',q.key,'Godkänn spelstöd')+nikBtn('no',q.key,'Avslå begäran')+'</article>'}
-  if(NIU.tab==='updates'||NIU.tab==='log'){const L=NIU.tab==='updates'?n.log.filter(x=>x.text.startsWith('Insatsledaren')):n.log;
-    return '<h3>'+(NIU.tab==='updates'?'Lägesrapporter':'Beslutslogg')+'</h3>'+(L.map(x=>'<article><small>'+hhmm(G.t0+x.t)+'</small><p>'+esc(x.text)+'</p>'+(x.id!=null?nikBtn('case',x.id,'Visa ärende'):'')+'</article>').join('')||'<p>Inga rapporter ännu.</p>')}
-  if(NIU.tab==='staff')return '<h3>Kapacitet</h3><article><b>'+(n.total-n.used)+' av '+n.total+' poäng lediga</b><p>Godkänt spelstöd binder kapacitet tills det avslutas.</p></article>';
-  if(NIU.tab==='map')return '<h3>Kartöversikt</h3><div id="nikMapHost"></div>';return ''}
-function nikRender(){const on=nikOn();let d=document.getElementById('nikDesk');if(!on){nikMapOff();if(d)d.hidden=true;return}
-  d=nikBuild();d.hidden=false;const n=G.nik,clock=d.querySelector('#nikClock'),nav=d.querySelector('#nikNav'),body=d.querySelector('#nikBody'),p=n.requests.filter(q=>q.state==='pending').length;
-  clock.textContent=hhmm(G.t0+G.t)+' · '+p+' väntar · '+(n.total-n.used)+' poäng lediga';
-  const tabs=[['cases','Polislarm'],['requests','Begäranden ('+p+')'],['updates','Lägesrapporter'],['staff','Kapacitet'],['log','Beslutslogg'],['map','Karta']];
-  const nh=tabs.map(([k,t])=>'<button data-nik="tab" data-tab="'+k+'" '+(NIU.tab===k?'aria-current="page"':'')+'>'+t+'</button>').join('');
-  if(nav._html!==nh){nav._html=nh;nav.innerHTML=nh}
-  const h=nikBody();if(NIU.html!==h){if(NIU.tab!=='map')nikMapOff();body.innerHTML=h;NIU.html=h}
-  if(NIU.tab==='map')nikMapOn()}
+function nikBody(){const n=nikNorm(),C=Object.values(n.cases).sort((a,b)=>b.t-a.t),Q=n.requests,labels={pending:'Väntar',approved:'Godkänt',declined:'Avslaget',done:'Avslutat',expired:'Stängt',openAtEnd:'Öppet vid passlut'};
+  if(NIU.tab==='overview'&&NIU.id!=null){const c=n.cases[NIU.id];if(!c)return '';const q=Q.find(x=>x.id===c.id&&(x.state==='pending'||x.state==='approved'));
+    return '<article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small>'+
+      (c.closed?'':c.updateAt?'<small>Väntar på återkoppling.</small>':nikBtn('update',c.id,'Be om lägesuppdatering'))+
+      (c.reviewed?'':nikBtn('none',c.id,'Notera bedömning utan stöd'))+(q?'<small>Begäran · '+labels[q.state]+'</small>':!c.closed?nikBtn('open',c.id,'Öppna stödärende'):'')+'</article>'+
+      '<article><b>Senaste händelser</b>'+n.log.filter(x=>x.id===c.id).slice(0,6).map(x=>'<small>'+hhmm(G.t0+x.t)+' · '+esc(x.text)+'</small>').join('')+'</article>'}
+  if(NIU.tab==='overview')return C.map(c=>'<article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small>'+nikBtn('case',c.id,'Öppna ärendebild')+'</article>').join('')||'<p>Inga polisärenden ännu.</p>';
+  if(NIU.tab==='requests')return Q.slice().reverse().map(q=>'<article><b>'+esc(q.source)+' · '+labels[q.state]+'</b><small>'+esc((n.cases[q.id]||{}).name||'Ärende')+' · '+hhmm(G.t0+q.t)+'</small>'+
+    (q.state==='pending'?nikBtn('yes',q.key,'Godkänn')+nikBtn('no',q.key,'Avslå'):'')+'</article>').join('')||'<p>Inga begäranden ännu.</p>';
+  const L=NIU.tab==='updates'?n.log.filter(x=>x.text.startsWith('Insatsledaren')):n.log;
+  return L.map(x=>'<article><small>'+hhmm(G.t0+x.t)+'</small><p>'+esc(x.text)+'</p>'+(x.id!=null?nikBtn('case',x.id,'Visa ärende'):'')+'</article>').join('')||'<p>Inga rapporter ännu.</p>'}
+function nikRender(){let d=document.getElementById('nikDesk');if(!nikOn()){nikMapOff();if(d)d.hidden=true;return}
+  d=nikBuild();d.hidden=false;const n=nikNorm(),p=n.requests.filter(q=>q.state==='pending').length;
+  d.querySelector('#nikClock').textContent=hhmm(G.t0+G.t)+' · '+p+' väntar';
+  const tabs=[['overview','Polisärenden'],['requests','Begäranden ('+p+')'],['updates','Lägesrapporter'],['log','Beslutslogg']];
+  const nav=d.querySelector('#nikNav'),h=tabs.map(([k,t])=>'<button data-nik="tab" data-tab="'+k+'" '+(NIU.tab===k?'aria-current="page"':'')+'>'+t+'</button>').join('');
+  if(nav._html!==h){nav._html=h;nav.innerHTML=h}
+  const map=d.querySelector('#nikMapPane');map.hidden=NIU.tab!=='overview';
+  if(map.hidden)nikMapOff();else nikMapOn();
+  d.querySelector('#nikTitle').textContent=NIU.tab==='overview'?(NIU.id==null?'Polisärenden':'Ärendebild'):NIU.tab==='requests'?'Begäranden':NIU.tab==='updates'?'Lägesrapporter':'Beslutslogg';
+  const body=d.querySelector('#nikList'),html=(NIU.tab==='overview'&&NIU.id!=null?'<button data-nik="tab" data-tab="overview">Till alla ärenden</button>':'')+nikBody();
+  if(NIU.html!==html){NIU.html=html;body.innerHTML=html}
+  for(const b of d.querySelectorAll('.nikSpeed button')){const s=document.querySelector('#speed [data-sp="'+b.dataset.v+'"]');b.classList.toggle('on',!!(s&&s.classList.contains('on')))}}
 setInterval(()=>{try{nikRender()}catch(e){console.warn(e)}},600);
-{const s=document.createElement('style');s.textContent='#nikDesk[hidden]{display:none!important}#nikDesk{position:fixed;inset:0;z-index:19000;background:#101b22;color:#e5edf1;display:flex;flex-direction:column;font:15px system-ui}#nikDesk header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#1a303c}#nikDesk h2,#nikDesk h3{margin:4px 0}#nikClock{margin-left:auto}#nikDesk nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid #38505d}#nikDesk button{background:#243d49;color:#e7f1f5;border:1px solid #496572;border-radius:7px;padding:8px 12px;cursor:pointer}#nikDesk button[aria-current]{background:#356578}#nikDesk main{display:block;overflow:auto;padding:16px 20px;flex:1;min-height:0}#nikDesk article{border:1px solid #36505e;border-radius:9px;padding:14px;margin:10px 0;max-width:760px;background:#192a34}#nikDesk article small{display:block;color:#a8bec9;margin:6px 0}#nikDesk article button{margin:5px 6px 0 0}#nikDesk select{padding:7px;margin:8px}#nikMapHost{position:relative;height:70vh;min-height:300px}#nikMapHost #mapwrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}#nikMapHost #mapwrap>:not(canvas):not(.zoom):not(.attrbtn):not(.attr){display:none!important}@media(max-width:650px){#nikDesk header{flex-wrap:wrap;padding:8px}#nikClock{margin-left:0}#nikDesk nav,#nikDesk main{padding:8px}}';document.head.appendChild(s)}
+{const s=document.createElement('style');s.textContent='#nikDesk[hidden],#nikMapPane[hidden]{display:none!important}#nikDesk{position:fixed;inset:0;z-index:19000;background:#e8eef1;color:#20333e;display:flex;flex-direction:column;font:15px system-ui}#nikDesk header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#203b4b;color:#f1f5f7;flex-wrap:wrap}#nikDesk h2,#nikDesk h3{margin:0}#nikDesk header small{color:#c4d5df}#nikClock{margin-left:auto}#nikDesk button{background:#f5f8fa;color:#233c4b;border:1px solid #aebfc8;border-radius:6px;padding:8px 11px;cursor:pointer}#nikDesk button.on,#nikDesk button[aria-current]{background:#315c73;color:white;border-color:#315c73}#nikDesk nav{display:flex;gap:7px;flex-wrap:wrap;padding:10px 20px;background:#f4f7f9;border-bottom:1px solid #c0cdd4}.nikSpeed{display:flex;gap:3px}#nikDesk .nikWorkspace{display:grid;grid-template-columns:minmax(260px,350px) minmax(0,1fr);gap:10px;padding:10px;flex:1;min-height:0}#nikDesk .nikPanel,#nikMapPane{background:#f6f8fa;border:1px solid #b8c8d1;border-radius:10px;overflow:hidden;min-height:0}#nikDesk .nikPanel{display:flex;flex-direction:column}#nikTitle,.nikMapHead{padding:12px 14px;background:#dce6eb;border-bottom:1px solid #b8c8d1;font-weight:700}#nikList{overflow:auto;padding:10px;flex:1}#nikDesk article{padding:12px;margin:0 0 8px;border:1px solid #c5d2d9;background:white;border-radius:7px}#nikDesk article small{display:block;color:#526874;margin:5px 0}#nikDesk article button{margin:4px 5px 0 0}#nikMapPane{display:flex;flex-direction:column}#nikMapHost{position:relative;flex:1;min-height:0}#nikMapHost #mapwrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important}#nikMapHost #mapwrap>:not(canvas):not(.zoom):not(.attrbtn):not(.attr){display:none!important}@media(max-width:750px){#nikDesk .nikWorkspace{grid-template-columns:1fr;grid-template-rows:minmax(140px,40%) minmax(160px,1fr)}#nikDesk .nikWorkspace:has(#nikMapPane[hidden]){grid-template-rows:1fr}#nikDesk header,#nikDesk nav{padding:8px}#nikClock{margin-left:0}}';document.head.appendChild(s)}
 
 {const b=document.getElementById('playModesBtn');if(b)b.addEventListener('click',()=>{hmOpen(false);gameUI(true)})}
 // Arbetsrollerna går också att välja direkt innan ett vanligt pass startas.
