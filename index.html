@@ -1123,7 +1123,7 @@ window.LCNET=(()=>{
       try{const r=await join(c,{n,tok:S.code===c?S.tok:'',v:window.LC_COV,vanta:x=>say('Väntar på att '+(x||'din vän')+' släpper in dig …')});if(cut){r.w.close();try{r.w.peer.destroy()}catch(_){}return}
         if(!/^(vg|goteborg)$/.test(r.m.city))throw new Error('Området kan inte spelas tillsammans.');window.LC_JOIN={w:r.w,code:c,n,tok:r.m.tok,hn:r.m.n};try{sessionStorage.setItem('lc-cj',JSON.stringify({code:c,tok:r.m.tok}))}catch(_){}m.hidden=true;m.innerHTML='';launch(r.m.city,{start:r.m.lvt?'lvt':'free',mode:'SOS',kom:(r.m.kom||[]).map(String).filter(k=>/^\d{4}$/.test(k))})}
       catch(e){busy=false;const b=q('#coG');if(b)b.disabled=false;say(e.message)}};q('#coG').onclick=go;m.onkeyup=e=>{if(e.key==='Enter')go();else if(e.key==='Escape')q('#coX')&&q('#coX').click()};q(pre?'#coN':'#coK').focus()}
-  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=291;
+  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=293;
 </script>
 <script>
 const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
@@ -6248,6 +6248,132 @@ for(const d of JULA){d.k=d.k.replace('ö','o');d.w=/skorsten|borta|tomte/.test(d
 setTimeout(()=>{for(const d of JULA)INCCAT[d.k]=d.cat},0);
 {const o=timeW;timeW=function(d){if(d.jul&&!G.forceK&&holiday()!=='julafton')return 0;return o.apply(this,arguments)}}
 POLR.unshift([/maskerad person|tomtedräkt/,['Vi är framme och söker runt huset, det finns färska spår i snön.'],['Vi följer fotspåren och pratar med grannarna.'],['Vi avslutar här och önskar familjen en god jul.']],[/bråk på julafton/,['Vi är inne i bostaden och har skilt dem åt.'],['Vi pratar med alla var för sig. Barnen är hos en granne.'],['En person får lämna platsen, resten av kvällen ska bli lugn.']]);
+// Passens resultat sparas tillsammans med spelet. Äldre sparningar fungerar utan historik.
+function opRecord(e){if(!G||!opOn())return;const a=G.opEvents||(G.opEvents=[]);a.push(Object.assign({t:G.t},e));}
+{const o=fwApply;fwApply=function(i,fw){const m=document.getElementById('callModal'),a=m&&m._adr,need=needOrgs(i),r=o.apply(this,arguments);
+  if(opOn()){const lim=a&&(a.t==='Gata'?1800:a.t==='Område'?3500:900),adr=a?(Math.hypot(a.x-i.bx,a.y-i.by)<=lim?'ok':'bad'):'none';
+    opRecord({kind:'sent',wait:i.callWait||0,typeOk:!i.opWrong,prio:(i.prio===(i.trueP||INCK[i.k].prio))?'ok':i.prio<(i.trueP||INCK[i.k].prio)?'over':'under',adr,miss:need.filter(x=>!fw.includes(x)),extra:fw.filter(x=>!need.includes(x))})}return r}} 
+{const o=callDrop;callDrop=function(c){const w=Math.max(0,G.t-c.t),r=o.apply(this,arguments);if(opOn())opRecord({kind:c.fake?'dropOk':'dropWrong',wait:w});return r}}
+{const o=callLink;callLink=function(c,id){const t=incById(id),ok=c.fake==='dup'&&c.inc.dupOf===id&&!!t,w=Math.max(0,G.t-c.t),r=o.apply(this,arguments);if(opOn())opRecord({kind:ok?'linkOk':'linkWrong',wait:w});return r}}
+{const o=fakeCreate;fakeCreate=function(c){const w=Math.max(0,G.t-c.t),r=o.apply(this,arguments);if(opOn()&&r)opRecord({kind:'fakeMade',wait:w});return r}}
+{const o=shiftEnd;shiftEnd=function(){if(G&&!G.shiftOff){const from=G.shiftStart||0;G.repSnap={from,t:G.t,open:G.incidents.filter(i=>!i.rep&&!isStandby(i)).length,calls:(G.calls||[]).length,done:(G.reports||[]).filter(r=>r.closed>=from).length}}return o.apply(this,arguments)}}
+{const o=shiftStart;shiftStart=function(){const active=G&&G.shiftOff,r=o.apply(this,arguments);if(active&&G){G.opEvents=[];delete G.repSnap}return r}}
+function opReportData(from){const E=(G.opEvents||[]).filter(e=>e.t>=from),count=k=>E.filter(e=>e.kind===k).length,S=E.filter(e=>e.kind==='sent'),W=E.map(e=>e.wait).filter(Number.isFinite).sort((a,b)=>a-b),pct=(n,d)=>d?Math.round(n*100/d):null;
+  const exact=S.filter(e=>!e.miss.length&&!e.extra.length).length,miss={},extra={};for(const e of S){for(const k of e.miss)miss[k]=(miss[k]||0)+1;for(const k of e.extra)extra[k]=(extra[k]||0)+1}
+  return {n:E.length,sent:S.length,exact,route:pct(exact,S.length),type:pct(S.filter(e=>e.typeOk).length,S.length),adrOk:S.filter(e=>e.adr==='ok').length,adrBad:S.filter(e=>e.adr==='bad').length,adrNone:S.filter(e=>e.adr==='none').length,under:S.filter(e=>e.prio==='under').length,over:S.filter(e=>e.prio==='over').length,dropOk:count('dropOk'),dropWrong:count('dropWrong'),linkOk:count('linkOk'),linkWrong:count('linkWrong'),fakeMade:count('fakeMade'),wait:W.length?Math.round(W.reduce((a,b)=>a+b,0)/W.length):null,p90:W.length?W[Math.ceil(W.length*.9)-1]:null,miss,extra}}
+const repPct=n=>n==null?'–':n+' %';
+function opReportHTML(from){const r=opReportData(from),snap=G.repSnap&&G.repSnap.from===from?G.repSnap:null,tip=[];
+  if(!r.n)tip.push('Inga detaljerade operatörsbeslut finns sparade för perioden.');
+  if(r.under)tip.push(r.under+' ärenden fick för låg prioritet. Läs de första uppgifterna innan du väljer prioritet.');
+  if(r.over)tip.push(r.over+' ärenden fick för hög prioritet. Jämför uppgifterna med prioritetsknapparna.');
+  if(r.adrBad||r.adrNone)tip.push('Kontrollera vald adress innan du skickar ärendet vidare.');
+  for(const k of Object.keys(r.miss))tip.push((FWN[k]||k)+' saknades i '+r.miss[k]+' vidarekopplingar.');
+  if(r.linkWrong||r.dropWrong||r.fakeMade)tip.push('Kontrollera om samtalet gäller ett befintligt ärende innan du avslutar eller skapar ett nytt.');
+  if(!tip.length)tip.push('De registrerade besluten gav inga särskilda förbättringsråd.');
+  return '<div class="srep"><h3>Operatörens passrapport</h3><p class="srh">Samtal och väntan</p><p>'+r.n+' hanterade beslut · medelväntan '+(r.wait==null?'–':mmss(r.wait))+' · 90:e percentilen '+(r.p90==null?'–':mmss(r.p90))+'</p>'+
+  (snap?'<p>'+snap.calls+' samtal kvar i kön när passet avslutades.</p>':'')+
+  '<table class="srt"><tr><th>Kontroll</th><th>Resultat</th></tr><tr><td>Rätt mottagare</td><td>'+repPct(r.route)+' ('+r.exact+'/'+r.sent+')</td></tr><tr><td>Rätt händelsetyp</td><td>'+repPct(r.type)+'</td></tr><tr><td>För låg / hög prioritet</td><td>'+r.under+' / '+r.over+'</td></tr><tr><td>Adress rätt / fel / ej vald</td><td>'+r.adrOk+' / '+r.adrBad+' / '+r.adrNone+'</td></tr><tr><td>Kopplade till befintligt ärende, rätt / fel</td><td>'+r.linkOk+' / '+r.linkWrong+'</td></tr><tr><td>Avslutade utan ärende, rätt / fel</td><td>'+r.dropOk+' / '+r.dropWrong+'</td></tr><tr><td>Nya ärenden från övriga samtal</td><td>'+r.fakeMade+'</td></tr></table>'+
+  '<p class="srh">Råd inför nästa pass</p><ul class="srl">'+tip.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'}
+{const o=shiftRepHTML;shiftRepHTML=function(from){if(opOn())return opReportHTML(from||0);const h=o.apply(this,arguments),r=shiftRep(from||0),L=(G.shLog||[]).filter(x=>x.t>=(from||0)).map(x=>x.r).filter(Number.isFinite).sort((a,b)=>a-b),s=G.repSnap&&G.repSnap.from===(from||0)?G.repSnap:null;
+  const extra='<p class="srh">Överblick</p><p>'+L.length+' första ankomster'+(L.length?' · 90 % inom '+mmss(L[Math.ceil(L.length*.9)-1]):'')+(s?' · '+s.open+' pågående vid passets slut':'')+'</p>';
+  return h.replace('</h3>','</h3>'+extra)}}
+// Kräv en vald plats för riktiga samtal i operatörsläget.
+{const o=callCreate;callCreate=function(id){const c=(G.calls||[]).find(x=>x.id===id),m=document.getElementById('callModal');if(opOn()&&c&&!c.fake&&m&&!m._adr){const msg=m.querySelector('#cmMsg');if(msg)msg.textContent='Välj platsen under Adress innan du skickar vidare.';const q=document.getElementById('opQ');if(q)q.focus();return}return o.apply(this,arguments)}}
+function opQuickUI(){if(!opOn())return;const d=document.getElementById('opdesk');if(!d||d.hidden)return;let bar=document.getElementById('opQuick278');if(!bar){bar=document.createElement('div');bar.id='opQuick278';bar.className='ophelp278';const col=d.querySelector('.opq');if(!col)return;col.insertBefore(bar,col.firstChild);
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-op-next]');if(!b)return;const c=(G.calls||[]).filter(x=>!(x.again>G.t)).sort((a,b)=>a.t-b.t)[0];if(c)callOpen(c.id)})}
+  const C=(G.calls||[]).filter(x=>!(x.again>G.t)).sort((a,b)=>a.t-b.t),m=document.getElementById('callModal'),active=m&&!m.hidden,S=opReportData(G.shiftStart||0);
+  const h='<b>Passet hittills</b><p>'+S.n+' beslut · '+C.length+' i kö'+(C.length?' · äldst '+mmss(Math.max(0,G.t-C[0].t)):'')+'</p><button class="shp" data-op-next '+(C.length&&!active?'':'disabled')+'>Svara äldsta samtalet</button>';
+  if(bar._html278!==h){bar._html278=h;bar.innerHTML=h}
+  let guide=document.getElementById('opGuide278');if(!guide){const f=d.querySelector('#opForm');if(!f)return;guide=document.createElement('div');guide.id='opGuide278';guide.className='ophelp278';f.insertBefore(guide,f.firstChild)}
+  const ty=active&&m.querySelector('#cmType'),fw=active&&[...m.querySelectorAll('[data-fw]:checked')].length,p=active&&+m.dataset.p,steps=[['Händelse',!!(ty&&ty.value.trim())],['Prioritet',!!p],['Plats',!!(active&&m._adr)],['Mottagare',!!fw]];
+  const g=active?'<b>Innan du skickar</b><p>'+steps.map(([n,ok])=>(ok?'✓ ':'○ ')+n).join(' · ')+'</p><small>Välj adress i sökrutan och markera berörda ledningscentraler.</small>':'<b>Arbetsstöd</b><p>Svara på ett samtal, välj händelse och prioritet, sök platsen och skicka till rätt central.</p>';
+  if(guide._html278!==g){guide._html278=g;guide.innerHTML=g}}
+{const o=opTick;opTick=function(){const r=o.apply(this,arguments);try{opQuickUI()}catch(e){console.warn(e)}return r}}
+{const s=document.createElement('style');s.textContent='.ophelp278{padding:10px;margin:6px 0 12px;border:1px solid #557080;border-radius:8px;background:rgba(70,110,135,.13)}.ophelp278 p{margin:5px 0;font-size:.92em}.ophelp278 small{opacity:.85}.ophelp278 button:disabled{opacity:.5;cursor:default}';document.head.appendChild(s)}
+
+// ===================== NIK Väst – fiktivt ledningspass =====================
+MODES.NIK={n:'NIK Väst',l:'Fiktivt ledningspass med egen spelapp',org:[]};
+{const o=setMode;setMode=function(k){if(k!=='NIK')return o.apply(this,arguments);
+  G.mode=k;UI.cov=null;UI.sel.clear();UI.inc=null;sideDirty=true;intraDirty=true;
+  log('Larmcentralen: NIK Väst – ledningspass startat.');}}
+const NIU={tab:'cases',id:null,req:null,cap:3,html:'',map:null,mark:null};
+const nikOn=()=>!!(G&&G.mode==='NIK'&&G.nik&&!G.nik.finished&&!G.shiftOff);
+function nikEvent(text,id){const n=G.nik;if(!n)return;n.log.unshift({t:G.t,text,id});if(n.log.length>400)n.log.length=400}
+function nikNew(){return {start:G.t,finished:false,next:1,total:12,used:0,cases:{},requests:[],log:[],tick:0}}
+function nikStart(){if(!G)return;gameStart({mode:'pass',len:2,start:hhmm(G.t0+G.t),diff:'normal',wx:'slump',call:false,radio:false,date:'idag'});
+  G.nik=nikNew();G.game.nik=true;setMode('NIK');NIU.tab='cases';NIU.id=null;NIU.req=null;NIU.cap=3;nikTick();nikRender()}
+function nikPolice(i){return !!(i&&!i.falsk&&!isStandby(i)&&(INCCAT[i.k]==='pol'||reqOf(i).some(r=>r.types.includes('POL'))))}
+function nikRequest(id,source){const n=G.nik,c=n&&n.cases[id];if(!c||c.closed||n.requests.some(q=>q.id===id&&(q.state==='pending'||q.state==='approved')))return null;
+  const q={key:n.next++,id,source,t:G.t,state:'pending',cap:0};c.asked=true;n.requests.push(q);nikEvent('Ny begäran om spelstöd · '+source,id);return q}
+function nikDecide(key,yes,cap){const n=G.nik,q=n&&n.requests.find(x=>x.key===key);if(!nikOn()||!q||q.state!=='pending')return false;
+  cap=Math.floor(+cap||0);if(yes&&(cap<3||cap>6||cap>n.total-n.used))return false;
+  q.state=yes?'approved':'declined';q.tDone=G.t;q.cap=yes?cap:0;
+  if(yes){n.used+=cap;q.release=G.t+180+Math.random()*180;q.next=G.t+45}
+  nikEvent(yes?'Spelstöd godkänt · '+cap+' kapacitetspoäng':'Begäran avslagen',q.id);return true}
+function nikTick(){if(!nikOn())return;const n=G.nik;if(G.t<n.tick)return;n.tick=G.t+10;
+  const live=new Set();for(const i of G.incidents){if(!nikPolice(i))continue;live.add(String(i.id));let c=n.cases[i.id];
+    if(!c){c=n.cases[i.id]={id:i.id,name:INCK[i.k].name,addr:i.addr||'',p:i.trueP||i.prio||3,t:G.t,closed:!!i.rep,ask:G.t+60+Math.random()*120,askRoll:Math.random()<.28,asked:false};nikEvent('Nytt polisärende i flödet',i.id)}
+    const p=i.trueP||i.prio||3;if(c.p!==p){c.p=p;c.updated=G.t;nikEvent('Prioriteten i ärendet har uppdaterats',i.id)}if(i.rep&&!c.closed){c.closed=true;c.updated=G.t;nikEvent('Ärendet avslutat',i.id)}
+    if(c.updateAt&&G.t>=c.updateAt){delete c.updateAt;if(!c.closed){c.updated=G.t;nikEvent('Insatsledaren: Återkoppling mottagen. Ärendet är fortsatt öppet.',i.id)}}
+    if(!c.closed&&!c.asked&&c.p<=2&&c.askRoll&&G.t>=c.ask){c.asked=true;nikRequest(i.id,'RLC')}}
+  for(const c of Object.values(n.cases))if(!live.has(String(c.id))&&!c.closed){c.closed=true;nikEvent('Ärendet avslutat',c.id)}
+  for(const q of n.requests){if(q.state==='pending'&&n.cases[q.id]&&n.cases[q.id].closed){q.state='expired';nikEvent('Begäran stängd när ärendet avslutades',q.id)}
+    if(q.state!=='approved')continue;if(G.t>=q.release){q.state='done';n.used=Math.max(0,n.used-q.cap);nikEvent('Kapacitet åter tillgänglig',q.id)}
+    else if(G.t>=q.next){q.next=G.t+45+Math.random()*30;q.updates=(q.updates||0)+1;
+      const msg=['Lägesbilden är uppdaterad. Ärendet är fortsatt öppet.','Ny återkoppling är registrerad i ärendet.','Ingen ändring av ärendets status sedan förra rapporten.'];
+      nikEvent('Insatsledaren: '+msg[(q.updates-1)%msg.length],q.id)}}}
+{const o=step;step=function(){const r=o.apply(this,arguments);if(nikOn())nikTick();return r}}
+{const o=shiftEnd;shiftEnd=function(){const n=nikOn()?G.nik:null;if(n){n.finished=true;n.end=G.t;for(const q of n.requests)if(q.state==='pending')q.state='openAtEnd'}
+  const r=o.apply(this,arguments);if(n)setMode('SOS');return r}}
+function nikStats(){const n=G.nik;if(!n)return null;const q=n.requests;return {cases:Object.keys(n.cases).length,
+  approved:q.filter(x=>x.state==='approved'||x.state==='done').length,declined:q.filter(x=>x.state==='declined').length,
+  pending:q.filter(x=>x.state==='pending'||x.state==='openAtEnd').length,expired:q.filter(x=>x.state==='expired').length,
+  manual:Object.values(n.cases).filter(c=>c.reviewed).length}}
+function nikReportHTML(){const s=nikStats();if(!s)return '';return '<div class="srep"><h3>NIK Väst · passrapport</h3><table class="srt"><tr><th>Ärenden i flödet</th><td>'+s.cases+'</td></tr><tr><th>Godkända begäranden</th><td>'+s.approved+'</td></tr><tr><th>Avslagna begäranden</th><td>'+s.declined+'</td></tr><tr><th>Öppna vid passets slut</th><td>'+s.pending+'</td></tr><tr><th>Stängda med avslutat ärende</th><td>'+s.expired+'</td></tr><tr><th>Egna bedömningar utan stöd</th><td>'+s.manual+'</td></tr></table></div>'}
+function nikFinish(){if(!nikOn())return;G.game.mode='done';const sum=gameSummary();G.game.sum=sum;shiftEnd('07:00');gameUI(false,sum);nikRender()}
+{const o=gameUI;gameUI=function(show,sum){const r=o.apply(this,arguments);try{const m=document.getElementById('gameModal'),b=m&&m.querySelector('.gmbox');
+  if(!b)return r;if(sum&&G.game&&G.game.nik&&!b.querySelector('.nik-result')){const a=b.querySelector('.shact');if(a)a.insertAdjacentHTML('beforebegin','<section class="nik-result">'+nikReportHTML()+'</section>')}
+  else if(!sum&&show!==false&&b.querySelector('[data-gm=go]')&&!b.querySelector('#nikStartBtn')){const a=b.querySelector('.shact'),v=document.createElement('button');v.id='nikStartBtn';v.className='shb';v.textContent='Starta NIK Väst · 2 timmar';v.addEventListener('click',()=>nikStart());if(a)a.insertBefore(v,a.firstChild)}
+  }catch(e){console.warn(e)}return r}}
+function nikMapOff(){if(!NIU.map)return;if(NIU.mark&&NIU.mark.parentNode){NIU.mark.parentNode.insertBefore(NIU.map,NIU.mark);NIU.mark.remove()}NIU.map=null;NIU.mark=null;try{resize()}catch(_){}}
+function nikMapOn(){if(NIU.map)return;const m=document.getElementById('mapwrap'),h=document.getElementById('nikMapHost');if(!m||!h||!m.parentNode)return;
+  NIU.mark=document.createComment('kartans plats');m.parentNode.insertBefore(NIU.mark,m);NIU.map=m;h.appendChild(m);try{resize()}catch(_){}}
+function nikBuild(){let d=document.getElementById('nikDesk');if(d)return d;d=document.createElement('section');d.id='nikDesk';d.hidden=true;
+  d.innerHTML='<header><div><small>LC-portalen · Ledning</small><h2>NIK Väst</h2></div><div id="nikClock"></div><button data-nik="end">Avsluta pass</button></header><nav id="nikNav"></nav><main id="nikBody"></main>';
+  document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-nik]');if(!b)return;const a=b.dataset.nik,id=+b.dataset.id;
+    if(a==='tab'){NIU.tab=b.dataset.tab;NIU.html='';if(NIU.tab!=='map')nikMapOff()}
+    else if(a==='case'){NIU.id=id;NIU.tab='detail';NIU.html=''}
+    else if(a==='request'){NIU.req=id;NIU.cap=3;NIU.tab='decision';NIU.html=''}
+    else if(a==='none'){const c=G.nik.cases[id];if(c&&!c.reviewed){c.reviewed=true;nikEvent('Bedömning noterad utan spelstöd',id)}NIU.html=''}
+    else if(a==='update'){const c=G.nik.cases[id];if(c&&!c.closed&&!c.updateAt){c.updateAt=G.t+20+Math.random()*30;nikEvent('Lägesuppdatering efterfrågad',id)}NIU.html=''}
+    else if(a==='open'){const q=nikRequest(id,'Egen bedömning');if(q){NIU.req=q.key;NIU.cap=3;NIU.tab='decision'}NIU.html=''}
+    else if(a==='yes'||a==='no'){if(nikDecide(id,a==='yes',NIU.cap)){NIU.tab='requests';NIU.html=''}}
+    else if(a==='end'){nikFinish();return}nikRender()});
+  d.addEventListener('change',e=>{if(e.target.id==='nikCap'){NIU.cap=+e.target.value;NIU.html='';nikRender()}});return d}
+function nikBtn(a,id,t){return '<button data-nik="'+a+'" data-id="'+id+'">'+esc(t)+'</button>'}
+function nikCaseCard(c){return '<article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small>'+nikBtn('case',c.id,'Granska ärende')+'</article>'}
+function nikBody(){const n=G.nik,C=Object.values(n.cases).sort((a,b)=>b.t-a.t),Q=n.requests,labels={pending:'Väntar',approved:'Godkänt',declined:'Avslaget',done:'Avslutat',expired:'Stängt',openAtEnd:'Öppet vid passlut'};
+  if(NIU.tab==='cases')return '<h3>Polislarm</h3>'+(C.map(nikCaseCard).join('')||'<p>Inga polisärenden ännu.</p>');
+  if(NIU.tab==='detail'){const c=n.cases[NIU.id];if(!c)return '<p>Ärendet finns inte kvar.</p>';const q=Q.find(x=>x.id===c.id&&(x.state==='pending'||x.state==='approved')),L=n.log.filter(x=>x.id===c.id).slice(0,5);
+    return '<h3>Ärendebild</h3><article><b>'+esc(c.name)+'</b><small>'+esc(c.addr)+' · Prio '+c.p+' · '+(c.closed?'Avslutat':'Pågående')+'</small><small>Senast uppdaterat '+hhmm(G.t0+(c.updated||c.t))+'</small>'+(c.closed?'':c.updateAt?'<small>Väntar på återkoppling.</small>':nikBtn('update',c.id,'Be om lägesuppdatering'))+'</article><article><b>Egen bedömning</b><p>'+(c.reviewed?'Bedömning utan stöd är noterad.':'Notera din bedömning eller öppna ett fiktivt stödärende.')+'</p>'+(c.reviewed?'':nikBtn('none',c.id,'Inget spelstöd just nu'))+(q?(q.state==='pending'?nikBtn('request',q.key,'Visa begäran'):'<small>Spelstöd är godkänt.</small>'):!c.closed?nikBtn('open',c.id,'Öppna stödärende'):'')+'</article><article><b>Senaste händelser</b>'+L.map(x=>'<small>'+hhmm(G.t0+x.t)+' · '+esc(x.text)+'</small>').join('')+'</article>'}
+  if(NIU.tab==='requests')return '<h3>Begäranden</h3>'+(Q.slice().reverse().map(q=>'<article><b>'+esc(q.source)+' · '+labels[q.state]+'</b><small>'+esc((n.cases[q.id]||{}).name||'Ärende')+' · '+hhmm(G.t0+q.t)+'</small>'+(q.state==='pending'?nikBtn('request',q.key,'Bedöm begäran'):'')+'</article>').join('')||'<p>Inga begäranden ännu.</p>');
+  if(NIU.tab==='decision'){const q=Q.find(x=>x.key===NIU.req),c=q&&n.cases[q.id];if(!q||!c||q.state!=='pending')return '<p>Begäran är inte längre öppen.</p>';
+    return '<h3>Bedöm begäran</h3>'+nikCaseCard(c)+'<article><p>Begäran från '+esc(q.source)+'. Tillgänglig kapacitet '+(n.total-n.used)+' poäng.</p><label>Fiktiv kapacitet <select id="nikCap">'+[3,4,5,6].map(k=>'<option value="'+k+'" '+(k===NIU.cap?'selected':'')+' '+(k>n.total-n.used?'disabled':'')+'>'+k+' poäng</option>').join('')+'</select></label><p>'+((n.total-n.used)<NIU.cap?'Otillräcklig ledig kapacitet.':'')+'</p>'+nikBtn('yes',q.key,'Godkänn spelstöd')+nikBtn('no',q.key,'Avslå begäran')+'</article>'}
+  if(NIU.tab==='updates'||NIU.tab==='log'){const L=NIU.tab==='updates'?n.log.filter(x=>x.text.startsWith('Insatsledaren')):n.log;
+    return '<h3>'+(NIU.tab==='updates'?'Lägesrapporter':'Beslutslogg')+'</h3>'+(L.map(x=>'<article><small>'+hhmm(G.t0+x.t)+'</small><p>'+esc(x.text)+'</p>'+(x.id!=null?nikBtn('case',x.id,'Visa ärende'):'')+'</article>').join('')||'<p>Inga rapporter ännu.</p>')}
+  if(NIU.tab==='staff')return '<h3>Kapacitet</h3><article><b>'+(n.total-n.used)+' av '+n.total+' poäng lediga</b><p>Godkänt spelstöd binder kapacitet tills det avslutas.</p></article>';
+  if(NIU.tab==='map')return '<h3>Kartöversikt</h3><div id="nikMapHost"></div>';return ''}
+function nikRender(){const on=nikOn();let d=document.getElementById('nikDesk');if(!on){nikMapOff();if(d)d.hidden=true;return}
+  d=nikBuild();d.hidden=false;const n=G.nik,clock=d.querySelector('#nikClock'),nav=d.querySelector('#nikNav'),body=d.querySelector('#nikBody'),p=n.requests.filter(q=>q.state==='pending').length;
+  clock.textContent=hhmm(G.t0+G.t)+' · '+p+' väntar · '+(n.total-n.used)+' poäng lediga';
+  const tabs=[['cases','Polislarm'],['requests','Begäranden ('+p+')'],['updates','Lägesrapporter'],['staff','Kapacitet'],['log','Beslutslogg'],['map','Karta']];
+  const nh=tabs.map(([k,t])=>'<button data-nik="tab" data-tab="'+k+'" '+(NIU.tab===k?'aria-current="page"':'')+'>'+t+'</button>').join('');
+  if(nav._html!==nh){nav._html=nh;nav.innerHTML=nh}
+  const h=nikBody();if(NIU.html!==h){if(NIU.tab!=='map')nikMapOff();body.innerHTML=h;NIU.html=h}
+  if(NIU.tab==='map')nikMapOn()}
+setInterval(()=>{try{nikRender()}catch(e){console.warn(e)}},600);
+{const s=document.createElement('style');s.textContent='#nikDesk[hidden]{display:none!important}#nikDesk{position:fixed;inset:0;z-index:19000;background:#101b22;color:#e5edf1;display:flex;flex-direction:column;font:15px system-ui}#nikDesk header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#1a303c}#nikDesk h2,#nikDesk h3{margin:4px 0}#nikClock{margin-left:auto}#nikDesk nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid #38505d}#nikDesk button{background:#243d49;color:#e7f1f5;border:1px solid #496572;border-radius:7px;padding:8px 12px;cursor:pointer}#nikDesk button[aria-current]{background:#356578}#nikDesk main{display:block;overflow:auto;padding:16px 20px;flex:1;min-height:0}#nikDesk article{border:1px solid #36505e;border-radius:9px;padding:14px;margin:10px 0;max-width:760px;background:#192a34}#nikDesk article small{display:block;color:#a8bec9;margin:6px 0}#nikDesk article button{margin:5px 6px 0 0}#nikDesk select{padding:7px;margin:8px}#nikMapHost{position:relative;height:70vh;min-height:300px}#nikMapHost #mapwrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}#nikMapHost #mapwrap>:not(canvas):not(.zoom):not(.attrbtn):not(.attr){display:none!important}@media(max-width:650px){#nikDesk header{flex-wrap:wrap;padding:8px}#nikClock{margin-left:0}#nikDesk nav,#nikDesk main{padding:8px}}';document.head.appendChild(s)}
+
 // ===================== Exportera och importera sparat pass =====================
 function savePack(){G.msig=MAPSIG;return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr()}).slice(0,-1)+',"g":'+packG()+'}'}
 async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
