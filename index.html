@@ -1128,7 +1128,7 @@ window.LCNET=(()=>{
       try{const r=await join(c,{n,tok:S.code===c?S.tok:'',v:window.LC_COV,vanta:x=>say('Väntar på att '+(x||'din vän')+' släpper in dig …')});if(cut){r.w.close();try{r.w.peer.destroy()}catch(_){}return}
         if(!/^(vg|goteborg)$/.test(r.m.city))throw new Error('Området kan inte spelas tillsammans.');window.LC_JOIN={w:r.w,code:c,n,tok:r.m.tok,hn:r.m.n};try{sessionStorage.setItem('lc-cj',JSON.stringify({code:c,tok:r.m.tok}))}catch(_){}m.hidden=true;m.innerHTML='';launch(r.m.city,{start:r.m.lvt?'lvt':'free',mode:'SOS',kom:(r.m.kom||[]).map(String).filter(k=>/^\d{4}$/.test(k))})}
       catch(e){busy=false;const b=q('#coG');if(b)b.disabled=false;say(e.message)}};q('#coG').onclick=go;m.onkeyup=e=>{if(e.key==='Enter')go();else if(e.key==='Escape')q('#coX')&&q('#coX').click()};q(pre?'#coN':'#coK').focus()}
-  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=302;
+  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=303;
 </script>
 <script>
 const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
@@ -7570,7 +7570,7 @@ function vSprite(v){const t=v.type,s=v.sty||'',lb=v.label||'',nm=v.orig||v.name;
     if(t==='PHKP'||t==='NIH')return'p_hkp2';if(t==='INS'&&/F550/.test(lb))return'g_f550';if(t==='INS'&&/Land Cruiser/.test(lb))return'c_lc';if(nm==='1 71-7140'||nm==='1 59-5970')return'c_buss3';if((t==='NBS'||t==='INS'&&/^FRI/.test(lb))&&/amarok/i.test(lb))return'c_amarok2';if(t==='INS'&&s==='CV90CC')return'c_v90cc';
     if(t==='SPT')return SPTB[nm]||'p_spt';if(t==='PRIL')return'p_ril';if(s==='INS_V')return'c_t6';if(s==='INS_P'||s==='DOGC_P')return'c_amarok';if(s==='NBS_T')return'c_tbox';if(s==='INS_C')return'c_touareg';if(s==='NBS_S')return'c_sprinter';
     if(/^RI\b/.test(lb)&&/amarok/i.test(lb))return'c_amarok';if(/^RI\b/.test(lb)&&/buss|caravelle|transporter/i.test(lb))return'c_t6';if(v.civ||t==='SPAN'){if(s==='CV90')return'c_v90';if(s==='CV90CC')return'c_v90cc';if(s==='CXC60')return'c_xc60';if(s==='CPAS')return'c_passat';if(s==='CBMW')return'c_bmw';if(s==='CXC90')return'c_sapo';if(s==='BUSSC')return'c_t6';return null}
-    if(t==='BUSS'||s==='TRAFV')return'p_t6';if(t==='TRAFB')return nm==='1 59-5470'?'p_sprinter':'p_trafb2';if(t==='DOG')return'p_amarok';if(t==='YB')return /[0-9]400$/.test(nm)?'p_t6':'p_xc60';
+    if(t==='BUSS'||s==='TRAFV')return'p_t6';if(t==='TRAFB')return nm==='1 59-5470'?'p_sprinter':'p_trafb2';if(t==='DOG')return'p_amarok';if(t==='YB')return /51-1400$/.test(nm)?'p_ril':/[0-9]400$/.test(nm)?'p_t6':'p_xc60';
     if(t==='POL'&&v.pm&&!/Passat|Caravelle|T6/i.test(lb))return'p_'+v.pm;if(t==='POL'||t==='TRAF'){if(/V90 Cross Country/i.test(lb))return'p_v90cc';if(/Volvo V90/i.test(lb))return'p_v90';if(/Passat|Caravelle|T6/i.test(lb))return null;
       if(/XC60.V90CC/i.test(lb))return hseed(nm)%2?'p_v90cc':'p_xc60';return'p_xc60'}
     return null}
