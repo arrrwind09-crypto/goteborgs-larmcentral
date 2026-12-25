@@ -1128,7 +1128,7 @@ window.LCNET=(()=>{
       try{const r=await join(c,{n,tok:S.code===c?S.tok:'',v:window.LC_COV,vanta:x=>say('Väntar på att '+(x||'din vän')+' släpper in dig …')});if(cut){r.w.close();try{r.w.peer.destroy()}catch(_){}return}
         if(!/^(vg|goteborg)$/.test(r.m.city))throw new Error('Området kan inte spelas tillsammans.');window.LC_JOIN={w:r.w,code:c,n,tok:r.m.tok,hn:r.m.n};try{sessionStorage.setItem('lc-cj',JSON.stringify({code:c,tok:r.m.tok}))}catch(_){}m.hidden=true;m.innerHTML='';launch(r.m.city,{start:r.m.lvt?'lvt':'free',mode:'SOS',kom:(r.m.kom||[]).map(String).filter(k=>/^\d{4}$/.test(k))})}
       catch(e){busy=false;const b=q('#coG');if(b)b.disabled=false;say(e.message)}};q('#coG').onclick=go;m.onkeyup=e=>{if(e.key==='Enter')go();else if(e.key==='Escape')q('#coX')&&q('#coX').click()};q(pre?'#coN':'#coK').focus()}
-  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=304;
+  return{lib,code,norm,tok,clean,wrap,host,join,joinUI,box,esc,me}})();window.LC_COV=305;
 </script>
 <script>
 const __LCMAIN=function(){if(window.__lcMainRan)return;window.__lcMainRan=true;
@@ -7254,6 +7254,9 @@ function tlSched(add){if(mode().org.includes('pol'))for(const l of [0,1])for(con
 {const o=step;step=function(){const r=o.apply(this,arguments);if(G&&!G.shiftOff)try{tlTick()}catch(e){console.warn(e)}return r}}
 {const o=crewVI;crewVI=function(v){const h=o.apply(this,arguments);return v&&v.tl!==undefined&&TLP.has(v.type)&&G.tlK?h+'<div class="vir"><span>Turlag</span><b>'+(v.tl+1)+(v.tlI===1?', på väg in till skiftbyte':v.tlI===2?', överlämning till '+tod(v.shiftT):', arbetar till '+tod(tlEnd(v.tl)))+'</b></div>':h}}
 
+
+function nikSlut(){return !!(G&&G.shiftOff&&G.game&&G.game.nik&&G.nik&&G.nik.finished)}
+
 // ===================== Exportera och importera sparat pass =====================
 function savePack(){G.msig=MAPSIG;return JSON.stringify({app:'goteborgs-larmcentral',ver:1,saved:new Date().toISOString(),clock:clockStr()}).slice(0,-1)+',"g":'+packG()+'}'}
 async function exportSave(){const txt=savePack(),nm=`larmcentral-pass-${new Date().toISOString().slice(0,10)}-${clockStr().replace(/:/g,"")}.json`;
@@ -8334,14 +8337,14 @@ function shiftStart(hm){if(!G||!G.shiftOff)return;const [hh,mm]=String(hm||G.shi
 function shiftUI(ask){let m=document.getElementById('shiftModal');if(!m){m=document.createElement('div');m.id='shiftModal';document.body.appendChild(m);
     m.addEventListener('click',e=>{const t=e.target.closest('[data-sh]');if(!t)return;const a=t.dataset.sh,inp=m.querySelector('#shTime');
       if(a==='pick'&&inp){inp.value=t.dataset.v;m.querySelectorAll('[data-sh=pick]').forEach(b=>b.classList.toggle('on',b===t))}
-      else if(a==='end')shiftEnd(inp?inp.value:'07:00');else if(a==='start')shiftStart(inp?inp.value:null);else if(a==='cancel'){m.hidden=true}})}
+      else if(a==='end')shiftEnd(inp?inp.value:'07:00');else if(a==='start'||a==='vanlig'){const nk=nikSlut();shiftStart(inp?inp.value:null);if(nk){if(a==='start')nikStart();else G.game.nik=false}}else if(a==='cancel'){m.hidden=true}})}
   const off=G&&G.shiftOff;if(!off&&!ask){m.hidden=true;return}
   const nowS=G?G.t0+G.t:0,def=off?off.next:(()=>{const h=Math.floor(nowS%86400/3600);return h<7?'07:00':h<15?'15:00':h<23?'23:00':'07:00'})();
   const picks=['07:00','15:00','23:00'].map(v=>`<button class="shp${v===def?' on':''}" data-sh="pick" data-v="${v}">${v}</button>`).join('');
   m.innerHTML=`<div class="shbox" role="dialog" aria-modal="true" aria-labelledby="shT">${off?
     `<h2 id="shT">Passet är avslutat</h2><p>Passet avslutades ${hhmm(off.at)}. Under passet hanterades ${off.tot!=null?off.tot:off.done+off.open} ärenden: ${off.done} avslutades${off.open?` och ${off.open} pågick fortfarande och lämnades över`:''}. Larmen är borta och alla enheter står på sina stationer.</p>
      <p class="shl">Nästa pass börjar</p><div class="shrow">${picks}<input id="shTime" type="time" value="${off.next}" aria-label="Starttid för nästa pass"></div>
-     <div class="shact"><button class="shb go" data-sh="start">Starta passet</button></div><p class="shsmall">Klockan hoppar fram till vald tid. Väljer du en tid som redan passerat i dag startar passet i morgon.</p>`
+     <div class="shact">${nikSlut()?'<button class="shb" data-sh="vanlig">Gå till vanliga spelet</button><button class="shb go" data-sh="start">Starta nytt pass i NIK Väst</button>':'<button class="shb go" data-sh="start">Starta passet</button>'}</div><p class="shsmall">Klockan hoppar fram till vald tid. Väljer du en tid som redan passerat i dag startar passet i morgon.</p>`
    :`<h2 id="shT">Avsluta passet?</h2><p>Alla pågående larm försvinner och enheterna åker hem till sina stationer. Spelet står still tills du startar nästa pass.</p>
      <p class="shl">Nästa pass börjar</p><div class="shrow">${picks}<input id="shTime" type="time" value="${def}" aria-label="Starttid för nästa pass"></div>
      <div class="shact"><button class="shb" data-sh="cancel">Avbryt</button><button class="shb go" data-sh="end">Avsluta passet</button></div>`}</div>`;
